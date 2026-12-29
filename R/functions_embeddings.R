@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
-# GPU-accelerated embeddings on plain matrices: UMAP, densMAP, t-SNE, PHATE and
-# parametric UMAP.
+# GPU-accelerated embeddings on plain matrices: UMAP, densMAP, t-SNE, their
+# anchor versions, PHATE and parametric UMAP.
 # ------------------------------------------------------------------------------
 
 # umap -------------------------------------------------------------------------
@@ -385,9 +385,9 @@ densmap_gpu <- function(
 #' Rust-based t-SNE (GPU)
 #'
 #' @description Performs t-SNE dimensionality reduction on the input data.
-#' The kNN search runs on the GPU. With the default `"fft_3k_gpu"` the
-#' optimiser runs on the GPU as well, so the whole embedding stays on the
-#' device; the other approximations optimise on the CPU.
+#' The kNN search runs on the GPU. With the default `"fft_3k_gpu"` and with
+#' `"fft_spline_gpu"` the optimiser runs on the GPU as well; the other
+#' approximations optimise on the CPU.
 #'
 #' @details The number of neighbours is derived from `perplexity` on the Rust
 #' side following the usual `3 * perplexity` convention.
@@ -404,12 +404,13 @@ densmap_gpu <- function(
 #' 5 and 50. Defaults to `20.0`.
 #' @param approx_type Character. Approximation method for computing repulsive
 #' forces. One of `"fft_3k_gpu"` (three-kernel FFT interpolation on the GPU,
-#' the default), `"bh"` for Barnes-Hut, `"bh_qd"` for the quick-and-dirty
+#' the default), `"fft_spline_gpu"` (FFT on a cubic B-spline mesh on the GPU,
+#' closer to the exact forces), `"bh"` for Barnes-Hut, `"bh_qd"` for the quick-and-dirty
 #' Barnes-Hut of qdtsne (tree depth capped at `max_depth` in
 #' [params_tsne_gpu()], faster and coarser), `"fft"` for FFT-accelerated
-#' interpolation or `"fft_3k"` for its three-kernel variant (one forward and
-#' three inverse FFTs per epoch instead of four each). The last four run on
-#' the CPU.
+#' interpolation, `"fft_3k"` for its three-kernel variant (one forward and
+#' three inverse FFTs per epoch instead of four each) or `"fft_spline"` for the
+#' spline mesh. The last five run on the CPU.
 #' @param knn_method Character. GPU-accelerated (approximate) nearest
 #' neighbour method to use. One of `"ivf"`, `"exhaustive"`, `"nndescent"` or
 #' `"pipnn"`.
@@ -420,9 +421,8 @@ densmap_gpu <- function(
 #' [params_tsne_gpu()].
 #' @param seed Integer. Random seed for reproducibility. Defaults to `42L`.
 #' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
-#' search and the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a
-#' build with the MLX backend, see [mlx_available()]). CPU optimisers stay on
-#' the CPU.
+#' search and the `_gpu` optimisers on MLX (Apple Silicon, needs a build with
+#' the MLX backend, see [mlx_available()]). CPU optimisers stay on the CPU.
 #' @param .verbose Logical. Controls verbosity. Defaults to `TRUE`.
 #'
 #' @return A numerical matrix with dimensions samples x n_dim containing
@@ -434,7 +434,15 @@ tsne_gpu <- function(
   knn = NULL,
   n_dim = 2L,
   perplexity = 20.0,
-  approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
+  approx_type = c(
+    "fft_3k_gpu",
+    "fft_spline_gpu",
+    "bh",
+    "bh_qd",
+    "fft",
+    "fft_3k",
+    "fft_spline"
+  ),
   knn_method = c(
     "ivf",
     "exhaustive",
@@ -471,7 +479,15 @@ tsne_gpu <- function(
   checkmate::qassert(perplexity, "N1[1,)")
   checkmate::assertChoice(
     approx_type,
-    c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")
+    c(
+      "fft_3k_gpu",
+      "fft_spline_gpu",
+      "bh",
+      "bh_qd",
+      "fft",
+      "fft_3k",
+      "fft_spline"
+    )
   )
   checkmate::qassert(seed, "I1")
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
@@ -513,6 +529,236 @@ tsne_gpu <- function(
   }
 
   res
+}
+
+# anchor -----------------------------------------------------------------------
+
+## anchor umap -----------------------------------------------------------------
+
+#' Rust-based anchor UMAP (GPU)
+#'
+#' @description UMAP plus a term that keeps the order of large distances, so
+#' that the distances between clusters mean something. The term is the
+#' correlation between the distances in the embedding and the ranks of the
+#' distances in `data`, from every point to a few random landmarks. The kNN
+#' search and, by default, the optimiser run on the GPU. 2D only.
+#'
+#' @details The distances are measured in the space you hand in: a batch effect
+#' in `data` ends up in the arrangement of the clusters.
+#'
+#' @param data Numerical matrix or data frame. The data to embed of shape
+#' samples x features. Will be coerced to a matrix.
+#' @param knn Optional `NearestNeighbours` class. If provided, anchor UMAP will
+#' skip the k-nearest neighbour graph generation and use this one. Defaults to
+#' `NULL`. See [manifoldsR::new_nearest_neighbour()] for details.
+#' @param k Integer. Number of nearest neighbours to consider for manifold
+#' approximation. Defaults to `15L`.
+#' @param min_dist Numeric. Minimum distance between points in the embedding.
+#' Must be >= 0. Defaults to `0.5`.
+#' @param spread Numeric. Effective scale of embedded points. Defaults to `1.0`.
+#' @param knn_method Character. (Approximate) Nearest neighbour method to use.
+#' One of `"nndescent"`, `"exhaustive"`, `"ivf"` or `"pipnn"`, see [umap_gpu()].
+#' @param nn_params Named list. Nearest neighbour search parameters, see
+#' [params_nn_gpu()].
+#' @param umap_params Named list. UMAP (GPU) algorithm parameters, see
+#' [params_umap_gpu()]. The optimiser has to be one of `"ibumap_gpu"` (the
+#' default here), `"ibumap"`, `"ibumap_moments"` or `"adam_parallel"`.
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_umap_gpu()].
+#' @param seed Integer. Random seed for reproducibility. Defaults to `42L`.
+#' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
+#' search and the `"ibumap_gpu"` optimiser on MLX (Apple Silicon, needs a build
+#' with the MLX backend, see [mlx_available()]). CPU optimisers stay on the CPU.
+#' @param .verbose Logical. Controls verbosity. Defaults to `TRUE`.
+#'
+#' @return A numerical matrix with dimensions samples x 2 containing the anchor
+#' UMAP embedding.
+#'
+#' @references Gildenblat and Pahnke, AnchorMap, 2026
+#'
+#' @export
+anchor_umap_gpu <- function(
+  data,
+  knn = NULL,
+  k = 15L,
+  min_dist = 0.5,
+  spread = 1.0,
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
+  nn_params = params_nn_gpu(),
+  umap_params = params_umap_gpu(optimiser = "ibumap_gpu"),
+  anchor_params = params_anchor_umap_gpu(),
+  seed = 42L,
+  backend = c("wgpu", "mlx"),
+  .verbose = TRUE
+) {
+  if (is.data.frame(data)) {
+    data <- as.matrix(data)
+  }
+  knn_method <- match.arg(knn_method)
+  backend <- match.arg(backend)
+  assert_backend(backend)
+
+  checkmate::assert_matrix(
+    data,
+    mode = "numeric",
+    any.missing = FALSE,
+    min.rows = 2,
+    min.cols = 1
+  )
+  checkmate::assert(
+    checkmate::testNull(knn),
+    checkmate::testClass(knn, "NearestNeighbours")
+  )
+  checkmate::qassert(k, "I1[2,)")
+  checkmate::qassert(min_dist, "N1[0,)")
+  checkmate::qassert(spread, "N1[0,)")
+  assertUmapGpuParams(umap_params)
+  checkmate::assertChoice(
+    umap_params$optimiser,
+    c("ibumap_gpu", "ibumap", "ibumap_moments", "adam_parallel")
+  )
+  assertAnchorUmapGpuParams(anchor_params)
+  checkmate::qassert(seed, "I1")
+  checkmate::qassert(.verbose, c("B1", "I1[0, 2]"))
+
+  final_umap_params <- .prepare_umap_params_gpu(
+    n = nrow(data),
+    min_dist = min_dist,
+    spread = spread,
+    knn_method = knn_method,
+    nn_params = nn_params,
+    umap_params = umap_params,
+    .verbose = .verbose
+  )
+
+  if (!is.null(knn) && .verbose) {
+    message("Using provided kNN graph.")
+  }
+
+  rs_anchor_umap_gpu(
+    embd = data,
+    knn_data = knn,
+    min_dist = min_dist,
+    spread = spread,
+    k = k,
+    umap_params = final_umap_params,
+    anchor_params = anchor_params,
+    seed = seed,
+    backend = backend,
+    verbose = parse_verbosity(.verbose)
+  )
+}
+
+## anchor tsne -----------------------------------------------------------------
+
+#' Rust-based anchor t-SNE (GPU)
+#'
+#' @description t-SNE plus a term that keeps the order of large distances, so
+#' that the distances between clusters mean something. The term is the
+#' correlation between the distances in the embedding and the ranks of the
+#' distances in `data`, from every point to a few random landmarks. The kNN
+#' search and, by default, the optimiser run on the GPU. 2D only.
+#'
+#' @details The distances are measured in the space you hand in: a batch effect
+#' in `data` ends up in the arrangement of the clusters. The number of
+#' neighbours is derived from `perplexity` as in [tsne_gpu()].
+#'
+#' @param data Numerical matrix or data frame. The data to embed of shape
+#' samples x features. Will be coerced to a matrix.
+#' @param knn Optional `NearestNeighbours` class. If provided, anchor t-SNE will
+#' skip the k-nearest neighbour graph generation and use this one. Defaults to
+#' `NULL`. See [manifoldsR::new_nearest_neighbour()] for details.
+#' @param perplexity Numeric. Perplexity parameter. Typical values are between
+#' 5 and 50. Defaults to `20.0`.
+#' @param approx_type Character. Approximation method for computing repulsive
+#' forces. One of `"fft_spline_gpu"` (the default) or `"fft_3k_gpu"` on the GPU,
+#' `"fft_spline"`, `"fft"` or `"fft_3k"` on the CPU. See [tsne_gpu()]. There is
+#' no Barnes-Hut version.
+#' @param knn_method Character. GPU-accelerated (approximate) nearest
+#' neighbour method to use. One of `"ivf"`, `"exhaustive"`, `"nndescent"` or
+#' `"pipnn"`.
+#' @param nn_params Named list. Nearest neighbour search parameters, see
+#' [params_nn_gpu()].
+#' @param tsne_params Named list. t-SNE (GPU) algorithm parameters, see
+#' [params_tsne_gpu()].
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_tsne_gpu()].
+#' @param seed Integer. Random seed for reproducibility. Defaults to `42L`.
+#' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
+#' search and the `_gpu` optimisers on MLX (Apple Silicon, needs a build with
+#' the MLX backend, see [mlx_available()]). CPU optimisers stay on the CPU.
+#' @param .verbose Logical. Controls verbosity. Defaults to `TRUE`.
+#'
+#' @return A numerical matrix with dimensions samples x 2 containing the anchor
+#' t-SNE embedding.
+#'
+#' @references Gildenblat and Pahnke, AnchorMap, 2026
+#'
+#' @export
+anchor_tsne_gpu <- function(
+  data,
+  knn = NULL,
+  perplexity = 20.0,
+  approx_type = c(
+    "fft_spline_gpu",
+    "fft_3k_gpu",
+    "fft_spline",
+    "fft",
+    "fft_3k"
+  ),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
+  nn_params = params_nn_gpu(),
+  tsne_params = params_tsne_gpu(),
+  anchor_params = params_anchor_tsne_gpu(),
+  seed = 42L,
+  backend = c("wgpu", "mlx"),
+  .verbose = TRUE
+) {
+  if (is.data.frame(data)) {
+    data <- as.matrix(data)
+  }
+  approx_type <- match.arg(approx_type)
+  knn_method <- match.arg(knn_method)
+  backend <- match.arg(backend)
+  assert_backend(backend)
+
+  checkmate::assert_matrix(
+    data,
+    mode = "numeric",
+    any.missing = FALSE,
+    min.rows = 2,
+    min.cols = 1
+  )
+  checkmate::assert(
+    checkmate::testNull(knn),
+    checkmate::testClass(knn, "NearestNeighbours")
+  )
+  checkmate::qassert(perplexity, "N1[1,)")
+  assertAnchorTsneGpuParams(anchor_params)
+  checkmate::qassert(seed, "I1")
+  checkmate::qassert(.verbose, c("B1", "I1[0, 2]"))
+
+  final_tsne_params <- .prepare_tsne_params_gpu(
+    knn_method = knn_method,
+    nn_params = nn_params,
+    tsne_params = tsne_params
+  )
+
+  if (!is.null(knn) && .verbose) {
+    message("Using provided kNN graph.")
+  }
+
+  rs_anchor_tsne_gpu(
+    embd = data,
+    knn_data = knn,
+    perplexity = perplexity,
+    approx_type = approx_type,
+    tsne_params = final_tsne_params,
+    anchor_params = anchor_params,
+    seed = seed,
+    backend = backend,
+    verbose = parse_verbosity(.verbose)
+  )
 }
 
 # phate ------------------------------------------------------------------------

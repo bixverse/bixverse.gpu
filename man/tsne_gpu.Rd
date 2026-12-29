@@ -9,7 +9,8 @@ tsne_gpu(
   knn = NULL,
   n_dim = 2L,
   perplexity = 20,
-  approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
+  approx_type = c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+    "fft_spline"),
   knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   tsne_params = params_tsne_gpu(),
@@ -35,12 +36,13 @@ nearest neighbours used in manifold learning. Typical values are between
 
 \item{approx_type}{Character. Approximation method for computing repulsive
 forces. One of \code{"fft_3k_gpu"} (three-kernel FFT interpolation on the GPU,
-the default), \code{"bh"} for Barnes-Hut, \code{"bh_qd"} for the quick-and-dirty
+the default), \code{"fft_spline_gpu"} (FFT on a cubic B-spline mesh on the GPU,
+closer to the exact forces), \code{"bh"} for Barnes-Hut, \code{"bh_qd"} for the quick-and-dirty
 Barnes-Hut of qdtsne (tree depth capped at \code{max_depth} in
 \code{\link[=params_tsne_gpu]{params_tsne_gpu()}}, faster and coarser), \code{"fft"} for FFT-accelerated
-interpolation or \code{"fft_3k"} for its three-kernel variant (one forward and
-three inverse FFTs per epoch instead of four each). The last four run on
-the CPU.}
+interpolation, \code{"fft_3k"} for its three-kernel variant (one forward and
+three inverse FFTs per epoch instead of four each) or \code{"fft_spline"} for the
+spline mesh. The last five run on the CPU.}
 
 \item{knn_method}{Character. GPU-accelerated (approximate) nearest
 neighbour method to use. One of \code{"ivf"}, \code{"exhaustive"}, \code{"nndescent"} or
@@ -56,9 +58,8 @@ default here.}
 \item{seed}{Integer. Random seed for reproducibility. Defaults to \code{42L}.}
 
 \item{backend}{String. One of \code{c("wgpu", "mlx")}. \code{"mlx"} runs the kNN
-search and the \code{"fft_3k_gpu"} optimiser on MLX (Apple Silicon, needs a
-build with the MLX backend, see \code{\link[=mlx_available]{mlx_available()}}). CPU optimisers stay on
-the CPU.}
+search and the \verb{_gpu} optimisers on MLX (Apple Silicon, needs a build with
+the MLX backend, see \code{\link[=mlx_available]{mlx_available()}}). CPU optimisers stay on the CPU.}
 
 \item{.verbose}{Logical. Controls verbosity. Defaults to \code{TRUE}.}
 }
@@ -68,9 +69,9 @@ the t-SNE embedding.
 }
 \description{
 Performs t-SNE dimensionality reduction on the input data.
-The kNN search runs on the GPU. With the default \code{"fft_3k_gpu"} the
-optimiser runs on the GPU as well, so the whole embedding stays on the
-device; the other approximations optimise on the CPU.
+The kNN search runs on the GPU. With the default \code{"fft_3k_gpu"} and with
+\code{"fft_spline_gpu"} the optimiser runs on the GPU as well; the other
+approximations optimise on the CPU.
 }
 \details{
 The number of neighbours is derived from \code{perplexity} on the Rust

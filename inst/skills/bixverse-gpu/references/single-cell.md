@@ -17,6 +17,7 @@ those. The GPU functions slot into the same chain.
 | UMAP | `umap_sc()` | `umap_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | densMAP | `densmap_sc()` | `densmap_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | t-SNE | `tsne_sc()` | `tsne_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
+| Anchor UMAP / t-SNE | none | `anchor_umap_gpu_sc()`, `anchor_tsne_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | PHATE | `phate_sc()` | `phate_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | Scrublet | `scrublet_sc()` | `scrublet_gpu_sc()` | `SingleCells` |
 | SEACells | `generate_seacells_sc()` | `generate_seacells_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
@@ -204,6 +205,7 @@ signal-to-noise threshold can land on the other side. Returns a `BonsaiTree`.
 obj <- umap_gpu_sc(obj, embd_to_use = "harmony_gpu", slot_name = "umap_harm")
 obj <- densmap_gpu_sc(obj, embd_to_use = "harmony_gpu")
 obj <- tsne_gpu_sc(obj, embd_to_use = "harmony_gpu", perplexity = 30)
+obj <- anchor_tsne_gpu_sc(obj, embd_to_use = "harmony_gpu", perplexity = 30)
 obj <- phate_gpu_sc(obj, embd_to_use = "harmony_gpu")
 ```
 
@@ -222,8 +224,8 @@ All write to `other_embeddings[[slot_name]]` (defaults `"umap"` / `"densmap"` /
   `use_knn = TRUE` if the stored `k` is at least that. At perplexity 30 that
   is `k = 90`, well into the range where `"nndescent"` loses; pick
   `knn_method = "exhaustive"` or `"ivf"`.
-- With the default `approx_type = "fft_3k_gpu"` the t-SNE optimiser runs on
-  the device; `"bh"`, `"fft"` and `"fft_3k"` optimise on the CPU. UMAP runs
+- With `approx_type = "fft_3k_gpu"` (the default) or `"fft_spline_gpu"` the
+  t-SNE optimiser runs on the device; the others optimise on the CPU. UMAP runs
   both kNN and the Adam optimiser on the device.
 - Knobs are in `params_umap_gpu()` / `params_tsne_gpu()` /
   `params_phate_gpu()`, see
@@ -305,7 +307,8 @@ unchanged.
   `MetaCells` it is ignored.
 - At very large cell counts the packed feature tensor (about 1 byte per cell
   per TF) hits the adapter's binding limit first. The driver checks up front;
-  subsample cells with `n_subsample` or trim the TF list.
+  pass fewer cells via `cells_to_take` or trim the TF list. `n_subsample` only
+  affects the gene batching.
 - Small data (a few thousand cells, a few hundred targets): stay on the CPU.
 
 ## NMF

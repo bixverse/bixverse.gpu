@@ -363,13 +363,77 @@ rs_densmap_gpu <- function(embd, n_dim, min_dist, spread, k, densmap_params, see
 #' @export
 rs_densmap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, densmap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_densmap_from_knn_gpu, embd, knn_data, n_dim, min_dist, spread, k, densmap_params, seed, backend, verbose)
 
+#' Anchor UMAP implementation
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for GPU-accelerated
+#' anchor UMAP: UMAP plus a term that keeps the order of large distances. GPU
+#' acceleration applies to the kNN search and the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param knn_data `NearestNeighbours` class from R, or `NULL` to build the kNN
+#' graph.
+#' @param min_dist Numeric. Minimum distance to use.
+#' @param spread Numeric. Spread parameter to use.
+#' @param k Integer. Number of nearest neighbours to consider
+#' @param umap_params Named list. List that contains all of the key parameters
+#' for the UMAP generation.
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_umap_gpu()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `"ibumap_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+#' MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The two-dimensional anchor UMAP embeddings.
+#'
+#' @export
+rs_anchor_umap_gpu <- function(embd, knn_data, min_dist, spread, k, umap_params, anchor_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_anchor_umap_gpu, embd, knn_data, min_dist, spread, k, umap_params, anchor_params, seed, backend, verbose)
+
+#' Anchor tSNE implementation
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for GPU-accelerated
+#' anchor tSNE: tSNE plus a term that keeps the order of large distances. GPU
+#' acceleration applies to the kNN search and, with the `_gpu` approximations,
+#' the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param knn_data `NearestNeighbours` class from R, or `NULL` to build the kNN
+#' graph.
+#' @param perplexity Numeric. The tSNE perplexity parameter.
+#' @param approx_type String. One of
+#' `c("fft_spline_gpu", "fft_3k_gpu", "fft_spline", "fft", "fft_3k")`. Which
+#' repulsive-force approximation to use.
+#' @param tsne_params Named list. List that contains all of the key parameters
+#' for the tSNE generation.
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_tsne_gpu()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+#' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The two-dimensional anchor tSNE embeddings.
+#'
+#' @export
+rs_anchor_tsne_gpu <- function(embd, knn_data, perplexity, approx_type, tsne_params, anchor_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_anchor_tsne_gpu, embd, knn_data, perplexity, approx_type, tsne_params, anchor_params, seed, backend, verbose)
+
 #' tSNE implementation
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
 #' Wraps the tSNE implementation in manifolds-rs. The kNN search runs on the
-#' GPU. `"fft_3k_gpu"` runs the optimiser on the GPU as well; `"bh"`,
-#' `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on the CPU.
+#' GPU. `"fft_3k_gpu"` and `"fft_spline_gpu"` run the optimiser on the GPU as
+#' well; the other approximations keep it on the CPU.
 #'
 #' @param embd Numerical matrix. The data to use to generate the embeddings.
 #' Should be of dimensions samples x features.
@@ -377,14 +441,14 @@ rs_densmap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, 
 #' others are not supported.
 #' @param perplexity Numeric. The tSNE perplexity parameter.
 #' @param approx_type String. One of
-#' `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`. Which repulsive-force
-#' approximation to use; `"bh_qd"` is the depth-capped quick-and-dirty
-#' Barnes-Hut.
+#' `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+#' "fft_spline")`. Which repulsive-force approximation to use; `"bh_qd"` is the
+#' depth-capped quick-and-dirty Barnes-Hut.
 #' @param tsne_params Named list. List that contains all of the key parameters
 #' for the tSNE generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the
 #' MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -398,9 +462,9 @@ rs_tsne_gpu <- function(embd, n_dim, perplexity, approx_type, tsne_params, seed,
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' Wraps the tSNE implementation in manifolds-rs. `"fft_3k_gpu"` runs the
-#' optimiser on the GPU; `"bh"`, `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on
-#' the CPU.
+#' Wraps the tSNE implementation in manifolds-rs. `"fft_3k_gpu"` and
+#' `"fft_spline_gpu"` run the optimiser on the GPU; the other approximations
+#' keep it on the CPU.
 #' This version takes a pre-computed kNN graph, please see
 #' [new_nearest_neighbour()].
 #'
@@ -411,14 +475,14 @@ rs_tsne_gpu <- function(embd, n_dim, perplexity, approx_type, tsne_params, seed,
 #' others are not supported.
 #' @param perplexity Numeric. The tSNE perplexity parameter.
 #' @param approx_type String. One of
-#' `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`. Which repulsive-force
-#' approximation to use; `"bh_qd"` is the depth-capped quick-and-dirty
-#' Barnes-Hut.
+#' `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+#' "fft_spline")`. Which repulsive-force approximation to use; `"bh_qd"` is the
+#' depth-capped quick-and-dirty Barnes-Hut.
 #' @param tsne_params Named list. List that contains all of the key parameters
 #' for the tSNE generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the
 #' MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.

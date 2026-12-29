@@ -72,7 +72,8 @@ Only used if \code{cell_mediated = FALSE}. Defaults to \code{15L}.}
 
 \item{centroid_graph}{List. Optional overrides for how the centroid kNN is
 turned into a graph. See \code{\link[bixverse:params_knn_graph_defaults]{bixverse::params_knn_graph_defaults()}}. Only used
-if \code{cell_mediated = FALSE}. Defaults to \code{list()}.}
+if \code{cell_mediated = FALSE}. Unknown elements are an error. Defaults to
+\code{list()}.}
 
 \item{algorithm}{String. Community detection on the centroid graph. One of
 \code{c("louvain", "leiden")}. Defaults to \code{"louvain"}.}

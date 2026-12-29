@@ -68,7 +68,7 @@ arguments as `umap_gpu()` otherwise. `lambda = 0` gives plain UMAP. The
 emb <- tsne_gpu(
   data = mat,
   perplexity = 30,
-  approx_type = "fft_3k_gpu",        # default; or "bh", "bh_qd", "fft", "fft_3k"
+  approx_type = "fft_3k_gpu",        # default, see below
   knn_method = "exhaustive",
   tsne_params = params_tsne_gpu()
 )
@@ -77,8 +77,10 @@ emb <- tsne_gpu(
 `approx_type`:
 
 - `"fft_3k_gpu"`: default, three-kernel FFT optimiser on the device.
-- `"bh"`, `"bh_qd"`, `"fft"`, `"fft_3k"`: the `manifoldsR` CPU optimisers
-  with a GPU kNN. The win is the kNN share of the run.
+- `"fft_spline_gpu"`: FFT on a cubic B-spline mesh, on the device. Closer to
+  the exact forces.
+- `"bh"`, `"bh_qd"`, `"fft"`, `"fft_3k"`, `"fft_spline"`: CPU optimisers with a
+  GPU kNN. The win is the kNN share of the run.
 
 - `k` is derived as roughly `3 * perplexity`. A pre-computed `knn =` needs at
   least that many neighbours.
@@ -88,6 +90,24 @@ emb <- tsne_gpu(
   `late_exag_factor` in `params_tsne_gpu()` to 2 to 4.
 - UMAP, t-SNE and PHATE always run in fp32; manifolds-rs does the steps prone
   to catastrophic cancellation in fp64 internally.
+
+## Anchor UMAP and anchor t-SNE
+
+```r
+emb <- anchor_umap_gpu(data = mat, k = 15L)
+emb <- anchor_tsne_gpu(data = mat, perplexity = 30)
+```
+
+UMAP and t-SNE plus a term that keeps the order of large distances. Use them
+when the distances between clusters should mean something. 2D only.
+
+- Knobs in `params_anchor_umap_gpu()` and `params_anchor_tsne_gpu()`. `weight`
+  sets the strength and is on a different scale in each. `0` gives the plain
+  method.
+- Anchor UMAP takes `"ibumap_gpu"` (its default), `"ibumap"`,
+  `"ibumap_moments"` and `"adam_parallel"`; anchor t-SNE takes the FFT
+  approximations, `"fft_spline_gpu"` by default. Anything else errors.
+- The distances are those of the input: correct batch effects first.
 
 ## PHATE
 

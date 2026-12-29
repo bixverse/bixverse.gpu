@@ -14,7 +14,7 @@ use manifolds_rs::*;
 use rand_distr::{Distribution, StandardNormal};
 use rustc_hash::FxHashMap;
 
-use crate::embeddings::utils::{get_params_nn_ann_gpu, knn_method_for_backend};
+use crate::embeddings::utils::{get_params_nn_ann_gpu, knn_method_for_backend, robj_to_f64};
 use crate::Backend;
 
 /////////////
@@ -38,7 +38,7 @@ where
 {
     match p.get(key) {
         None => default,
-        Some(v) => v.as_real().map(|v| T::from_f64(v).unwrap()),
+        Some(v) => robj_to_f64(v).map(|v| T::from_f64(v).unwrap()),
     }
 }
 

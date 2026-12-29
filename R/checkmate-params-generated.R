@@ -3,6 +3,112 @@
 
 # parameter checkers -----------------------------------------------------------
 
+#' Check GPU anchor t-SNE params
+#'
+#' @description Checkmate extension for the output of
+#' [params_anchor_tsne_gpu()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkAnchorTsneGpuParams <- function(x) {
+  res <- check_list_shape(
+    x,
+    c("weight", "end", "fade", "n_landmarks", "refresh")
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      weight = "N1[0,)",
+      end = "N1[0,1]",
+      fade = "N1[0,1]",
+      n_landmarks = "I1[1,)",
+      refresh = "I1[1,)"
+    ),
+    label = "GPU anchor t-SNE params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert GPU anchor t-SNE params
+#'
+#' @inheritParams checkAnchorTsneGpuParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertAnchorTsneGpuParams <- checkmate::makeAssertionFunction(
+  checkAnchorTsneGpuParams
+)
+
+#' Check GPU anchor UMAP params
+#'
+#' @description Checkmate extension for the output of
+#' [params_anchor_umap_gpu()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkAnchorUmapGpuParams <- function(x) {
+  res <- check_list_shape(
+    x,
+    c("weight", "end", "fade", "n_landmarks", "refresh")
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      weight = "N1[0,)",
+      end = "N1[0,1]",
+      fade = "N1[0,1]",
+      n_landmarks = "I1[1,)",
+      refresh = "I1[1,)"
+    ),
+    label = "GPU anchor UMAP params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert GPU anchor UMAP params
+#'
+#' @inheritParams checkAnchorUmapGpuParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertAnchorUmapGpuParams <- checkmate::makeAssertionFunction(
+  checkAnchorUmapGpuParams
+)
+
 #' Check GPU k-means params
 #'
 #' @description Checkmate extension for the output of [params_kmeans_gpu()].
@@ -1001,3 +1107,65 @@ checkUmapGpuParams <- function(x) {
 #'
 #' @keywords internal
 assertUmapGpuParams <- checkmate::makeAssertionFunction(checkUmapGpuParams)
+
+#' Check the elements merged into [params_knn_gpu_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkKnnGpuDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      k = "I1[0,)",
+      n_list = c("I1[1,)", "0"),
+      n_probe = c("I1[1,)", "0"),
+      graph_k = c("I1[1,)", "0"),
+      k_build = c("I1[1,)", "0"),
+      n_tree = c("I1[1,)", "0"),
+      delta = "N1",
+      rho = c("N1", "0"),
+      refine_knn = c("I1[0,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      beam_width = c("I1[1,)", "0"),
+      max_beam_iters = c("I1[1,)", "0"),
+      n_entry_points = c("I1[1,)", "0")
+    ),
+    label = "knn gpu defaults params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      knn_method = c("exhaustive", "ivf", "nndescent", "cagra", "pipnn"),
+      ann_dist = c("euclidean", "cosine")
+    ),
+    label = "knn gpu defaults params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_knn_gpu_defaults()]
+#'
+#' @inheritParams checkKnnGpuDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertKnnGpuDefaultsElements <- checkmate::makeAssertionFunction(
+  checkKnnGpuDefaultsElements
+)

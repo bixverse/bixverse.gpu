@@ -35,22 +35,28 @@ Different GPU-accelerated methods specifically for the single cell applications.
 
 ## GPU-accelerated UMAP
 
-GPU-accelerated UMAP and densMAP with pluggable kNN backends (IVF, NN-descent, exhaustive, PiPNN) and CPU/GPU optimisers, ibUMAP included. Also versions for the single cells analysis suite in bixverse.
+GPU-accelerated UMAP, densMAP and anchor UMAP with pluggable kNN backends (IVF, NN-descent, exhaustive, PiPNN) and CPU/GPU optimisers, ibUMAP included. Also versions for the single cells analysis suite in bixverse.
 
 - `umap_gpu`: Rust-based UMAP (GPU)
 - `umap_gpu_sc`: Run UMAP on a SingleCells object (GPU)
 - `densmap_gpu`: Rust-based densMAP (GPU)
 - `densmap_gpu_sc`: Run densMAP on a SingleCells object (GPU)
+- `anchor_umap_gpu`: Rust-based anchor UMAP (GPU)
+- `anchor_umap_gpu_sc`: Run anchor UMAP on a SingleCells object (GPU)
 - `params_umap_gpu`: Wrapper function to generate UMAP parameters (GPU version)
+- `params_anchor_umap_gpu`: Wrapper function to generate anchor UMAP parameters (GPU version)
 - `params_nn_gpu`: Wrapper function to generate GPU nearest neighbour parameters
 
 ## GPU-accelerated t-SNE
 
-t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive, PiPNN). Optimiser runs on the GPU by default (three-kernel FFT, `"fft_3k_gpu"`) or on the CPU via manifoldsR (BH, FFT, three-kernel FFT). Also a version for the single cells analysis suite in bixverse.
+t-SNE and anchor t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive, PiPNN). The optimiser runs on the GPU by default (three-kernel or spline FFT) or on the CPU (Barnes-Hut, FFT). Also versions for the single cells analysis suite in bixverse.
 
 - `tsne_gpu`: Rust-based t-SNE (GPU)
 - `tsne_gpu_sc`: Run t-SNE on a SingleCells object (GPU)
+- `anchor_tsne_gpu`: Rust-based anchor t-SNE (GPU)
+- `anchor_tsne_gpu_sc`: Run anchor t-SNE on a SingleCells object (GPU)
 - `params_tsne_gpu`: Wrapper function to generate t-SNE parameters (GPU version)
+- `params_anchor_tsne_gpu`: Wrapper function to generate anchor t-SNE parameters (GPU version)
 
 ## GPU-accelerated PHATE
 
@@ -91,7 +97,7 @@ Teach your coding agent how to use the package.
 
 Everything rusty - only use this if you know what you are doing... Maybe useful for your own package? Use with care and read the documentation!
 
-36 `rs_*` functions are exposed here. They are the raw extendr bindings with no input validation. Use the R wrapper instead; only reach for these if you are building on top of bixverse.gpu and know exactly what you are doing.
+38 `rs_*` functions are exposed here. They are the raw extendr bindings with no input validation. Use the R wrapper instead; only reach for these if you are building on top of bixverse.gpu and know exactly what you are doing.
 
 Except these, which have no R wrapper and are meant to be called:
 

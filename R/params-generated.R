@@ -3,6 +3,117 @@
 
 # parameter wrappers -----------------------------------------------------------
 
+#' Wrapper function to generate anchor t-SNE parameters (GPU version)
+#'
+#' @param weight Numeric. Weight of the distance term. Higher values buy global
+#' structure with local structure. `0` gives plain t-SNE. Defaults to `0.01`.
+#' @param end Numeric. Fraction of the run after which the term is off. Defaults
+#' to `1.0`.
+#' @param fade Numeric. Fraction of the run, up to `end`, over which the weight
+#' falls to zero. Defaults to `0.2`.
+#' @param n_landmarks Integer. Number of random landmarks every point is
+#' compared to. Fewer are cheaper, but noisier. Defaults to `64L`.
+#' @param refresh Integer. Number of epochs a set of landmarks is kept. Defaults
+#' to `4L`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item weight - Numeric. Weight of the distance term. Higher values buy
+#'  global structure with local structure. `0` gives plain t-SNE. Defaults to
+#'  `0.01`.
+#'  \item end - Numeric. Fraction of the run after which the term is off.
+#'  Defaults to `1.0`.
+#'  \item fade - Numeric. Fraction of the run, up to `end`, over which the
+#'  weight falls to zero. Defaults to `0.2`.
+#'  \item n_landmarks - Integer. Number of random landmarks every point is
+#'  compared to. Fewer are cheaper, but noisier. Defaults to `64L`.
+#'  \item refresh - Integer. Number of epochs a set of landmarks is kept.
+#'  Defaults to `4L`.
+#' }
+#'
+#' @references Gildenblat and Pahnke, AnchorMap, 2026
+#'
+#' @export
+params_anchor_tsne_gpu <- function(
+  weight = 0.01,
+  end = 1.0,
+  fade = 0.2,
+  n_landmarks = 64L,
+  refresh = 4L
+) {
+  # Checks
+  checkmate::qassert(weight, "N1[0,)")
+  checkmate::qassert(end, "N1[0,1]")
+  checkmate::qassert(fade, "N1[0,1]")
+  checkmate::qassert(n_landmarks, "I1[1,)")
+  checkmate::qassert(refresh, "I1[1,)")
+
+  # Return
+  list(
+    weight = weight,
+    end = end,
+    fade = fade,
+    n_landmarks = n_landmarks,
+    refresh = refresh
+  )
+}
+
+#' Wrapper function to generate anchor UMAP parameters (GPU version)
+#'
+#' @param weight Numeric. Weight of the distance term. `0` gives plain UMAP. Not
+#' on the same scale as the weight in [params_anchor_tsne_gpu()]. Defaults to
+#' `0.2`.
+#' @param end Numeric. Fraction of the run after which the term is off. The
+#' clusters need the rest of the run to separate again. Defaults to `0.3`.
+#' @param fade Numeric. Fraction of the run, up to `end`, over which the weight
+#' falls to zero. Defaults to `0.1`.
+#' @param n_landmarks Integer. Number of random landmarks every point is
+#' compared to. Fewer are cheaper, but noisier. Defaults to `64L`.
+#' @param refresh Integer. Number of epochs a set of landmarks is kept. Defaults
+#' to `4L`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item weight - Numeric. Weight of the distance term. `0` gives plain UMAP.
+#'  Not on the same scale as the weight in [params_anchor_tsne_gpu()]. Defaults
+#'  to `0.2`.
+#'  \item end - Numeric. Fraction of the run after which the term is off. The
+#'  clusters need the rest of the run to separate again. Defaults to `0.3`.
+#'  \item fade - Numeric. Fraction of the run, up to `end`, over which the
+#'  weight falls to zero. Defaults to `0.1`.
+#'  \item n_landmarks - Integer. Number of random landmarks every point is
+#'  compared to. Fewer are cheaper, but noisier. Defaults to `64L`.
+#'  \item refresh - Integer. Number of epochs a set of landmarks is kept.
+#'  Defaults to `4L`.
+#' }
+#'
+#' @references Gildenblat and Pahnke, AnchorMap, 2026
+#'
+#' @export
+params_anchor_umap_gpu <- function(
+  weight = 0.2,
+  end = 0.3,
+  fade = 0.1,
+  n_landmarks = 64L,
+  refresh = 4L
+) {
+  # Checks
+  checkmate::qassert(weight, "N1[0,)")
+  checkmate::qassert(end, "N1[0,1]")
+  checkmate::qassert(fade, "N1[0,1]")
+  checkmate::qassert(n_landmarks, "I1[1,)")
+  checkmate::qassert(refresh, "I1[1,)")
+
+  # Return
+  list(
+    weight = weight,
+    end = end,
+    fade = fade,
+    n_landmarks = n_landmarks,
+    refresh = refresh
+  )
+}
+
 #' Default parameters for GPU k-means
 #'
 #' @param k_means_algorithm String. The k-means algorithm. `"emeans"` (Bessa et
@@ -699,6 +810,7 @@ params_sc_bbknn_gpu <- function(
   knn_base["k"] <- NULL
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnGpuDefaultsElements(knn)
 
   # Return
   c(
@@ -754,7 +866,8 @@ params_sc_bbknn_gpu <- function(
 #' Only used if `cell_mediated = FALSE`. Defaults to `15L`.
 #' @param centroid_graph List. Optional overrides for how the centroid kNN is
 #' turned into a graph. See [bixverse::params_knn_graph_defaults()]. Only used
-#' if `cell_mediated = FALSE`. Defaults to `list()`.
+#' if `cell_mediated = FALSE`. Unknown elements are an error. Defaults to
+#' `list()`.
 #' @param algorithm String. Community detection on the centroid graph. One of
 #' `c("louvain", "leiden")`. Defaults to `"louvain"`.
 #' @param n_iterations Integer or `NULL`. Number of iterations of the community
@@ -884,8 +997,10 @@ params_sc_fast_cluster_gpu <- function(
   checkmate::qassert(max_evals, "I1[1,)")
 
   # Merge
+  centroid_graph_base <- bixverse::params_knn_graph_defaults()
+  checkmate::assertSubset(names(centroid_graph), names(centroid_graph_base))
   centroid_graph <- utils::modifyList(
-    bixverse::params_knn_graph_defaults(),
+    centroid_graph_base,
     centroid_graph,
     keep.null = TRUE
   )
@@ -984,6 +1099,7 @@ params_sc_fastmnn_gpu <- function(
     ),
     keep.null = TRUE
   )
+  assertKnnGpuDefaultsElements(knn)
 
   # Return
   c(
@@ -1177,8 +1293,8 @@ params_sc_harmony_v2_gpu <- function(
 #' @param theta Numeric. Barnes-Hut approximation angle. Lower values increase
 #' accuracy at the cost of speed. Defaults to `0.5`.
 #' @param n_interp_points Integer. Number of interpolation points per grid cell
-#' for FFT acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). Defaults to
-#' `3L`.
+#' for FFT acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). No effect on
+#' the spline approximations. Defaults to `3L`.
 #' @param max_depth Integer. Maximum Barnes-Hut tree depth for the
 #' quick-and-dirty optimiser (`"bh_qd"`). Smaller is faster and coarser; qdtsne
 #' recommends `7` to `10`. No effect on the other optimisers. Defaults to `7L`.
@@ -1204,8 +1320,8 @@ params_sc_harmony_v2_gpu <- function(
 #'  \item theta - Numeric. Barnes-Hut approximation angle. Lower values increase
 #'  accuracy at the cost of speed. Defaults to `0.5`.
 #'  \item n_interp_points - Integer. Number of interpolation points per grid
-#'  cell for FFT acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). Defaults
-#'  to `3L`.
+#'  cell for FFT acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). No
+#'  effect on the spline approximations. Defaults to `3L`.
 #'  \item max_depth - Integer. Maximum Barnes-Hut tree depth for the
 #'  quick-and-dirty optimiser (`"bh_qd"`). Smaller is faster and coarser; qdtsne
 #'  recommends `7` to `10`. No effect on the other optimisers. Defaults to `7L`.

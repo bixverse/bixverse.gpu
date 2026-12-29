@@ -4,6 +4,8 @@ use manifolds_rs::prelude::*;
 use manifolds_rs::PreComputedKnn;
 use rustc_hash::FxHashMap;
 
+use crate::embeddings::utils::robj_to_f64;
+
 /// Parse the nearest neighbours to a Rust function
 ///
 /// ### Params
@@ -73,10 +75,10 @@ pub fn nn_list_to_knn_params_gpu(r_list: List, knn_method: &str, k: usize) -> Re
         n_tree: count("n_tree"),
         delta: nn
             .get("delta")
-            .and_then(|v| v.as_real())
+            .and_then(robj_to_f64)
             .map(|v| v as f32)
             .unwrap_or(defaults.delta),
-        rho: nn.get("rho").and_then(|v| v.as_real()).map(|v| v as f32),
+        rho: nn.get("rho").and_then(robj_to_f64).map(|v| v as f32),
         refine_knn: defaults.refine_knn,
         pipnn_r: count("pipnn_r"),
         beam_width: count("beam_width"),

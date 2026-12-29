@@ -363,7 +363,8 @@ spec_tsne_gpu <- param_spec(
       range = "[1,)",
       doc = paste(
         "Number of interpolation points per grid cell for FFT",
-        "acceleration (`\"fft\"`, `\"fft_3k\"` and `\"fft_3k_gpu\"`)."
+        "acceleration (`\"fft\"`, `\"fft_3k\"` and `\"fft_3k_gpu\"`). No effect on",
+        "the spline approximations."
       )
     ),
     max_depth = p_int(
@@ -381,6 +382,97 @@ spec_tsne_gpu <- param_spec(
       doc = "Embedding initialisation method."
     ),
     randomised = p_lgl(TRUE, doc = "Use randomised SVD for PCA initialisation.")
+  )
+)
+
+spec_anchor_umap_gpu <- param_spec(
+  name = "anchor_umap_gpu",
+  title = "Wrapper function to generate anchor UMAP parameters (GPU version)",
+  references = "Gildenblat and Pahnke, AnchorMap, 2026",
+  checker = "AnchorUmapGpu",
+  label = "GPU anchor UMAP params",
+  fields = list(
+    weight = p_dbl(
+      0.2,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the distance term. `0` gives plain UMAP. Not on the same",
+        "scale as the weight in [params_anchor_tsne_gpu()]."
+      )
+    ),
+    end = p_dbl(
+      0.3,
+      range = "[0,1]",
+      doc = paste(
+        "Fraction of the run after which the term is off. The clusters need the",
+        "rest of the run to separate again."
+      )
+    ),
+    fade = p_dbl(
+      0.1,
+      range = "[0,1]",
+      doc = paste(
+        "Fraction of the run, up to `end`, over which the weight falls to",
+        "zero."
+      )
+    ),
+    n_landmarks = p_int(
+      64L,
+      range = "[1,)",
+      doc = paste(
+        "Number of random landmarks every point is compared to. Fewer are",
+        "cheaper, but noisier."
+      )
+    ),
+    refresh = p_int(
+      4L,
+      range = "[1,)",
+      doc = "Number of epochs a set of landmarks is kept."
+    )
+  )
+)
+
+spec_anchor_tsne_gpu <- param_spec(
+  name = "anchor_tsne_gpu",
+  title = "Wrapper function to generate anchor t-SNE parameters (GPU version)",
+  references = "Gildenblat and Pahnke, AnchorMap, 2026",
+  checker = "AnchorTsneGpu",
+  label = "GPU anchor t-SNE params",
+  fields = list(
+    weight = p_dbl(
+      0.01,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the distance term. Higher values buy global structure with",
+        "local structure. `0` gives plain t-SNE."
+      )
+    ),
+    end = p_dbl(
+      1,
+      range = "[0,1]",
+      doc = "Fraction of the run after which the term is off."
+    ),
+    fade = p_dbl(
+      0.2,
+      range = "[0,1]",
+      doc = paste(
+        "Fraction of the run, up to `end`, over which the weight falls to",
+        "zero."
+      )
+    ),
+    n_landmarks = p_int(
+      64L,
+      range = "[1,)",
+      doc = paste(
+        "Number of random landmarks every point is compared to. Fewer are",
+        "cheaper, but noisier."
+      )
+    ),
+    refresh = p_int(
+      4L,
+      range = "[1,)",
+      doc = "Number of epochs a set of landmarks is kept."
+    )
   )
 )
 
@@ -795,6 +887,7 @@ spec_sc_fast_cluster_gpu <- param_spec(
     ),
     centroid_graph = p_merge(
       quote(bixverse::params_knn_graph_defaults()),
+      strict = TRUE,
       doc = paste(
         "Optional overrides for how the centroid kNN is turned into a",
         "graph. See [bixverse::params_knn_graph_defaults()]. Only used if",
