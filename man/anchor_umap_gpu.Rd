@@ -7,6 +7,7 @@
 anchor_umap_gpu(
   data,
   knn = NULL,
+  n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
   spread = 1,
@@ -26,6 +27,9 @@ samples x features. Will be coerced to a matrix.}
 \item{knn}{Optional \code{NearestNeighbours} class. If provided, anchor UMAP will
 skip the k-nearest neighbour graph generation and use this one. Defaults to
 \code{NULL}. See \code{\link[manifoldsR:new_nearest_neighbour]{manifoldsR::new_nearest_neighbour()}} for details.}
+
+\item{n_dim}{Integer. Number of dimensions in the embedding space. Only \code{2L}
+is supported. Defaults to \code{2L}.}
 
 \item{k}{Integer. Number of nearest neighbours to consider for manifold
 approximation. Defaults to \code{15L}.}

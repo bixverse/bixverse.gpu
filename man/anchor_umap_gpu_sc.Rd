@@ -11,6 +11,7 @@ anchor_umap_gpu_sc(
   slot_name = "anchor_umap",
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac", "wnn"),
+  n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
   spread = 1,
@@ -44,6 +45,9 @@ use. If \code{NULL}, all will be used.}
 \code{c("rna", "adt", "atac", "wnn")}. \code{"adt"} and \code{"wnn"} need a
 \code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
 \code{SingleCellsAtac}.}
+
+\item{n_dim}{Integer. Number of dimensions. Only \code{2L} is supported. Defaults to
+\code{2L}.}
 
 \item{k}{Integer. Number of nearest neighbours. Defaults to \code{15L}.}
 

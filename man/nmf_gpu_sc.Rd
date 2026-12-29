@@ -58,7 +58,7 @@ For \code{SingleCells} the counts are streamed from the Rust binary files, for
 \code{MetaCells} the in-memory sparse counts are used. Params, result class and
 downstream code are identical to the CPU version.
 
-A single run is here for parity rather than speed. The GPU pays off when the
-same matrix serves many solves, so reach for \code{\link[=consensus_nmf_gpu_sc]{consensus_nmf_gpu_sc()}} or
-\code{\link[=nmf_k_sweep_gpu_sc]{nmf_k_sweep_gpu_sc()}} if you want the speed-up.
+A single run is here for parity rather than speed. On a few thousand cells the
+CPU versions are faster for consensus fits and k sweeps too, so time both on
+your own data.
 }

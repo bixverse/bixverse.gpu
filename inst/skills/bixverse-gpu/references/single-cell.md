@@ -319,8 +319,8 @@ versions, taking `params_nmf_hals()` / `params_nmf_consensus()`.
 
 - The HALS solve runs on the device; NNDSVD init and the whole consensus step
   stay on the CPU.
-- A single fit barely gains. The win is many solves over one matrix, so the k
-  sweep flatters it most.
+- On a few thousand cells the CPU versions are faster, consensus fits and k
+  sweeps included. Time both before recommending the GPU for speed.
 - **Rank above 128 errors.** Use the CPU version.
 - On few restarts, `params_nmf_consensus(density_threshold = 2)` switches the
   density filter off; with it on, a run that drops below `k` survivors errors.

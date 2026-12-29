@@ -7,6 +7,7 @@
 anchor_tsne_gpu(
   data,
   knn = NULL,
+  n_dim = 2L,
   perplexity = 20,
   approx_type = c("fft_spline_gpu", "fft_3k_gpu", "fft_spline", "fft", "fft_3k"),
   knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
@@ -25,6 +26,9 @@ samples x features. Will be coerced to a matrix.}
 \item{knn}{Optional \code{NearestNeighbours} class. If provided, anchor t-SNE will
 skip the k-nearest neighbour graph generation and use this one. Defaults to
 \code{NULL}. See \code{\link[manifoldsR:new_nearest_neighbour]{manifoldsR::new_nearest_neighbour()}} for details.}
+
+\item{n_dim}{Integer. Number of dimensions in the embedding space. Only \code{2L}
+is supported. Defaults to \code{2L}.}
 
 \item{perplexity}{Numeric. Perplexity parameter. Typical values are between
 5 and 50. Defaults to \code{20.0}.}

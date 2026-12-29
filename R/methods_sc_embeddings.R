@@ -566,6 +566,8 @@ S7::method(tsne_gpu_sc, bixverse:::ScOrMc) <- function(
 #' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
 #' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
 #' `SingleCellsAtac`.
+#' @param n_dim Integer. Number of dimensions. Only `2L` is supported. Defaults to
+#' `2L`.
 #' @param k Integer. Number of nearest neighbours. Defaults to `15L`.
 #' @param min_dist Numeric. Minimum distance between embedded points. Defaults
 #' to `0.5`.
@@ -602,6 +604,7 @@ anchor_umap_gpu_sc <- S7::new_generic(
     slot_name = "anchor_umap",
     no_embd_to_use = NULL,
     modality = c("rna", "adt", "atac", "wnn"),
+    n_dim = 2L,
     k = 15L,
     min_dist = 0.5,
     spread = 1.0,
@@ -629,6 +632,7 @@ S7::method(anchor_umap_gpu_sc, bixverse:::ScOrMc) <- function(
   slot_name = "anchor_umap",
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac", "wnn"),
+  n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
   spread = 1.0,
@@ -648,6 +652,7 @@ S7::method(anchor_umap_gpu_sc, bixverse:::ScOrMc) <- function(
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(slot_name, "S1")
   checkmate::qassert(no_embd_to_use, c("I1", "0"))
+  checkmate::qassert(n_dim, "I1[2,2]")
   checkmate::qassert(k, "I1[2,)")
   checkmate::qassert(min_dist, "N1[0,)")
   checkmate::qassert(spread, "N1[0,)")
@@ -678,6 +683,7 @@ S7::method(anchor_umap_gpu_sc, bixverse:::ScOrMc) <- function(
   umap_embd <- anchor_umap_gpu(
     data = embd,
     knn = knn,
+    n_dim = n_dim,
     k = k,
     min_dist = min_dist,
     spread = spread,
@@ -740,6 +746,8 @@ S7::method(anchor_umap_gpu_sc, bixverse:::ScOrMc) <- function(
 #' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
 #' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
 #' `SingleCellsAtac`.
+#' @param n_dim Integer. Number of dimensions. Only `2L` is supported. Defaults to
+#' `2L`.
 #' @param perplexity Numeric. Perplexity parameter. Typical values between 5
 #' and 50. Defaults to `20.0`.
 #' @param approx_type String. Approximation method. One of
@@ -776,6 +784,7 @@ anchor_tsne_gpu_sc <- S7::new_generic(
     slot_name = "anchor_tsne",
     no_embd_to_use = NULL,
     modality = c("rna", "adt", "atac", "wnn"),
+    n_dim = 2L,
     perplexity = 20.0,
     approx_type = c(
       "fft_spline_gpu",
@@ -808,6 +817,7 @@ S7::method(anchor_tsne_gpu_sc, bixverse:::ScOrMc) <- function(
   slot_name = "anchor_tsne",
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac", "wnn"),
+  n_dim = 2L,
   perplexity = 20.0,
   approx_type = c(
     "fft_spline_gpu",
@@ -833,6 +843,7 @@ S7::method(anchor_tsne_gpu_sc, bixverse:::ScOrMc) <- function(
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(slot_name, "S1")
   checkmate::qassert(no_embd_to_use, c("I1", "0"))
+  checkmate::qassert(n_dim, "I1[2,2]")
   checkmate::qassert(perplexity, "N1[1,)")
   assertNnGpuParams(nn_params)
   assertTsneGpuParams(tsne_params)
@@ -859,6 +870,7 @@ S7::method(anchor_tsne_gpu_sc, bixverse:::ScOrMc) <- function(
   tsne_embd <- anchor_tsne_gpu(
     data = embd,
     knn = knn,
+    n_dim = n_dim,
     perplexity = perplexity,
     approx_type = approx_type,
     knn_method = knn_method,

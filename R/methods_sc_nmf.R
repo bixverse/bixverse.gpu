@@ -63,9 +63,9 @@ NMF_GPU_MAX_RANK <- 128L
 #' `MetaCells` the in-memory sparse counts are used. Params, result class and
 #' downstream code are identical to the CPU version.
 #'
-#' A single run is here for parity rather than speed. The GPU pays off when the
-#' same matrix serves many solves, so reach for [consensus_nmf_gpu_sc()] or
-#' [nmf_k_sweep_gpu_sc()] if you want the speed-up.
+#' A single run is here for parity rather than speed. On a few thousand cells the
+#' CPU versions are faster for consensus fits and k sweeps too, so time both on
+#' your own data.
 #'
 #' @param object `SingleCells` or `MetaCells` class from `bixverse`.
 #' @param k Integer. Number of latent factors to return. At most 128, see

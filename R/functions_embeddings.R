@@ -551,6 +551,8 @@ tsne_gpu <- function(
 #' @param knn Optional `NearestNeighbours` class. If provided, anchor UMAP will
 #' skip the k-nearest neighbour graph generation and use this one. Defaults to
 #' `NULL`. See [manifoldsR::new_nearest_neighbour()] for details.
+#' @param n_dim Integer. Number of dimensions in the embedding space. Only `2L`
+#' is supported. Defaults to `2L`.
 #' @param k Integer. Number of nearest neighbours to consider for manifold
 #' approximation. Defaults to `15L`.
 #' @param min_dist Numeric. Minimum distance between points in the embedding.
@@ -580,6 +582,7 @@ tsne_gpu <- function(
 anchor_umap_gpu <- function(
   data,
   knn = NULL,
+  n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
   spread = 1.0,
@@ -609,6 +612,7 @@ anchor_umap_gpu <- function(
     checkmate::testNull(knn),
     checkmate::testClass(knn, "NearestNeighbours")
   )
+  checkmate::qassert(n_dim, "I1[2,2]")
   checkmate::qassert(k, "I1[2,)")
   checkmate::qassert(min_dist, "N1[0,)")
   checkmate::qassert(spread, "N1[0,)")
@@ -668,6 +672,8 @@ anchor_umap_gpu <- function(
 #' @param knn Optional `NearestNeighbours` class. If provided, anchor t-SNE will
 #' skip the k-nearest neighbour graph generation and use this one. Defaults to
 #' `NULL`. See [manifoldsR::new_nearest_neighbour()] for details.
+#' @param n_dim Integer. Number of dimensions in the embedding space. Only `2L`
+#' is supported. Defaults to `2L`.
 #' @param perplexity Numeric. Perplexity parameter. Typical values are between
 #' 5 and 50. Defaults to `20.0`.
 #' @param approx_type Character. Approximation method for computing repulsive
@@ -698,6 +704,7 @@ anchor_umap_gpu <- function(
 anchor_tsne_gpu <- function(
   data,
   knn = NULL,
+  n_dim = 2L,
   perplexity = 20.0,
   approx_type = c(
     "fft_spline_gpu",
@@ -733,6 +740,7 @@ anchor_tsne_gpu <- function(
     checkmate::testNull(knn),
     checkmate::testClass(knn, "NearestNeighbours")
   )
+  checkmate::qassert(n_dim, "I1[2,2]")
   checkmate::qassert(perplexity, "N1[1,)")
   assertAnchorTsneGpuParams(anchor_params)
   checkmate::qassert(seed, "I1")
