@@ -40,7 +40,7 @@ Heads up: the R-facing API can still shift between versions.
 | QC and DGE | Scrublet doublet detection, NEBULA mixed models | [Scrublet](https://bixverse.github.io/bixverse.gpu/articles/gpu_scrublet.html), [NEBULA](https://bixverse.github.io/bixverse.gpu/articles/gpu_nebula.html) |
 | Factorisation | NMF, stabilised and consensus NMF, k sweeps | [NMF](https://bixverse.github.io/bixverse.gpu/articles/gpu_nmf.html) |
 | Trees | Bonsai, with Sanity running on the GPU; tree search and layout stay on the CPU | `?bonsai_gpu_sc` |
-| Embeddings | UMAP (Adam or ibUMAP optimisers), densMAP, tSNE (Barnes-Hut and FFT), PHATE, parametric UMAP with GPU and CPU backends | [UMAP](https://bixverse.github.io/bixverse.gpu/articles/gpu_umap.html), [tSNE](https://bixverse.github.io/bixverse.gpu/articles/gpu_tsne.html), [PHATE](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.html), [parametric UMAP](https://bixverse.github.io/bixverse.gpu/articles/parametric_umap.html) |
+| Embeddings | UMAP (Adam or ibUMAP optimisers), densMAP, tSNE (Barnes-Hut, FFT and spline FFT), anchor UMAP and anchor tSNE for the global structure, PHATE, parametric UMAP with GPU and CPU backends | [UMAP](https://bixverse.github.io/bixverse.gpu/articles/gpu_umap.html), [tSNE](https://bixverse.github.io/bixverse.gpu/articles/gpu_tsne.html), [PHATE](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.html), [parametric UMAP](https://bixverse.github.io/bixverse.gpu/articles/parametric_umap.html) |
 | General | k-means, Pearson and Spearman correlations, covariance | [other methods](https://bixverse.github.io/bixverse.gpu/articles/other_gpu.html) |
 
 ## The "bixverse ecosystem"
@@ -51,8 +51,8 @@ Heads up: the R-facing API can still shift between versions.
 - [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) for plotting,
   with a large number of single cell helpers.
 - [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold learning.
-  The GPU UMAP, densMAP, tSNE, PHATE and parametric UMAP here sit next to its CPU
-  versions.
+  The GPU UMAP, densMAP, tSNE, anchor methods, PHATE and parametric UMAP here sit
+  next to its CPU versions.
 
 ## Installation
 
@@ -119,7 +119,7 @@ hit the same wall; `landmark_method = "random"` or `"density"` avoids it.
 
 The FFT-accelerated tSNE used to be the one thing missing on Windows, since
 FFTW did not come along for the ride. It now runs on the pure-Rust rustfft, so
-`approx_type = "fft"` and `"fft_3k"` work everywhere.
+`approx_type = "fft"`, `"fft_3k"` and `"fft_spline"` work everywhere.
 
 ### MLX on Apple Silicon
 
@@ -139,8 +139,8 @@ devtools::install_github("https://github.com/bixverse/bixverse.gpu")
 
 This needs a source build, the r-universe binaries are WGPU only. Check with
 `mlx_available()`. Functions with an MLX path then take `backend = "mlx"`:
-PCA, kNN graphs, Harmony, SEACells, NMF, UMAP, densMAP, tSNE, PHATE and the
-correlations.
+PCA, kNN graphs, Harmony, SEACells, NMF, UMAP, densMAP, tSNE, anchor UMAP and
+tSNE, PHATE and the correlations.
 MLX runs in fp32 only. Everything else stays on WGPU.
 
 ### Older Intel Macs
@@ -175,6 +175,7 @@ your agent set up so it stops guessing at the API.
 - [x] GPU-accelerated Harmony, fastMNN and BBKNN batch correction (single cells)
 - [x] GPU-accelerated correlations (Spearman and Pearson)
 - [x] GPU-accelerated UMAP, densMAP, tSNE and PHATE embedding generation
+- [x] Anchor UMAP and anchor tSNE on the GPU
 - [x] SCENIC with GPU-accelerated ExtraTrees and random forest learners
 - [x] GPU-accelerated SEACells meta cell generation
 - [x] Scrublet with GPU acceleration
@@ -188,7 +189,7 @@ your agent set up so it stops guessing at the API.
 
 If you have some other ideas, please feel free to open an issue.
 
-*Last update to the read-me: 22.12.2026*
+*Last update to the read-me: 29.12.2026*
 
 ---
 
