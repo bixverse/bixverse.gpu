@@ -32,9 +32,9 @@ Current split of work:
   `"exhaustive"`, `"pipnn"`). PiPNN builds its graph on the CPU and searches it
   on the GPU.
 - **Affinities**: CPU.
-- **Gradient descent**: GPU with `"fft_3k_gpu"` (the default). CPU with
-  `"bh"`, `"bh_qd"`, `"fft"` or `"fft_3k"`, the same Rust code as
-  `manifoldsR::tsne()`.
+- **Gradient descent**: GPU with `"fft_3k_gpu"` (the default) or
+  `"fft_spline_gpu"`. CPU with `"bh"`, `"bh_qd"`, `"fft"`, `"fft_3k"` or
+  `"fft_spline"`.
 
 ```{r}
 #| label: setup
@@ -170,11 +170,14 @@ t-SNE's non-deterministic optimisation.
 
 ## Choosing an optimiser
 
-Five options via `approx_type`:
+Seven options via `approx_type`:
 
 - **`"fft_3k_gpu"`**: the default. FFT-interpolated repulsion with three
   kernels (`q`, `q^2 dx`, `q^2 dy`), fully on the GPU. Always runs in fp32
   (f64 kernels don't run on Metal).
+- **`"fft_spline_gpu"`**: also fully on the GPU. Spreads the points over a mesh
+  of cubic B-splines and convolves once, with the gradient read off the
+  potential. Closer to the exact forces than the interpolating variants.
 - **`"bh"`**: Barnes-Hut on the CPU. `O(N log N)`.
 - **`"bh_qd"`**: the quick-and-dirty Barnes-Hut from
   [qdtsne](https://github.com/libscran/qdtsne), on the CPU. Tree depth capped
@@ -186,9 +189,37 @@ Five options via `approx_type`:
   expansion. `O(N)` with a larger constant.
 - **`"fft_3k"`**: the CPU twin of `"fft_3k_gpu"`. One forward and three
   inverse FFTs per epoch instead of four each.
+- **`"fft_spline"`**: the CPU twin of `"fft_spline_gpu"`.
 
-The two CPU FFT variants run on the pure-Rust rustfft, so they work on every
+The CPU FFT variants run on the pure-Rust rustfft, so they work on every
 platform.
+
+The spline mesh on the GPU:
+
+```{r}
+#| label: tsne fft spline
+tsne_spline <- tsne_gpu(
+  data = cluster_data$data,
+  perplexity = 15,
+  approx_type = "fft_spline_gpu",
+  knn_method = "ivf",
+  tsne_params = params_tsne_gpu(),
+  seed = 42L,
+  .verbose = TRUE
+)
+
+plot_df_spline <- as.data.table(tsne_spline) |>
+  setnames(c("tSNE1", "tSNE2"))
+plot_df_spline[, cluster := as.factor(cluster_data$membership)]
+
+ggplot(plot_df_spline, aes(x = tSNE1, y = tSNE2)) +
+  geom_point(aes(colour = cluster), size = 0.5, alpha = 0.5) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  ggtitle("tsne_gpu, fft_spline_gpu")
+```
+
+And a CPU optimiser on the GPU kNN:
 
 ```{r}
 #| label: tsne fft 3k cpu
@@ -213,8 +244,8 @@ ggplot(plot_df_fft_3k, aes(x = tSNE1, y = tSNE2)) +
   ggtitle("tsne_gpu, fft_3k (CPU optimiser)")
 ```
 
-The GPU optimiser sums inside a grid box in whatever order the atomics land,
-so two runs with the same seed agree in structure but not bit for bit. If
+`"fft_3k_gpu"` sums inside a grid box in whatever order the atomics land, so two
+runs with the same seed agree in structure but not bit for bit. If
 you need bitwise reproducibility, use one of the CPU optimisers.
 
 If you see an FFT embedding relax into a gapless disc rather than distinct
@@ -228,7 +259,15 @@ Same data, same kNN backend, only the optimiser changes.
 
 ```{r}
 #| label: tsne timings
-approx_types <- c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")
+approx_types <- c(
+  "fft_3k_gpu",
+  "fft_spline_gpu",
+  "bh",
+  "bh_qd",
+  "fft",
+  "fft_3k",
+  "fft_spline"
+)
 
 timings <- rbindlist(lapply(approx_types, \(approx) {
   secs <- system.time(
@@ -284,12 +323,68 @@ ggplot(plot_df_knn, aes(x = tSNE1, y = tSNE2)) +
 Note the kNN needs enough neighbours for the perplexity you're using;
 `k ≈ 3 * perplexity` is the usual rule.
 
+## Anchor t-SNE
+
+Where t-SNE puts a cluster relative to the others means very little.
+`anchor_tsne_gpu()` adds the global term of
+[AnchorMap](https://github.com/jacobgil/anchormap): the correlation between the
+distances in the embedding and the ranks of the distances in the data, from
+every point to 64 random landmarks. The term runs on the GPU together with the
+optimiser. 2D only, and the Barnes-Hut optimisers are not available.
+
+```{r}
+#| label: anchor tsne
+anchor_tsne <- anchor_tsne_gpu(
+  data = cluster_data$data,
+  perplexity = 15,
+  anchor_params = params_anchor_tsne_gpu(),
+  seed = 42L,
+  .verbose = TRUE
+)
+
+plot_df_anchor <- as.data.table(anchor_tsne) |>
+  setnames(c("tSNE1", "tSNE2"))
+plot_df_anchor[, cluster := as.factor(cluster_data$membership)]
+
+ggplot(plot_df_anchor, aes(x = tSNE1, y = tSNE2)) +
+  geom_point(aes(colour = cluster), size = 0.5, alpha = 0.5) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  ggtitle("anchor_tsne_gpu")
+```
+
+Does it do what it says? Rank correlation between the cluster centre distances
+in the data and in the embedding:
+
+```{r}
+#| label: anchor tsne check
+centre_cor <- function(embd) {
+  centre_dist <- function(x) {
+    dist(rowsum(x, cluster_data$membership) / c(table(cluster_data$membership)))
+  }
+  cor(
+    centre_dist(cluster_data$data),
+    centre_dist(embd),
+    method = "spearman"
+  )
+}
+
+data.table(
+  method = c("tsne_gpu", "anchor_tsne_gpu"),
+  spearman = round(c(centre_cor(tsne_spline), centre_cor(anchor_tsne)), 3)
+)
+```
+
+`weight` in `params_anchor_tsne_gpu()` buys global structure with local
+structure. The distances are those of the matrix you hand in: a batch effect in
+there ends up in the arrangement of the clusters.
+
 ## When does the GPU version pay off?
 
 The CPU t-SNE in `manifoldsR` is already fast (Rust, SIMD kNN, FFT
 optimiser). With a CPU optimiser the GPU only buys you the kNN, so
-the payoff is the kNN share of the wall-clock. `"fft_3k_gpu"` moves the
-optimiser over as well; check the timings above against your own data size
+the payoff is the kNN share of the wall-clock. The `_gpu` optimisers move the
+gradient descent over as well; check the timings above against your own data size
 and hardware before assuming it wins.
 
 `"nndescent"` and `"ivf"` are the kNN workhorses, `"exhaustive"` is for
@@ -301,5 +396,7 @@ ground-truth checks or small data. Due to usually higher k needed for tSNE, the
 Same mental model as CPU t-SNE, same knobs, same caveats (t-SNE is a
 visualisation tool, cluster sizes and inter-cluster distances are not
 meaningful, see the [manifoldsR vignette](https://bixverse.github.io/manifoldsR/articles/tsne.html)
-for the details). With `"fft_3k_gpu"` the optimisation runs on the device;
+for the details). Anchor t-SNE pulls the cluster distances closer to the data,
+but look at the correlation above before reading much into them. With `"fft_3k_gpu"` and
+`"fft_spline_gpu"` the optimisation runs on the device;
 the affinities are still computed on the CPU.

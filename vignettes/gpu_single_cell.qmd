@@ -615,7 +615,8 @@ embedding_plot_sc(
 ### tSNE on the GPU Harmony embedding
 
 `tsne_gpu_sc()` mirrors the shape of `umap_gpu_sc()`. The kNN runs on the
-GPU, and with the default `approx_type = "fft_3k_gpu"` so does the optimiser.
+GPU, and with `approx_type = "fft_3k_gpu"` (the default) or
+`"fft_spline_gpu"` so does the optimiser.
 Because t-SNE derives `k` from `3 * perplexity` on the Rust side, `use_knn`
 defaults to `FALSE` so that every call builds a fresh GPU kNN sized to the
 requested perplexity. Handy when sweeping perplexities.
@@ -643,6 +644,41 @@ embedding_plot_sc(
 ) +
   labs(
     title = "GPU Harmony v2 + GPU t-SNE",
+    colour = "Fast cluster:"
+  )
+```
+
+### Anchor t-SNE on the GPU Harmony embedding
+
+`anchor_tsne_gpu_sc()` and `anchor_umap_gpu_sc()` add a term that keeps the
+order of large distances, so the distance between two clusters means something.
+Something, that is, about the embedding you hand in: use the batch-corrected
+one, or the batch effect ends up in the arrangement. Details in the
+[t-SNE vignette](gpu_tsne.html) and the [UMAP vignette](gpu_umap.html).
+
+```{r}
+#| label: anchor tsne gpu harmony
+sc_object <- anchor_tsne_gpu_sc(
+  object = sc_object,
+  embd_to_use = "harmony_gpu",
+  slot_name = "anchor_tsne_harm_gpu",
+  perplexity = 30.0
+)
+```
+
+```{r}
+#| label: anchor tsne plot
+#| fig-width: 7
+#| fig-height: 5
+embedding_plot_sc(
+  sc_object,
+  embedding = "anchor_tsne_harm_gpu",
+  colour_by = "res_1",
+  label_by = "res_1",
+  discrete = TRUE
+) +
+  labs(
+    title = "GPU Harmony v2 + GPU anchor t-SNE",
     colour = "Fast cluster:"
   )
 ```
@@ -692,8 +728,7 @@ with a tricube kernel and applied to every cell of that batch.
 `fast_mnn_gpu_sc()` moves the neighbour searches to the device: both MNN
 directions plus the tricube search, so three index builds per merge. Pairing
 and the correction itself are shared with the CPU code. On two batches and ~6k
-cells there is little to win: once warm, the GPU merge took 0.06s here against
-0.09s on the CPU. The payoff needs more cells and more batches.
+cells there is little to win. The payoff needs more cells and more batches.
 
 ::: {.callout-important}
 `fast_mnn_gpu_sc()` does **not** regenerate the PCA on batch-aware HVGs.

@@ -207,20 +207,8 @@ head(
 ```
 
 The interferon response, ISG15, APOBEC3A and CXCL10, identical to the printed
-precision. The one place the two disagree is the convergence code, on a handful
-of genes:
-
-```{r}
-#| label: real-convergence
-res_both[
-  convergence_cpu != convergence_gpu,
-  .(gene_id, convergence_cpu, convergence_gpu, z_cpu, z_gpu, fdr_cpu, fdr_gpu)
-]
-```
-
-The codes swap between `1` and `-10` in both directions. Both sit above the
-`-20` line that marks a likely failure, and `z` and the FDR on these genes
-still agree to five or six significant digits. Nothing here changes a call.
+precision. The convergence codes match on every gene too: `convergence_agree`
+above equals `genes`.
 
 ### Selecting cells without a subset
 

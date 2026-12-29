@@ -393,6 +393,63 @@ ggplot(plot_df_dens, aes(x = densMAP1, y = densMAP2)) +
   ggtitle("densmap_gpu")
 ```
 
+## Anchor UMAP
+
+UMAP doesn't care much where a cluster ends up relative to the others.
+`anchor_umap_gpu()` adds the global term of
+[AnchorMap](https://github.com/jacobgil/anchormap): the correlation between the
+distances in the embedding and the ranks of the distances in the data, from
+every point to 64 random landmarks. The term switches off after 30% of the
+epochs, so that the clusters can separate again. 2D only. It runs on the ibUMAP
+optimisers (`"ibumap_gpu"` is the default here) or `"adam_parallel"`.
+
+```{r}
+#| label: anchor umap
+anchor_umap <- anchor_umap_gpu(
+  data = cluster_data$data,
+  k = 15L,
+  anchor_params = params_anchor_umap_gpu(),
+  seed = 42L,
+  .verbose = FALSE
+)
+
+plot_df_anchor <- as.data.table(anchor_umap) |>
+  setnames(c("UMAP1", "UMAP2"))
+plot_df_anchor[, cluster := as.factor(cluster_data$membership)]
+
+ggplot(plot_df_anchor, aes(x = UMAP1, y = UMAP2)) +
+  geom_point(aes(colour = cluster), size = 0.5, alpha = 0.5) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  ggtitle("anchor_umap_gpu")
+```
+
+Rank correlation between the cluster centre distances in the data and in the
+embedding, against plain UMAP with the same optimiser:
+
+```{r}
+#| label: anchor umap check
+centre_cor <- function(embd) {
+  centre_dist <- function(x) {
+    dist(rowsum(x, cluster_data$membership) / c(table(cluster_data$membership)))
+  }
+  cor(
+    centre_dist(cluster_data$data),
+    centre_dist(embd),
+    method = "spearman"
+  )
+}
+
+data.table(
+  method = c("umap_gpu (ibumap_gpu)", "anchor_umap_gpu"),
+  spearman = round(c(centre_cor(umap_ib), centre_cor(anchor_umap)), 3)
+)
+```
+
+The knobs are in `params_anchor_umap_gpu()`. `weight` is not on the scale of the
+t-SNE one. The distances are those of the matrix you hand in: a batch effect in
+there ends up in the arrangement of the clusters.
+
 ## When does the GPU version pay off?
 
 The CPU version in `manifoldsR` is already fast: parallel Adam, faer under

@@ -102,7 +102,7 @@ distance-calculation budget.
 km_cpu <- kmeans_cluster(
   data = cluster_data$data,
   k = 100L,
-  method = "full",
+  method = "lloyd",
   kmeans_params = params_kmeans(
     init = "random",
     metric = "euclidean",
