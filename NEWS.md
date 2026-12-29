@@ -27,6 +27,8 @@
   Results differ above 10,000 samples.
 * UMAP with the Adam optimisers or `init = "spectral"` differs at the same
   seed, following manifolds-rs 0.13.0.
+* tSNE with `approx_type` `"bh"`, `"fft"`, `"fft_3k"` or `"fft_3k_gpu"` differs at
+  the same seed, following manifolds-rs 0.14.0.
 * IVF and k-means with up to 200 centroids, and CAGRA, can differ at the same
   seed, following ann-search-rs 0.15.0.
 * `local_moving = NULL` in `leiden_clustering_gpu()` and
