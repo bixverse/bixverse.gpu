@@ -339,3 +339,105 @@ expect_equal(
   target = "pca",
   info = "umap_params overrides are present in final params"
 )
+
+## anchor umap gpu -------------------------------------------------------------
+
+umap_knn <- generate_knn_graph_gpu(
+  cluster_data,
+  k = 15L,
+  knn_method = "exhaustive",
+  .verbose = FALSE
+)
+
+for (optimiser in c(
+  "ibumap_gpu",
+  "ibumap",
+  "ibumap_moments",
+  "adam_parallel"
+)) {
+  embd <- anchor_umap_gpu(
+    data = cluster_data,
+    knn = umap_knn,
+    umap_params = params_umap_gpu(optimiser = optimiser),
+    .verbose = FALSE
+  )
+  sep <- check_cluster_separation(embd, cluster_membership)
+
+  expect_true(
+    current = identical(dim(embd), c(n_samples, 2L)) && all(is.finite(embd)),
+    info = sprintf("anchor umap gpu %s - result correctly returned", optimiser)
+  )
+  expect_true(
+    current = mean(sep$within_dists) < mean(sep$between_dists),
+    info = sprintf("anchor umap gpu %s - separates clusters", optimiser)
+  )
+}
+
+ibumap_params <- params_umap_gpu(optimiser = "ibumap")
+
+expect_equal(
+  current = anchor_umap_gpu(
+    data = cluster_data,
+    knn = umap_knn,
+    umap_params = ibumap_params,
+    anchor_params = params_anchor_umap_gpu(weight = 0),
+    .verbose = FALSE
+  ),
+  target = umap_gpu(
+    data = cluster_data,
+    knn = umap_knn,
+    umap_params = ibumap_params,
+    .verbose = FALSE
+  ),
+  info = "anchor umap gpu - weight = 0 is plain UMAP"
+)
+
+expect_error(
+  current = anchor_umap_gpu(cluster_data, n_dim = 3L, .verbose = FALSE),
+  pattern = "n_dim",
+  info = "anchor umap gpu - 2D only"
+)
+
+expect_error(
+  current = anchor_umap_gpu(
+    cluster_data,
+    umap_params = params_umap_gpu(optimiser = "adam_gpu"),
+    .verbose = FALSE
+  ),
+  pattern = "optimiser",
+  info = "anchor umap gpu - rejects adam_gpu"
+)
+
+if (mlx_available()) {
+  embd <- anchor_umap_gpu(cluster_data, backend = "mlx", .verbose = FALSE)
+  sep <- check_cluster_separation(embd, cluster_membership)
+
+  expect_true(
+    current = all(is.finite(embd)) &&
+      mean(sep$within_dists) < mean(sep$between_dists),
+    info = "anchor umap mlx - separates clusters"
+  )
+}
+
+## whole numbers in the params -------------------------------------------------
+
+# an integer must reach Rust, not fall back to the default
+umap_gamma <- function(...) {
+  umap_gpu(
+    data = cluster_data,
+    knn = umap_knn,
+    umap_params = params_umap_gpu(optimiser = "adam", ...),
+    .verbose = FALSE
+  )
+}
+
+expect_equal(
+  current = umap_gamma(gamma = 2L),
+  target = umap_gamma(gamma = 2),
+  info = "umap gpu - integer and double params agree"
+)
+
+expect_false(
+  current = isTRUE(all.equal(umap_gamma(gamma = 2L), umap_gamma())),
+  info = "umap gpu - integer params are not ignored"
+)

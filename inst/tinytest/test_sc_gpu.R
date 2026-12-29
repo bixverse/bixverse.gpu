@@ -847,6 +847,43 @@ expect_true(
   info = "umap_gpu_sc - sgd_parallel embedding stored with correct shape"
 )
 
+## anchor embeddings -----------------------------------------------------------
+
+sc_obj_plain <- anchor_umap_gpu_sc(
+  object = sc_obj_plain,
+  k = knn_k,
+  slot_name = "anchor_umap",
+  .verbose = FALSE
+)
+
+# FXC on Windows rejects the t-SNE kernels
+anchor_slots <- "anchor_umap"
+if (.Platform$OS.type != "windows") {
+  sc_obj_plain <- anchor_tsne_gpu_sc(
+    object = sc_obj_plain,
+    perplexity = 15.0,
+    slot_name = "anchor_tsne",
+    .verbose = FALSE
+  )
+  anchor_slots <- c(anchor_slots, "anchor_tsne")
+}
+
+for (slot in anchor_slots) {
+  embd <- get_embedding(sc_obj_plain, slot)
+  expect_true(
+    current = checkmate::testMatrix(
+      embd,
+      mode = "numeric",
+      any.missing = FALSE,
+      ncols = 2L,
+      row.names = "named",
+      col.names = "named"
+    ) &&
+      all(is.finite(embd)),
+    info = sprintf("%s - embedding stored with correct shape and names", slot)
+  )
+}
+
 ## tsne_gpu_sc ----------------------------------------------------------------
 
 ### error on missing embedding -------------------------------------------------

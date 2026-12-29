@@ -34,7 +34,9 @@ expect_true(
 )
 
 expect_true(
-  current = bixverse.gpu:::checkPhateGpuParams(params_phate_gpu(n_landmarks = NULL)),
+  current = bixverse.gpu:::checkPhateGpuParams(params_phate_gpu(
+    n_landmarks = NULL
+  )),
   info = "params_phate_gpu - n_landmarks = NULL allowed"
 )
 
@@ -130,14 +132,20 @@ expect_true(
 phate_exact <- phate_gpu(
   data = cluster_data,
   knn_method = "exhaustive",
-  phate_params = params_phate_gpu(n_landmarks = 50L, landmark_method = "random"),
+  phate_params = params_phate_gpu(
+    n_landmarks = 50L,
+    landmark_method = "random"
+  ),
   .verbose = FALSE
 )
 
 phate_exact_df <- phate_gpu(
   data = cluster_data_df,
   knn_method = "exhaustive",
-  phate_params = params_phate_gpu(n_landmarks = 50L, landmark_method = "random"),
+  phate_params = params_phate_gpu(
+    n_landmarks = 50L,
+    landmark_method = "random"
+  ),
   .verbose = FALSE
 )
 
@@ -275,7 +283,10 @@ phate_from_knn <- phate_gpu(
   data = cluster_data,
   knn = knn_wide,
   knn_method = "exhaustive",
-  phate_params = params_phate_gpu(n_landmarks = 50L, landmark_method = "random"),
+  phate_params = params_phate_gpu(
+    n_landmarks = 50L,
+    landmark_method = "random"
+  ),
   .verbose = FALSE
 )
 
