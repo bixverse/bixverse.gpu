@@ -1036,12 +1036,15 @@ for (obj_name in c("subset", "meta cells")) {
     info = sprintf("find_neighbours_gpu_sc on %s", obj_name)
   )
 
-  obj <- find_clusters_gpu_sc(obj, name = "gpu_clusters", .verbose = FALSE)
-  expect_equal(
-    current = length(unlist(obj[["gpu_clusters"]])),
-    target = n_obs,
-    info = sprintf("find_clusters_gpu_sc on %s", obj_name)
-  )
+  # refuses to run on adapters that drop plane operations
+  if (bixverse.gpu:::rs_gpu_plane_ops()) {
+    obj <- find_clusters_gpu_sc(obj, name = "gpu_clusters", .verbose = FALSE)
+    expect_equal(
+      current = length(unlist(obj[["gpu_clusters"]])),
+      target = n_obs,
+      info = sprintf("find_clusters_gpu_sc on %s", obj_name)
+    )
+  }
 
   obj <- umap_gpu_sc(obj, k = 10L, .verbose = FALSE)
   obj <- densmap_gpu_sc(obj, k = 10L, .verbose = FALSE)
