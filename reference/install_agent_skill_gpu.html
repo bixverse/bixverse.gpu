@@ -11,7 +11,7 @@ differ, what does not run on the GPU and the traps. This copies it out of
 the installed package to where your agent looks for it. It complements the
 bixverse skill, see bixverse::install_agent_skill().
 The skill is versioned with the package, so re-run this after upgrading
-bixverse.gpu to keep the agent in sync with the code."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+bixverse.gpu to keep the agent in sync with the code."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +19,7 @@ bixverse.gpu to keep the agent in sync with the code."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@ bixverse.gpu to keep the agent in sync with the code."><meta property="og:image"
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -60,7 +60,7 @@ bixverse.gpu to keep the agent in sync with the code."><meta property="og:image"
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Install the bixverse.gpu agent skill</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/functions_agent_skill.R" class="external-link"><code>R/functions_agent_skill.R</code></a></small>
       <div class="d-none name"><code>install_agent_skill_gpu.Rd</code></div>
     </div>
 
@@ -69,7 +69,7 @@ bixverse.gpu to keep the agent in sync with the code."><meta property="og:image"
 package: which GPU function replaces which bixverse step, the knobs that
 differ, what does not run on the GPU and the traps. This copies it out of
 the installed package to where your agent looks for it. It complements the
-bixverse skill, see <code><a href="https://gregorlueg.github.io/bixverse/reference/install_agent_skill.html" class="external-link">bixverse::install_agent_skill()</a></code>.</p>
+bixverse skill, see <code><a href="https://bixverse.github.io/bixverse/reference/install_agent_skill.html" class="external-link">bixverse::install_agent_skill()</a></code>.</p>
 <p>The skill is versioned with the package, so re-run this after upgrading
 bixverse.gpu to keep the agent in sync with the code.</p>
     </div>
@@ -78,7 +78,8 @@ bixverse.gpu to keep the agent in sync with the code.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">install_agent_skill_gpu</span><span class="op">(</span></span>
 <span>  dest <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  agent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"claude"</span>, <span class="st">"codex"</span>, <span class="st">"generic"</span><span class="op">)</span>,</span>
+<span>  agent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"claude"</span>, <span class="st">"codex"</span><span class="op">)</span>,</span>
+<span>  scope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"user"</span>, <span class="st">"project"</span><span class="op">)</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -88,15 +89,17 @@ bixverse.gpu to keep the agent in sync with the code.</p>
 
 
 <dl><dt id="arg-dest">dest<a class="anchor" aria-label="anchor" href="#arg-dest"></a></dt>
-<dd><p>String or <code>NULL</code>. Directory to install into. <code>NULL</code> picks the
-default for <code>agent</code>: <code>"~/.claude/skills"</code> for <code>"claude"</code> and
-<code>"~/.codex/skills"</code> for <code>"codex"</code>. Required for <code>"generic"</code>. The skill lands
-in a <code>bixverse-gpu</code> subdirectory of this.</p></dd>
+<dd><p>String or <code>NULL</code>. Skills directory to install into; the skill
+lands in a <code>bixverse-gpu</code> subdirectory. Overrides <code>agent</code> and <code>scope</code>.</p></dd>
 
 
 <dt id="arg-agent">agent<a class="anchor" aria-label="anchor" href="#arg-agent"></a></dt>
-<dd><p>String. One of <code>c("claude", "codex", "generic")</code>. Controls the
-name of the entry file and whether the frontmatter is kept.</p></dd>
+<dd><p>String. One of <code>c("claude", "codex")</code>.</p></dd>
+
+
+<dt id="arg-scope">scope<a class="anchor" aria-label="anchor" href="#arg-scope"></a></dt>
+<dd><p>String. One of <code>c("user", "project")</code>: under the home
+directory, or under the working directory.</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
@@ -111,22 +114,20 @@ rather than a silent clobber.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The reference files are plain markdown and work anywhere. Only the entry file
-differs between agents:</p><ul><li><p><code>"claude"</code> writes <code>SKILL.md</code> with the YAML frontmatter Claude Code
-uses to decide when to load the skill. Discovery is automatic.</p></li>
-<li><p><code>"codex"</code> and <code>"generic"</code> write <code>AGENTS.md</code> with the frontmatter
-stripped, since no other agent reads it. There is no auto-discovery, so
-point the agent at the directory yourself.</p></li>
-</ul></div>
+    <p><code>SKILL.md</code> follows the Agent Skills open standard, so the same files serve
+every agent; only the directory differs. <code>"claude"</code> installs to
+<code>.claude/skills</code>, <code>"codex"</code> to <code>.agents/skills</code>, which Codex and other agents
+scan. Run a project install from the project root.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># Claude Code, into ~/.claude/skills, auto-discovered</span></span></span>
+<span class="r-in"><span><span class="co"># Claude Code, into ~/.claude/skills</span></span></span>
 <span class="r-in"><span><span class="fu">install_agent_skill_gpu</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Codex, into ~/.codex/skills as AGENTS.md</span></span></span>
-<span class="r-in"><span><span class="fu">install_agent_skill_gpu</span><span class="op">(</span>agent <span class="op">=</span> <span class="st">"codex"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Codex and other open standard agents, into ./.agents/skills</span></span></span>
+<span class="r-in"><span><span class="fu">install_agent_skill_gpu</span><span class="op">(</span>agent <span class="op">=</span> <span class="st">"codex"</span>, scope <span class="op">=</span> <span class="st">"project"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># refresh after a package upgrade</span></span></span>
 <span class="r-in"><span><span class="fu">install_agent_skill_gpu</span><span class="op">(</span>overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>

@@ -7,7 +7,7 @@ largest cluster."><meta property="og:description" content="GPU counterpart of bi
 via leiden_clustering_gpu() on the neighbour graph and adds a column to
 the obs table. Only the level-0 local moving runs on the GPU, and only on
 graphs of at least 50,000 cells; smaller graphs run on the CPU. 0 is the
-largest cluster."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+largest cluster."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ largest cluster."><meta property="og:image" content="https://gregorlueg.github.i
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@ largest cluster."><meta property="og:image" content="https://gregorlueg.github.i
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -56,12 +56,12 @@ largest cluster."><meta property="og:image" content="https://gregorlueg.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Graph-based clustering of cells on the neighbour graph (GPU)</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_processing.R" class="external-link"><code>R/methods_sc_processing.R</code></a></small>
       <div class="d-none name"><code>find_clusters_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.html" class="external-link">bixverse::find_clusters_sc()</a></code>. Runs Leiden or Louvain
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/find_clusters_sc.html" class="external-link">bixverse::find_clusters_sc()</a></code>. Runs Leiden or Louvain
 via <code><a href="leiden_clustering_gpu.html">leiden_clustering_gpu()</a></code> on the neighbour graph and adds a column to
 the obs table. Only the level-0 local moving runs on the GPU, and only on
 graphs of at least 50,000 cells; smaller graphs run on the CPU. <code>0</code> is the
@@ -87,7 +87,8 @@ largest cluster.</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p><code>SingleCells</code> or <code>SingleCellsSubset</code> class from <code>bixverse</code>.</p></dd>
+<dd><p><code>SingleCells</code>, <code>SingleCellsSubset</code> or <code>MetaCells</code> class from
+<code>bixverse</code>.</p></dd>
 
 
 <dt id="arg-cluster-algorithm">cluster_algorithm<a class="anchor" aria-label="anchor" href="#arg-cluster-algorithm"></a></dt>

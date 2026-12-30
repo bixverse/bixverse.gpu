@@ -1,7 +1,7 @@
 # Check parametric UMAP params
 
 Checkmate extension for the output of
-[`params_parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_parametric_umap.md).
+[`params_parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/params_parametric_umap.md).
 
 ## Usage
 

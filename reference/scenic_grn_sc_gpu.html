@@ -11,7 +11,7 @@ on SingleCells (disk-backed .bin counts) or MetaCells (in-memory
 sparse) from the bixverse package. GBM is not supported on GPU; use the
 CPU version for learner_type = &quot;grnboost2&quot;.
 If genes_to_take is NULL, the CPU bixverse::scenic_gene_filter_sc() is
-used to shortlist targets (cheap min-counts / min-cells scan)."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+used to shortlist targets (cheap min-counts / min-cells scan)."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +19,7 @@ used to shortlist targets (cheap min-counts / min-cells scan)."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@ used to shortlist targets (cheap min-counts / min-cells scan)."><meta property="
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -60,17 +60,17 @@ used to shortlist targets (cheap min-counts / min-cells scan)."><meta property="
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated SCENIC GRN inference</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_scenic.R" class="external-link"><code>R/methods_sc_scenic.R</code></a></small>
       <div class="d-none name"><code>scenic_grn_sc_gpu.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">bixverse::scenic_grn_sc()</a></code>. Runs multi-output tree
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">bixverse::scenic_grn_sc()</a></code>. Runs multi-output tree
 regression on the WGPU backend and returns a <code>ScenicGrn</code> object. Dispatches
 on <code>SingleCells</code> (disk-backed .bin counts) or <code>MetaCells</code> (in-memory
 sparse) from the <code>bixverse</code> package. GBM is not supported on GPU; use the
 CPU version for <code>learner_type = "grnboost2"</code>.</p>
-<p>If <code>genes_to_take</code> is <code>NULL</code>, the CPU <code><a href="https://gregorlueg.github.io/bixverse/reference/scenic_gene_filter_sc.html" class="external-link">bixverse::scenic_gene_filter_sc()</a></code> is
+<p>If <code>genes_to_take</code> is <code>NULL</code>, the CPU <code><a href="https://bixverse.github.io/bixverse/reference/scenic_gene_filter_sc.html" class="external-link">bixverse::scenic_gene_filter_sc()</a></code> is
 used to shortlist targets (cheap min-counts / min-cells scan).</p>
     </div>
 
@@ -79,7 +79,7 @@ used to shortlist targets (cheap min-counts / min-cells scan).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">scenic_grn_sc_gpu</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  <span class="va">tf_ids</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu">bixverse</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  scenic_params <span class="op">=</span> <span class="fu">bixverse</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  wave_byte_budget <span class="op">=</span> <span class="fl">4</span> <span class="op">*</span> <span class="fl">1024</span><span class="op">^</span><span class="fl">3</span>,</span>
 <span>  genes_to_take <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cells_to_take <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -103,12 +103,12 @@ factors to use as predictors.</p></dd>
 
 
 <dt id="arg-scenic-params">scenic_params<a class="anchor" aria-label="anchor" href="#arg-scenic-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">bixverse::params_scenic()</a></code>.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">bixverse::params_scenic()</a></code>.</p></dd>
 
 
 <dt id="arg-wave-byte-budget">wave_byte_budget<a class="anchor" aria-label="anchor" href="#arg-wave-byte-budget"></a></dt>
-<dd><p>Numeric. VRAM ceiling for per-wave histogram and
-cumulative tensors (bytes). Default 4 GiB. Shrink on tight VRAM budgets,
+<dd><p>Numeric. VRAM ceiling for the per-wave tensors
+(bytes). Default 4 GiB. Shrink on tight VRAM budgets,
 raise on 16 GB+ adapters to let the scheduler pick a wider wave.</p></dd>
 
 

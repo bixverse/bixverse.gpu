@@ -1,7 +1,7 @@
 # Build a Bonsai tree over the cells, Sanity on the GPU
 
 GPU counterpart of
-[`bixverse::bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.html).
+[`bixverse::bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.html).
 Sanity, which turns the raw counts into posterior log fold changes with
 error bars and is most of the runtime on the CPU, runs on the WGPU
 backend. Genes are streamed through it in chunks and only the ones
@@ -39,7 +39,7 @@ bonsai_gpu_sc(
 - bonsai_params:
 
   List. See
-  [`bixverse::params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.html).
+  [`bixverse::params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.html).
 
 - .verbose:
 
@@ -50,7 +50,7 @@ bonsai_gpu_sc(
 ## Value
 
 A `BonsaiTree` S3 object, see
-[`bixverse::bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.html).
+[`bixverse::bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.html).
 
 ## References
 

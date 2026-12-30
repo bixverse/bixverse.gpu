@@ -1,7 +1,7 @@
 # Run stabilised (multi-run) NMF on the GPU over single cell or meta cell data
 
 GPU counterpart of
-[`bixverse::stabilised_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_sc.html).
+[`bixverse::stabilised_nmf_sc()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_sc.html).
 Runs `n_runs` HALS NMF with random initialisations seeded by `seed + i`.
 The `nmf_init` field in `nmf_hals_params` is ignored; random init is
 always used.
@@ -38,19 +38,19 @@ stabilised_nmf_gpu_sc(
 - k:
 
   Integer. Number of latent factors per run. At most 128, see
-  [NMF_GPU_MAX_RANK](https://gregorlueg.github.io/bixverse.gpu/reference/NMF_GPU_MAX_RANK.md).
+  [NMF_GPU_MAX_RANK](https://bixverse.github.io/bixverse.gpu/reference/NMF_GPU_MAX_RANK.md).
 
 - cell_ids:
 
   Optional character. Cell ids (or meta cell ids) to restrict the NMF
   to. If `NULL`, uses
-  [`bixverse::get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.html)
+  [`bixverse::get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.html)
   for `SingleCells` and all meta cells for `MetaCells`.
 
 - gene_ids:
 
   Optional character. Gene ids to restrict the NMF to. If `NULL`, uses
-  [`bixverse::get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.html)
+  [`bixverse::get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.html)
   on the object.
 
 - preprocessing:
@@ -65,7 +65,7 @@ stabilised_nmf_gpu_sc(
 - nmf_hals_params:
 
   List, see
-  [`bixverse::params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.html).
+  [`bixverse::params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.html).
 
 - n_runs:
 
@@ -79,7 +79,7 @@ stabilised_nmf_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the HALS solves on
   Apple Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 
@@ -89,5 +89,5 @@ stabilised_nmf_gpu_sc(
 ## Value
 
 A `StabilisedNmfResult` object, the same class
-[`bixverse::stabilised_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_sc.html)
+[`bixverse::stabilised_nmf_sc()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_sc.html)
 returns.

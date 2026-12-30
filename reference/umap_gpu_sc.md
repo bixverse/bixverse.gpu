@@ -1,15 +1,15 @@
 # Run UMAP on a SingleCells object (GPU)
 
 GPU-accelerated counterpart to
-[`bixverse::umap_sc()`](https://gregorlueg.github.io/bixverse/reference/umap_sc.html).
+[`bixverse::umap_sc()`](https://bixverse.github.io/bixverse/reference/umap_sc.html).
 Pulls an embedding (defaulting to PCA) off the object, runs
-[`umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu.md)
+[`umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu.md)
 on it (GPU kNN plus GPU Adam optimiser by default), and writes the
 resulting embedding back into `sc_cache$other_embeddings[[slot_name]]`.
 
 When `use_knn = TRUE` (the default), the kNN graph already stored on the
 object is reused via
-[`bixverse::sc_knn_to_nearest_neighbours()`](https://gregorlueg.github.io/bixverse/reference/sc_knn_to_nearest_neighbours.html).
+[`bixverse::sc_knn_to_nearest_neighbours()`](https://bixverse.github.io/bixverse/reference/sc_knn_to_nearest_neighbours.html).
 Otherwise a fresh GPU kNN is built from the chosen embedding.
 
 ## Usage
@@ -26,7 +26,7 @@ umap_gpu_sc(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("nndescent", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),
   seed = 42L,
@@ -39,7 +39,8 @@ umap_gpu_sc(
 
 - object:
 
-  `SingleCells` (or `SingleCellsMultiModal`) class.
+  `SingleCells` (or `SingleCellsMultiModal`), `SingleCellsSubset` or
+  `MetaCells` class.
 
 - use_knn:
 
@@ -88,17 +89,17 @@ umap_gpu_sc(
 - knn_method:
 
   String. GPU (approximate) nearest neighbour method. One of
-  `c("nndescent", "exhaustive", "ivf")`.
+  `c("nndescent", "exhaustive", "ivf", "pipnn")`.
 
 - nn_params:
 
   Named list. GPU kNN parameters, see
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - umap_params:
 
   Named list. UMAP (GPU) parameters, see
-  [`params_umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_umap_gpu.md).
+  [`params_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_umap_gpu.md).
 
 - seed:
 
@@ -107,10 +108,9 @@ umap_gpu_sc(
 - backend:
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN search and the
-  `"adam_gpu"` optimiser on MLX, see
-  [`umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu.md).
-  `"adam_v06_gpu"` stays on WGPU. The CPU optimisers (`"adam_parallel"`,
-  `"adam_v06"`, `"sgd"`, `"sgd_parallel"`, `"adam"`) stay on the CPU.
+  `_gpu` optimisers on MLX, see
+  [`umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu.md).
+  The CPU optimisers stay on the CPU.
 
 - .verbose:
 
@@ -123,6 +123,6 @@ is missing, errors.
 
 ## See also
 
-[`umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu.md),
-[`bixverse::umap_sc()`](https://gregorlueg.github.io/bixverse/reference/umap_sc.html),
-[`tsne_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)
+[`umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu.md),
+[`bixverse::umap_sc()`](https://bixverse.github.io/bixverse/reference/umap_sc.html),
+[`tsne_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)

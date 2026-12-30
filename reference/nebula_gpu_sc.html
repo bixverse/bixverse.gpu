@@ -13,7 +13,7 @@ the Wald test are the CPU code. Expect estimates close to the CPU ones, not
 identical to them.
 REML is not implemented on the device, so params_nebula_gpu() does not
 carry it. Everything else, the design handling, the result class and the
-downstream code, is identical to the CPU version."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+downstream code, is identical to the CPU version."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +21,7 @@ downstream code, is identical to the CPU version."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@ downstream code, is identical to the CPU version."><meta property="og:image" con
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -62,12 +62,12 @@ downstream code, is identical to the CPU version."><meta property="og:image" con
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run NEBULA on single cells on the GPU</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_dge_diffabund.R" class="external-link"><code>R/methods_sc_dge_diffabund.R</code></a></small>
       <div class="d-none name"><code>nebula_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/nebula_sc.html" class="external-link">bixverse::nebula_sc()</a></code>. Stage two of NEBULA, the
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/nebula_sc.html" class="external-link">bixverse::nebula_sc()</a></code>. Stage two of NEBULA, the
 per-gene penalised fits, runs on the WGPU backend in <code>f32</code> and is finished on
 the host in <code>f64</code>. Cell ordering, gene batching, the dispersion shrinkage and
 the Wald test are the CPU code. Expect estimates close to the CPU ones, not

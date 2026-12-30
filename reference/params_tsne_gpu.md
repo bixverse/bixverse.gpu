@@ -53,8 +53,8 @@ params_tsne_gpu(
 - n_interp_points:
 
   Integer. Number of interpolation points per grid cell for FFT
-  acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). Defaults to
-  `3L`.
+  acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). No effect on
+  the spline approximations. Defaults to `3L`.
 
 - max_depth:
 
@@ -98,8 +98,8 @@ A named list with the following elements:
   accuracy at the cost of speed. Defaults to `0.5`.
 
 - n_interp_points - Integer. Number of interpolation points per grid
-  cell for FFT acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`).
-  Defaults to `3L`.
+  cell for FFT acceleration (`"fft"`, `"fft_3k"` and `"fft_3k_gpu"`). No
+  effect on the spline approximations. Defaults to `3L`.
 
 - max_depth - Integer. Maximum Barnes-Hut tree depth for the
   quick-and-dirty optimiser (`"bh_qd"`). Smaller is faster and coarser;

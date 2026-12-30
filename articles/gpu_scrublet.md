@@ -12,7 +12,7 @@ doublets. Otsu’s method then cuts the score distribution into singlets
 and doublets.
 
 Three stages move to the GPU in
-[`scrublet_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/scrublet_gpu_sc.md):
+[`scrublet_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/scrublet_gpu_sc.md):
 the randomised sparse SVD of the observed cells, the projection of the
 simulated doublets into that PC space, and the kNN over the combined
 embedding. HVG selection, the doublet simulation itself, the kNN
@@ -27,21 +27,15 @@ matter.
 
 If you have not seen the CPU version, read the [bixverse doublet
 detection
-vignette](https://gregorlueg.github.io/bixverse/articles/doublet_detection.html)
+vignette](https://bixverse.github.io/bixverse/articles/doublet_detection.html)
 first. The result class and everything downstream of it are identical
 here.
 
 ``` r
 
 library(bixverse)
-#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
-#> 
-#> Attaching package: 'data.table'
-#> The following object is masked from 'package:base':
-#> 
-#>     %notin%
 library(magrittr)
 library(ggplot2)
 ```
@@ -147,10 +141,10 @@ plot(scrublet_gpu)
 ![](gpu_scrublet_files/figure-html/gpu-plot-1.png)
 
 The result is bixverse’s `ScrubletRes`, not a GPU-specific class, so
-[`get_data()`](https://gregorlueg.github.io/bixverse/reference/get_data.html),
-[`call_doublets_manual()`](https://gregorlueg.github.io/bixverse/reference/call_doublets_manual.html)
+[`get_data()`](https://bixverse.github.io/bixverse/reference/get_data.html),
+[`call_doublets_manual()`](https://bixverse.github.io/bixverse/reference/call_doublets_manual.html)
 and
-[`add_sc_new_obs()`](https://gregorlueg.github.io/bixverse/reference/add_sc_new_obs.html)
+[`add_sc_new_obs()`](https://bixverse.github.io/bixverse/reference/add_sc_new_obs.html)
 all work exactly as they do on the CPU path.
 
 ``` r
@@ -174,16 +168,17 @@ doublet_metrics(predicted = gpu_dt$doublet, actual = gpu_dt$Call)
 
 The kNN over the combined embedding is the one stage where you get a
 real choice, and
-[`params_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_scrublet_gpu.md)
+[`params_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_scrublet_gpu.md)
 exposes it through `knn_backend`.
 
 `"gpu"` with `knn_method = "exhaustive"` is the default. It is exact,
 has no tuning knobs, and is the right answer here. `"ivf"` is
 approximate and was the quickest of the three in our sweep.
 `"nndescent"` is also on offer and you should mostly ignore it, for
-reasons below. Recall loss matters more here than it does elsewhere,
-because the doublet score is a neighbour count: drop neighbours and you
-bias every score downwards.
+reasons below. `"cagra"` and `"pipnn"` are accepted too, neither was
+part of the sweep below. Recall loss matters more here than it does
+elsewhere, because the doublet score is a neighbour count: drop
+neighbours and you bias every score downwards.
 
 The thing to understand is that Scrublet searches at a much higher `k`
 than you might expect. The embedding is
@@ -234,8 +229,8 @@ params_cpu_knn <- params_scrublet_gpu(
 ```
 
 `knn_backend = "cpu"` keeps the CPU indices (kmknn, HNSW, Annoy,
-NN-descent) while the SVD and the projection stay on the device. It
-costs a host round trip on a matrix that is
+NN-descent, PiPNN) while the SVD and the projection stay on the device.
+It costs a host round trip on a matrix that is
 `(1 + sim_doublet_ratio) * n_cells` rows tall, so it is there for
 reproducing a CPU run, not for speed.
 
@@ -247,7 +242,7 @@ errors rather than being silently ignored:
 
 params_scrublet_gpu(knn = list(m = 32L))
 #> Error in `params_scrublet_gpu()`:
-#> ! Unknown kNN parameter(s) for backend 'gpu': m. Allowed: k, knn_method, ann_dist, n_list, n_probe, graph_k, k_build, n_tree, delta, rho, refine_knn, beam_width, max_beam_iters, n_entry_points.
+#> ! Unknown kNN parameter(s) for backend 'gpu': m. Allowed: k, knn_method, ann_dist, n_list, n_probe, graph_k, k_build, n_tree, delta, rho, refine_knn, pipnn_r, beam_width, max_beam_iters, n_entry_points.
 ```
 
 ## CPU versus GPU
@@ -274,8 +269,8 @@ data.table(
 )[, speed_up := round(seconds[1] / seconds, 2)][]
 #>    version seconds speed_up
 #>     <char>   <num>    <num>
-#> 1:     CPU    0.64     1.00
-#> 2:     GPU    1.15     0.56
+#> 1:     CPU    0.56     1.00
+#> 2:     GPU    0.89     0.63
 ```
 
 ## Do the calls agree?

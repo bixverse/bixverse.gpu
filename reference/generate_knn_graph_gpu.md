@@ -1,7 +1,7 @@
 # Generate a k-nearest neighbour graph (GPU-accelerated)
 
 This function generates a kNN graph based on a given numeric matrix.
-Four different GPU-accelerated versions are available
+Five different GPU-accelerated versions are available
 
 - `"nndescent"` - The NN-descent kNN graph itself, no index and no
   search. Rows the descent left short are topped up with an exact
@@ -15,13 +15,16 @@ Four different GPU-accelerated versions are available
 - `"ivf"` - Inverted file index that clusters the data with k-means and
   probes a few of the clusters at query time.
 
+- `"pipnn"` - PiPNN graph, built on the CPU and beam searched on the
+  GPU.
+
 ## Usage
 
 ``` r
 generate_knn_graph_gpu(
   data,
   k,
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   seed = 42L,
   extract_knn = lifecycle::deprecated(),
@@ -44,13 +47,13 @@ generate_knn_graph_gpu(
 - knn_method:
 
   Character. The algorithm to use for nearest neighbour search. One of
-  `c("nndescent", "cagra", "exhaustive", "ivf")`. Defaults to
+  `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`. Defaults to
   `"nndescent"`.
 
 - nn_params:
 
   List. Output of
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - seed:
 
@@ -65,7 +68,7 @@ generate_knn_graph_gpu(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the search on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 

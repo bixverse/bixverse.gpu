@@ -18,7 +18,8 @@
 <link href="gpu_nmf_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated NMF">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated NMF</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_nmf.qmd" class="external-link"><code>vignettes/gpu_nmf.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -96,20 +97,14 @@
 <p>NMF factorises the counts into <code>V ≈ W H</code> with everything non-negative, which is why the components read as additive gene programmes rather than the plus-and-minus directions PCA gives you. <code>bixverse</code> solves it with HALS (hierarchical alternating least squares), and this package moves that solver onto the GPU.</p>
 <p>What actually runs on the GPU: both Gram products, both data products, the two HALS sweeps, the column normalisation and the objective. <code>V</code>, <code>W</code> and <code>H</code> stay resident, so the only thing crossing back per iteration is a small partials vector.</p>
 <p>What does not: the NNDSVD initialisation, and the whole consensus machinery. Pooling the components across restarts, the local-density filter, the k-means, the silhouette and the per-coordinate median all run on the CPU, shared verbatim with <code>bixverse</code>. That is deliberate. Those operate on a <code>(k * n_runs) x dim</code> matrix with <code>k * n_runs</code> in the hundreds, so they are nowhere near the solve in cost and porting them would buy nothing.</p>
-<p>So where does the GPU actually help? Not too much in a single fit. It helps when the same matrix serves many solves, because <code>V</code> uploads once and every restart and every rank reuses it. On the CPU each of those solves pays full memory traffic over <code>V</code> again. The k sweep is <code>length(k_range) * n_runs</code> solves over one matrix, which is exactly that shape.</p>
+<p>So where does the GPU actually help? Not on a data set this small. The CPU solver shares its passes over the sparse matrix between random restarts, and on the 7k cells below it beats the GPU, k sweep included. The GPU uploads <code>V</code> once and every restart and every rank reuses it, but the solves still run one after the other. Time both on your own data before you commit to one.</p>
 <p>One limit to know up front: the kernels tier their workgroup width by rank and stop at 128. Ask for more and you get an error pointing you at the CPU version, not a silent fallback.</p>
-<p>The params, the result classes and everything downstream are identical to the CPU versions. If you have not seen those, read the <a href="https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html" class="external-link">bixverse bag-of-genes vignette</a> first.</p>
+<p>The params, the result classes and everything downstream are identical to the CPU versions. If you have not seen those, read the <a href="https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html" class="external-link">bixverse bag-of-genes vignette</a> first.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     %notin%</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -124,24 +119,24 @@
 <p>Same CD34 cells as the other single cell vignettes for meta cells. Load, pick HVGs, PCA. No QC needed, the data is already filtered.</p>
 <div class="cell">
 <details class="code-fold"><summary>Rebuild the CD34 cell object (click to expand)</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cd34_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_cd34_data.html" class="external-link">download_cd34_data</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">cd34_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_cd34_data.html" class="external-link">download_cd34_data</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tempdir_cd34</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_cd34</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_cd34</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_h5ad.html" class="external-link">load_h5ad</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sc_object</span>, h5_path <span class="op">=</span> <span class="va">cd34_path</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_h5ad.html" class="external-link">load_h5ad</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sc_object</span>, h5_path <span class="op">=</span> <span class="va">cd34_path</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Converting the cell-based data into the gene-based format.</span></span>
 <span><span class="co">#&gt; Loading observations data from h5ad into the DuckDB.</span></span>
 <span><span class="co">#&gt; Loading variables data from h5ad into the DuckDB.</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  hvg_no <span class="op">=</span> <span class="fl">2000L</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  no_pcs <span class="op">=</span> <span class="fl">30L</span>,</span>
 <span>  sparse_svd <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -174,7 +169,7 @@
 <span>    object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>    k_range <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">12</span>,</span>
 <span>    n_runs <span class="op">=</span> <span class="fl">10L</span>,</span>
-<span>    nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>    nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
@@ -187,17 +182,17 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;         k stability best_error median_error consensus_failed n_dropped</span></span>
 <span><span class="co">#&gt;     &lt;int&gt;     &lt;num&gt;      &lt;num&gt;        &lt;num&gt;           &lt;lgcl&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1:     2 0.9999074  0.3695180    0.3695298            FALSE         0</span></span>
-<span><span class="co">#&gt;  2:     3 0.9997739  0.3529084    0.3529181            FALSE         0</span></span>
-<span><span class="co">#&gt;  3:     4 0.9981308  0.3429480    0.3429649            FALSE         0</span></span>
-<span><span class="co">#&gt;  4:     5 0.8105257  0.3362942    0.3364994            FALSE         0</span></span>
-<span><span class="co">#&gt;  5:     6 0.9433474  0.3297758    0.3298199            FALSE         0</span></span>
-<span><span class="co">#&gt;  6:     7 0.9679049  0.3257549    0.3258371            FALSE         0</span></span>
-<span><span class="co">#&gt;  7:     8 0.7929394  0.3229806    0.3230735            FALSE         0</span></span>
-<span><span class="co">#&gt;  8:     9 0.7706479  0.3205608    0.3211990            FALSE         0</span></span>
-<span><span class="co">#&gt;  9:    10 0.7968426  0.3183015    0.3190761            FALSE         0</span></span>
-<span><span class="co">#&gt; 10:    11 0.7590671  0.3166317    0.3168206            FALSE         0</span></span>
-<span><span class="co">#&gt; 11:    12 0.7575822  0.3143749    0.3149247            FALSE         0</span></span>
+<span><span class="co">#&gt;  1:     2 0.9999020  0.3695226    0.3695333            FALSE         0</span></span>
+<span><span class="co">#&gt;  2:     3 0.9998209  0.3529078    0.3529104            FALSE         0</span></span>
+<span><span class="co">#&gt;  3:     4 0.9985985  0.3429554    0.3429623            FALSE         0</span></span>
+<span><span class="co">#&gt;  4:     5 0.8979502  0.3362686    0.3365021            FALSE         0</span></span>
+<span><span class="co">#&gt;  5:     6 0.9954528  0.3297760    0.3298237            FALSE         0</span></span>
+<span><span class="co">#&gt;  6:     7 0.9577386  0.3257433    0.3258173            FALSE         0</span></span>
+<span><span class="co">#&gt;  7:     8 0.7974864  0.3229410    0.3231158            FALSE         0</span></span>
+<span><span class="co">#&gt;  8:     9 0.8605245  0.3205568    0.3206073            FALSE         0</span></span>
+<span><span class="co">#&gt;  9:    10 0.7848963  0.3182429    0.3190728            FALSE         0</span></span>
+<span><span class="co">#&gt; 10:    11 0.6931589  0.3162440    0.3169038            FALSE         0</span></span>
+<span><span class="co">#&gt; 11:    12 0.8460070  0.3143484    0.3146916            FALSE         0</span></span>
 <span><span class="co">#&gt;     n_empty_clusters n_converged</span></span>
 <span><span class="co">#&gt;                &lt;int&gt;       &lt;int&gt;</span></span>
 <span><span class="co">#&gt;  1:                0          10</span></span>
@@ -233,7 +228,7 @@
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">7L</span>,</span>
 <span>  n_runs <span class="op">=</span> <span class="fl">20L</span>,</span>
-<span>  nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nmf_res</span></span>
@@ -248,10 +243,10 @@
 <span><span class="co">#&gt;   Dropped:          0 / 140 components</span></span>
 <span><span class="co">#&gt;   Preprocessing:    none</span></span></code></pre></div>
 </div>
-<p><code><a href="https://gregorlueg.github.io/bixverse/reference/get_stability.html" class="external-link">get_stability()</a></code> gives you the diagnostics behind the fit: the mean silhouette, the relative reconstruction errors, and a row per pooled component recording where it landed.</p>
+<p><code><a href="https://bixverse.github.io/bixverse/reference/get_stability.html" class="external-link">get_stability()</a></code> gives you the diagnostics behind the fit: the mean silhouette, the relative reconstruction errors, and a row per pooled component recording where it landed.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nmf_diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_stability.html" class="external-link">get_stability</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">nmf_diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_stability.html" class="external-link">get_stability</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nmf_diag</span><span class="op">$</span><span class="va">stability</span></span>
 <span><span class="co">#&gt; [1] 0.9022598</span></span>
@@ -259,19 +254,19 @@
 <span><span class="va">nmf_diag</span><span class="op">$</span><span class="va">cluster_sizes</span></span>
 <span><span class="co">#&gt;    cluster     n</span></span>
 <span><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:       1    21</span></span>
+<span><span class="co">#&gt; 1:       1    17</span></span>
 <span><span class="co">#&gt; 2:       2    20</span></span>
-<span><span class="co">#&gt; 3:       3    22</span></span>
-<span><span class="co">#&gt; 4:       4    20</span></span>
+<span><span class="co">#&gt; 3:       3    20</span></span>
+<span><span class="co">#&gt; 4:       4    21</span></span>
 <span><span class="co">#&gt; 5:       5    20</span></span>
-<span><span class="co">#&gt; 6:       6    17</span></span>
-<span><span class="co">#&gt; 7:       7    20</span></span></code></pre></div>
+<span><span class="co">#&gt; 6:       6    20</span></span>
+<span><span class="co">#&gt; 7:       7    22</span></span></code></pre></div>
 </div>
 <p>With 20 restarts, a cluster of 20 is a programme every run found. A thin one is a programme only some initialisations saw, and it is worth a squint before you build a story on it.</p>
 <p>To read off what a programme is, rank the genes by their loading in <code>W</code>:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">w_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_w.html" class="external-link">get_w</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">w_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_w.html" class="external-link">get_w</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">top_genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">w_mat</span><span class="op">)</span>, \<span class="op">(</span><span class="va">comp</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">w_mat</span><span class="op">[</span>, <span class="va">comp</span><span class="op">]</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
@@ -280,42 +275,42 @@
 <span></span>
 <span><span class="va">top_genes</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $comp_01</span></span>
-<span><span class="co">#&gt;  [1] "EEF1A1" "RPL13"  "RPL13A" "RPS23"  "RPS3"   "RPS24"  "RPS6"   "RPL19" </span></span>
-<span><span class="co">#&gt;  [9] "RPL28"  "RPS19" </span></span>
+<span><span class="co">#&gt;  [1] "NEGR1"      "MED13L"     "TCF4"       "AFF3"       "MIR181A1HG"</span></span>
+<span><span class="co">#&gt;  [6] "PLCB1"      "FCHSD2"     "IGLL1"      "GAB2"       "SDK2"      </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $comp_02</span></span>
-<span><span class="co">#&gt;  [1] "NKAIN2"  "MEIS1"   "EEF1A1"  "RPL13"   "PLXDC2"  "ZNF385D" "INPP4B" </span></span>
-<span><span class="co">#&gt;  [8] "RPL13A"  "CALN1"   "RPS23"  </span></span>
+<span><span class="co">#&gt;  [1] "MIR924HG"  "TUBA1B"    "DIAPH3"    "TUBB"      "ATAD2"     "CENPP"    </span></span>
+<span><span class="co">#&gt;  [7] "H2AFZ"     "BRIP1"     "HMGB2"     "LINC01572"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $comp_03</span></span>
-<span><span class="co">#&gt;  [1] "EEF1A1"  "RPL13A"  "RPL13"   "ZNF385D" "RPS23"   "RPS6"    "RPS3"   </span></span>
-<span><span class="co">#&gt;  [8] "PTMA"    "RPL19"   "RPS3A"</span></span></code></pre></div>
+<span><span class="co">#&gt;  [1] "MPO"    "LRMDA"  "ATP8B4" "FNDC3B" "KCNQ5"  "ZEB2"   "PLCB1"  "AZU1"  </span></span>
+<span><span class="co">#&gt;  [9] "FHIT"   "DIAPH2"</span></span></code></pre></div>
 </div>
 <p><code>H</code> is <code>k x cells</code>, so the activations drop straight onto an embedding or into the obs table.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">h_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_h.html" class="external-link">get_h</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">h_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_h.html" class="external-link">get_h</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">h_mat</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]    7 6881</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">h_mat</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACAGCCACTCGCTC-1</span></span>
-<span><span class="co">#&gt; comp_01                                20.415</span></span>
-<span><span class="co">#&gt; comp_02                                 2.704</span></span>
-<span><span class="co">#&gt; comp_03                                 3.808</span></span>
+<span><span class="co">#&gt; comp_01                                 0.307</span></span>
+<span><span class="co">#&gt; comp_02                                 8.563</span></span>
+<span><span class="co">#&gt; comp_03                                 5.210</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACAGCCACTGACCG-1</span></span>
-<span><span class="co">#&gt; comp_01                                 0.000</span></span>
-<span><span class="co">#&gt; comp_02                                 3.723</span></span>
-<span><span class="co">#&gt; comp_03                                 0.000</span></span>
+<span><span class="co">#&gt; comp_01                                 7.769</span></span>
+<span><span class="co">#&gt; comp_02                                 3.437</span></span>
+<span><span class="co">#&gt; comp_03                                15.971</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACAGCCATAATCAC-1</span></span>
-<span><span class="co">#&gt; comp_01                                10.005</span></span>
-<span><span class="co">#&gt; comp_02                                15.651</span></span>
-<span><span class="co">#&gt; comp_03                                 2.624</span></span>
+<span><span class="co">#&gt; comp_01                                 0.000</span></span>
+<span><span class="co">#&gt; comp_02                                 1.223</span></span>
+<span><span class="co">#&gt; comp_03                                 1.356</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACATGCAAATTCGT-1</span></span>
-<span><span class="co">#&gt; comp_01                                 7.716</span></span>
-<span><span class="co">#&gt; comp_02                                15.219</span></span>
-<span><span class="co">#&gt; comp_03                                 0.000</span></span></code></pre></div>
+<span><span class="co">#&gt; comp_01                                 3.230</span></span>
+<span><span class="co">#&gt; comp_02                                 0.000</span></span>
+<span><span class="co">#&gt; comp_03                                 1.062</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="cpu-versus-gpu">CPU versus GPU<a class="anchor" aria-label="anchor" href="#cpu-versus-gpu"></a>
 </h2>
@@ -327,18 +322,18 @@
 <span>    object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>    k <span class="op">=</span> <span class="fl">7L</span>,</span>
 <span>    n_runs <span class="op">=</span> <span class="fl">20L</span>,</span>
-<span>    nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    seed <span class="op">=</span> <span class="fl">42L</span>,</span>
 <span>    .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cpu_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>  <span class="va">cpu_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/consensus_nmf_sc.html" class="external-link">consensus_nmf_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">cpu_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/consensus_nmf_sc.html" class="external-link">consensus_nmf_sc</a></span><span class="op">(</span></span>
 <span>    object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>    k <span class="op">=</span> <span class="fl">7L</span>,</span>
 <span>    n_runs <span class="op">=</span> <span class="fl">20L</span>,</span>
-<span>    nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_nmf_consensus.html" class="external-link">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    seed <span class="op">=</span> <span class="fl">42L</span>,</span>
 <span>    .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>  <span class="op">)</span></span>
@@ -350,8 +345,8 @@
 <span><span class="op">)</span><span class="op">[</span>, <span class="va">speed_up</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">seconds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">seconds</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    version seconds speed_up</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;    &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU   16.93     1.00</span></span>
-<span><span class="co">#&gt; 2:     GPU    5.60     3.02</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU    1.17     1.00</span></span>
+<span><span class="co">#&gt; 2:     GPU    5.59     0.21</span></span></code></pre></div>
 </div>
 <p>Do the two agree? Not bit for bit, and they cannot: f32 GEMM on the device reduces in a different order than the CPU path, and NMF is non-convex, so tiny differences early can send a restart to a different local optimum. What has to match is the answer.</p>
 <div class="cell">
@@ -366,7 +361,7 @@
 <span><span class="co">#&gt; 1:     CPU   0.32578    0.9022</span></span>
 <span><span class="co">#&gt; 2:     GPU   0.32578    0.9023</span></span></code></pre></div>
 </div>
-<p>One thing to keep in mind about the restarts: on the CPU they run across cores, on the GPU they run one after the other on a single device. So the GPU is giving up the easiest parallelism there is and still has to win on the solve itself. That is also why the k sweep flatters it more than a single consensus fit does: more solves over the same resident matrix, and no extra upload for any of them.</p>
+<p>The CPU wins here, and clearly. Its restarts run across cores and share their passes over the counts; on the GPU they run one after the other on a single device. The k sweep doesn’t rescue it either: on these cells the CPU is faster there as well. We haven’t measured where, or if, larger data flips this.</p>
 </section><section class="level2"><h2 id="meta-cells">Meta cells<a class="anchor" aria-label="anchor" href="#meta-cells"></a>
 </h2>
 <p>Everything above dispatches on <code>MetaCells</code> too, with the same generics. Meta cells are the path where consensus NMF is genuinely affordable, since a few thousand aggregates instead of a few hundred thousand cells makes <code>n_runs = 50</code> unremarkable. See the <a href="gpu_metacells.html">SEACells vignette</a> for getting there.</p>
@@ -386,7 +381,7 @@
 </div>
 </section><section class="level2"><h2 id="what-is-next">What is next<a class="anchor" aria-label="anchor" href="#what-is-next"></a>
 </h2>
-<p>The consensus step is now the floor on how fast this can get. Once the solves move to the device, the pooling and the k-means start showing up in the profile at large <code>n_runs</code>, and clustering in cell space (<code>consensus_target = "w"</code>) is the pathological case: it pools a dense <code>(k * n_runs) x n_cells</code> matrix and runs an exhaustive cosine search over it. That one is worth porting.</p>
+<p>Sharing passes between restarts on the device, as the CPU solver does, is the obvious gap. After that comes the consensus step: the pooling and the k-means start showing up in the profile at large <code>n_runs</code>, and clustering in cell space (<code>consensus_target = "w"</code>) is the pathological case: it pools a dense <code>(k * n_runs) x n_cells</code> matrix and runs an exhaustive cosine search over it. That one is worth porting.</p>
 <p>The rank cap at 128 is a workgroup-tiering limit rather than anything fundamental. It has not bitten in practice, since a 128-programme factorisation of single cell data is well past interpretable, but it is there.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {

@@ -5,7 +5,7 @@ provide the necessary VRAM for your data set. This version only works on the
 &quot;rna&quot; modality."><meta property="og:description" content="This function will run a sparse SVD while running the large sparse matrix
 multiplications on GPU for improved speed. This also means you will have to
 provide the necessary VRAM for your data set. This version only works on the
-&quot;rna&quot; modality."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+&quot;rna&quot; modality."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ provide the necessary VRAM for your data set. This version only works on the
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ provide the necessary VRAM for your data set. This version only works on the
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -54,7 +54,7 @@ provide the necessary VRAM for your data set. This version only works on the
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated PCA for single cell</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_processing.R" class="external-link"><code>R/methods_sc_processing.R</code></a></small>
       <div class="d-none name"><code>calculate_pca_gpu_sc.Rd</code></div>
     </div>
 
@@ -70,7 +70,7 @@ provide the necessary VRAM for your data set. This version only works on the
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculate_pca_gpu_sc</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  <span class="va">no_pcs</span>,</span>
-<span>  pca_params <span class="op">=</span> <span class="fu">bixverse</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  pca_params <span class="op">=</span> <span class="fu">bixverse</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  hvg <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
 <span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wgpu"</span>, <span class="st">"mlx"</span><span class="op">)</span>,</span>
@@ -92,7 +92,7 @@ provide the necessary VRAM for your data set. This version only works on the
 
 <dt id="arg-pca-params">pca_params<a class="anchor" aria-label="anchor" href="#arg-pca-params"></a></dt>
 <dd><p>Named list. Controls the parameters to be used for the
-PCA calculation which is single cell-specific, see <code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca()</a></code>.
+PCA calculation which is single cell-specific, see <code><a href="https://bixverse.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca()</a></code>.
 <code>svd_solver = "randomised"</code> picks the randomised SVD, anything else the
 exact block Lanczos.</p></dd>
 
@@ -100,7 +100,7 @@ exact block Lanczos.</p></dd>
 <dt id="arg-hvg">hvg<a class="anchor" aria-label="anchor" href="#arg-hvg"></a></dt>
 <dd><p>Optional integer. If you want to provide your own HVG genes.
 Otherwise, the function will default to what is found in
-<code><a href="https://gregorlueg.github.io/bixverse/reference/get_hvg.html" class="external-link">bixverse::get_hvg()</a></code>. Please provide 1-indexed genes here! If you provide
+<code><a href="https://bixverse.github.io/bixverse/reference/get_hvg.html" class="external-link">bixverse::get_hvg()</a></code>. Please provide 1-indexed genes here! If you provide
 these, the internal HVG will be overwritten.</p></dd>
 
 
@@ -130,7 +130,7 @@ to the object cache in memory.</p>
     <p><code>svd_solver = "randomised"</code> runs the randomised SVD: fast, but
 approximate in the trailing PCs. Every other solver (<code>"auto"</code>, <code>"exact"</code>,
 <code>"covariance"</code>) runs an exact block Lanczos, as there is no GPU covariance
-path. The default from <code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html" class="external-link">bixverse::params_sc_pca()</a></code> is <code>"auto"</code>, so the
+path. The default from <code><a href="https://bixverse.github.io/bixverse/reference/params_sc_pca.html" class="external-link">bixverse::params_sc_pca()</a></code> is <code>"auto"</code>, so the
 default is exact and slower than the randomised solver.</p>
     </div>
 

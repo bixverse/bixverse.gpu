@@ -7,7 +7,7 @@ applied to every cell of that batch."><meta property="og:description" content="G
 fast mutual nearest neighbour correction from Haghverdi, et al. Batches are
 merged one after the other: MNN pairs between the merged block and the next
 batch give correction vectors, which are smoothed with a tricube kernel and
-applied to every cell of that batch."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+applied to every cell of that batch."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ applied to every cell of that batch."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@ applied to every cell of that batch."><meta property="og:image" content="https:/
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -56,12 +56,12 @@ applied to every cell of that batch."><meta property="og:image" content="https:/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run fastMNN on the GPU</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_batch_corr.R" class="external-link"><code>R/methods_sc_batch_corr.R</code></a></small>
       <div class="d-none name"><code>fast_mnn_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">bixverse::fast_mnn_sc()</a></code>, implementing the
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">bixverse::fast_mnn_sc()</a></code>, implementing the
 fast mutual nearest neighbour correction from Haghverdi, et al. Batches are
 merged one after the other: MNN pairs between the merged block and the next
 batch give correction vectors, which are smoothed with a tricube kernel and
@@ -124,8 +124,8 @@ directions and the tricube search, three index builds per merge. Those
 dominate the run time on the CPU path. Centring, MNN pairing and the
 tricube correction are shared with the CPU implementation.</p>
 <p>The PCA stored in the object is corrected as is. If you want the PCA on
-batch-aware HVGs, as <code><a href="https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">bixverse::fast_mnn_sc()</a></code> can recompute it, run
-<code><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">bixverse::find_hvg_batch_aware_sc()</a></code> and the PCA first.</p>
+batch-aware HVGs, as <code><a href="https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">bixverse::fast_mnn_sc()</a></code> can recompute it, run
+<code><a href="https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">bixverse::find_hvg_batch_aware_sc()</a></code> and the PCA first.</p>
 <p>Results match the CPU path with <code>knn_method = "exhaustive"</code> on both sides,
 since both searches are exact. The approximate backends will not match.</p>
     </div>

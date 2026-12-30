@@ -1,7 +1,7 @@
 # Parents of a GPU manifold embedding (UMAP, t-SNE)
 
 Builds the `from` argument for
-[`bixverse::set_embedding()`](https://gregorlueg.github.io/bixverse/reference/set_embedding.html)
+[`bixverse::set_embedding()`](https://bixverse.github.io/bixverse/reference/set_embedding.html)
 so the resulting embedding joins the provenance chain rather than being
 recorded as a root. The source embedding is read from `cache_modality`
 while the result is written under `modality`, and the two differ for

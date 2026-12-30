@@ -1,7 +1,7 @@
 # GPU-accelerated SCENIC GRN inference
 
 GPU counterpart of
-[`bixverse::scenic_grn_sc()`](https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html).
+[`bixverse::scenic_grn_sc()`](https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html).
 Runs multi-output tree regression on the WGPU backend and returns a
 `ScenicGrn` object. Dispatches on `SingleCells` (disk-backed .bin
 counts) or `MetaCells` (in-memory sparse) from the `bixverse` package.
@@ -9,7 +9,7 @@ GBM is not supported on GPU; use the CPU version for
 `learner_type = "grnboost2"`.
 
 If `genes_to_take` is `NULL`, the CPU
-[`bixverse::scenic_gene_filter_sc()`](https://gregorlueg.github.io/bixverse/reference/scenic_gene_filter_sc.html)
+[`bixverse::scenic_gene_filter_sc()`](https://bixverse.github.io/bixverse/reference/scenic_gene_filter_sc.html)
 is used to shortlist targets (cheap min-counts / min-cells scan).
 
 ## Usage
@@ -42,13 +42,13 @@ scenic_grn_sc_gpu(
 - scenic_params:
 
   Named list. See
-  [`bixverse::params_scenic()`](https://gregorlueg.github.io/bixverse/reference/params_scenic.html).
+  [`bixverse::params_scenic()`](https://bixverse.github.io/bixverse/reference/params_scenic.html).
 
 - wave_byte_budget:
 
-  Numeric. VRAM ceiling for per-wave histogram and cumulative tensors
-  (bytes). Default 4 GiB. Shrink on tight VRAM budgets, raise on 16 GB+
-  adapters to let the scheduler pick a wider wave.
+  Numeric. VRAM ceiling for the per-wave tensors (bytes). Default 4 GiB.
+  Shrink on tight VRAM budgets, raise on 16 GB+ adapters to let the
+  scheduler pick a wider wave.
 
 - genes_to_take:
 

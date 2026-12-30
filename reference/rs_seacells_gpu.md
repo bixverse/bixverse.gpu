@@ -1,7 +1,7 @@
 # GPU: SEACells meta cell generation
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_get_seacells`](https://gregorlueg.github.io/bixverse/reference/rs_get_seacells.html).
+[`bixverse::rs_get_seacells`](https://bixverse.github.io/bixverse/reference/rs_get_seacells.html).
 Both Frank-Wolfe solves, the B-gradient argmin and the per-cell A
 columns, are dispatched to the WGPU backend. The kNN graph, the kernel
 matrix, the RSS evaluation and the aggregation into pseudo-bulk counts
@@ -53,7 +53,7 @@ rs_seacells_gpu(
 - seacells_params:
 
   Named list. See
-  [`bixverse::params_sc_seacells()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.html).
+  [`bixverse::params_sc_seacells()`](https://bixverse.github.io/bixverse/reference/params_sc_seacells.html).
 
 - target_size:
 
@@ -67,7 +67,7 @@ rs_seacells_gpu(
 
   String. `"wgpu"` or `"mlx"` (Apple Silicon, needs a build with the MLX
   backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

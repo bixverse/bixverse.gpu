@@ -1,13 +1,13 @@
 # Sweep k on the GPU and report consensus stability against error
 
 **\[experimental\]** GPU counterpart of
-[`bixverse::rs_nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_k_sweep_sc.html).
+[`bixverse::rs_nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_k_sweep_sc.html).
 Returns diagnostics only, no factors, so a wide `k_range` stays cheap in
 memory. This is the shape the GPU path is really for: the counts are
 uploaded once and serve every one of the `length(k_range) * n_runs`
 solves. Pick the k where stability is high and the error curve has not
 yet flattened, then call
-[`rs_nmf_consensus_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_consensus_sc_gpu.md)
+[`rs_nmf_consensus_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_consensus_sc_gpu.md)
 there.
 
 ## Usage
@@ -78,7 +78,7 @@ rs_nmf_k_sweep_sc_gpu(
 
   String. `"wgpu"` or `"mlx"` (Apple Silicon, needs a build with the MLX
   backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

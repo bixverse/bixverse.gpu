@@ -13,7 +13,7 @@ phate_gpu(
   knn = NULL,
   n_dim = 2L,
   k = 5L,
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   phate_params = params_phate_gpu(),
   seed = 42L,
@@ -35,7 +35,7 @@ phate_gpu(
   k-nearest neighbour graph generation and use this one. Should be
   `6 * k + 5` wide; a narrower graph gives a warning. Defaults to
   `NULL`. See
-  [`manifoldsR::new_nearest_neighbour()`](https://gregorlueg.github.io/manifoldsR/reference/new_nearest_neighbour.html)
+  [`manifoldsR::new_nearest_neighbour()`](https://bixverse.github.io/manifoldsR/reference/new_nearest_neighbour.html)
   for details.
 
 - n_dim:
@@ -51,19 +51,19 @@ phate_gpu(
 - knn_method:
 
   Character. GPU-accelerated (approximate) nearest neighbour method to
-  use. One of `"ivf"`, `"exhaustive"` or `"nndescent"`. Defaults to
-  `"ivf"`: the `6 * k + 5` wide search is past the width where
-  NN-descent keeps up.
+  use. One of `"ivf"`, `"exhaustive"`, `"nndescent"` or `"pipnn"`.
+  Defaults to `"ivf"`: the `6 * k + 5` wide search is past the width
+  where NN-descent keeps up.
 
 - nn_params:
 
   Named list. Nearest neighbour search parameters, see
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - phate_params:
 
   Named list. PHATE (GPU) algorithm parameters, see
-  [`params_phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_phate_gpu.md).
+  [`params_phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_phate_gpu.md).
 
 - seed:
 
@@ -74,7 +74,7 @@ phate_gpu(
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN search and the
   spectral landmark selection on MLX (Apple Silicon, needs a build with
   the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - .verbose:
 
@@ -89,7 +89,7 @@ embedding.
 
 The kNN search runs `6 * k + 5` wide: neighbours past `k` join the
 kernel while their affinity clears `thresh` (see
-[`params_phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_phate_gpu.md)).
+[`params_phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_phate_gpu.md)).
 A precomputed graph should be that wide as well.
 
 ## References

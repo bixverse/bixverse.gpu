@@ -18,7 +18,8 @@
 <link href="gpu_metacells_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated SEACells">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated SEACells</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_metacells.qmd" class="external-link"><code>vignettes/gpu_metacells.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -96,18 +97,12 @@
 <p>SEACells (<a href="https://www.nature.com/articles/s41587-023-01716-9" class="external-link">Persad et al., 2023</a>) finds meta cells by kernel archetypal analysis. The expensive part is the pair of inner Frank-Wolfe loops: the <code>B</code> update scans a gradient over all cells for every archetype and takes an argmin, and the <code>A</code> update solves a column per cell. Both now run on the GPU in <code><a href="../reference/generate_seacells_gpu_sc.html">generate_seacells_gpu_sc()</a></code>.</p>
 <p>The rest stays on the CPU: the kNN graph, the kernel matrix, the archetype initialisation, the <code>K²B</code> bookkeeping, the RSS evaluation and the aggregation into pseudo-bulk counts. So the speedup is bounded by how much of the run the two solves own. That share grows with <code>n_sea_cells</code>, because both scale with <code>n_cells x k</code> while most of the CPU-side work does not. Ask for 50 meta cells and the win is small. Ask for a few thousand and it gets interesting.</p>
 <p>Two things worth knowing about the kernels. Each solve picks a workgroup width from a small set of tiers, and falls back to its CPU sibling for that iteration if no tier covers your <code>k</code>, so a very large <code>n_sea_cells</code> can quietly land back on the host. And nothing on the GPU path holds a dense <code>n x k</code> buffer: <code>B</code>, <code>K²B</code> and the transposed <code>A</code> all stay sparse, which is what makes million-cell runs fit at all.</p>
-<p>If you have not seen the CPU version, read the <a href="https://gregorlueg.github.io/bixverse/articles/single_cell_meta_cells.html" class="external-link">bixverse meta cell vignette</a> first. The params, the result class and everything downstream are identical here.</p>
+<p>If you have not seen the CPU version, read the <a href="https://bixverse.github.io/bixverse/articles/meta_cells.html" class="external-link">bixverse meta cell vignette</a> first. The params, the result class and everything downstream are identical here.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     %notin%</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div>
@@ -121,33 +116,33 @@
 <p>We use the same CD34 cells from the <a href="https://github.com/dpeerlab/SEACells/blob/main/notebooks/SEACell_computation.ipynb" class="external-link">SEACells vignette</a> to set up the parent <code>SingleCells</code> object: load (QC not needed - it’s already filtered data), HVG selection, PCA, kNN graph. We can use the provided cell type labels to check purity.</p>
 <div class="cell">
 <details class="code-fold"><summary>Rebuild the CD34 cell object (click to expand)</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cd34_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_cd34_data.html" class="external-link">download_cd34_data</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">cd34_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_cd34_data.html" class="external-link">download_cd34_data</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tempdir_cd34</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_cd34</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_cd34</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_h5ad.html" class="external-link">load_h5ad</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sc_object</span>, h5_path <span class="op">=</span> <span class="va">cd34_path</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_h5ad.html" class="external-link">load_h5ad</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sc_object</span>, h5_path <span class="op">=</span> <span class="va">cd34_path</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Converting the cell-based data into the gene-based format.</span></span>
 <span><span class="co">#&gt; Loading observations data from h5ad into the DuckDB.</span></span>
 <span><span class="co">#&gt; Loading variables data from h5ad into the DuckDB.</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  hvg_no <span class="op">=</span> <span class="fl">2000L</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  no_pcs <span class="op">=</span> <span class="fl">30L</span>,</span>
 <span>  sparse_svd <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Using dense SVD solving on scaled data on 2000 HVG.</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.html" class="external-link">find_neighbours_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_neighbours_sc.html" class="external-link">find_neighbours_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
-<span>  neighbours_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.html" class="external-link">params_sc_neighbours</a></span><span class="op">(</span></span>
+<span>  neighbours_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_neighbours.html" class="external-link">params_sc_neighbours</a></span><span class="op">(</span></span>
 <span>    knn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ann_dist <span class="op">=</span> <span class="st">"euclidean"</span>, knn_method <span class="op">=</span> <span class="st">"kmknn"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -155,15 +150,15 @@
 <span><span class="co">#&gt; Generating the snn graph.</span></span>
 <span></span>
 <span><span class="co"># we need the kNN object for the diffusion maps</span></span>
-<span><span class="va">knn_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_knn_obj.html" class="external-link">get_knn_obj</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">knn_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_knn_obj.html" class="external-link">get_knn_obj</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
 </details>
 </div>
 </section><section class="level2"><h2 id="running-it">Running it<a class="anchor" aria-label="anchor" href="#running-it"></a>
 </h2>
-<p>One call, and the params are the same <code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.html" class="external-link">params_sc_seacells()</a></code> the CPU version takes. We will go with the same parameters as for the other vignette.</p>
+<p>One call, and the params are the same <code><a href="https://bixverse.github.io/bixverse/reference/params_sc_seacells.html" class="external-link">params_sc_seacells()</a></code> the CPU version takes. We will go with the same parameters as for the other vignette.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">seacell_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.html" class="external-link">params_sc_seacells</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">seacell_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_seacells.html" class="external-link">params_sc_seacells</a></span><span class="op">(</span></span>
 <span>  n_sea_cells <span class="op">=</span> <span class="fl">250L</span>,</span>
 <span>  convergence_epsilon <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  pruning <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -221,7 +216,7 @@
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">seacell_params_large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.html" class="external-link">params_sc_seacells</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">seacell_params_large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_seacells.html" class="external-link">params_sc_seacells</a></span><span class="op">(</span></span>
 <span>  n_sea_cells <span class="op">=</span> <span class="fl">5000L</span>,</span>
 <span>  n_landmarks <span class="op">=</span> <span class="fl">20000L</span>,</span>
 <span>  pruning <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -235,7 +230,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cpu_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>  <span class="va">mc_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/generate_seacells_sc.html" class="external-link">generate_seacells_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">mc_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/generate_seacells_sc.html" class="external-link">generate_seacells_sc</a></span><span class="op">(</span></span>
 <span>    <span class="va">sc_object</span>,</span>
 <span>    seacell_params <span class="op">=</span> <span class="va">seacell_params</span>,</span>
 <span>    .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -248,8 +243,8 @@
 <span><span class="op">)</span><span class="op">[</span>, <span class="va">speed_up</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">seconds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">seconds</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    version seconds speed_up</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;    &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU    6.32     1.00</span></span>
-<span><span class="co">#&gt; 2:     GPU    3.59     1.76</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU    6.09     1.00</span></span>
+<span><span class="co">#&gt; 2:     GPU    3.18     1.92</span></span></code></pre></div>
 </div>
 <p>On small data sets the CPU versions are not necessarily faster. The advantage of the GPU only becomes visible on larger N. The two do not produce bit-identical assignments. GPU reduction ordering breaks ties differently, so a cell sitting almost equidistant between two archetypes can land either way. What should agree is the structure. Compare how the meta cells partition the cells:</p>
 <div class="cell">
@@ -285,7 +280,7 @@
 <code class="sourceCode R"><span><span class="va">scenic_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">mc_gpu</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span>learner_type <span class="op">=</span> <span class="st">"extratrees"</span><span class="op">)</span>,</span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span>learner_type <span class="op">=</span> <span class="st">"extratrees"</span><span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>

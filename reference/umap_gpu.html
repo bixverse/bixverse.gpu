@@ -7,7 +7,7 @@ optimiser for the embedding."><meta property="og:description" content="Performs 
 This function provides a user-friendly interface with input validation
 before calling the Rust implementation. Leverages GPU-accelerated kNN
 searches and in the default setting also uses a GPU-accelerated Adam
-optimiser for the embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+optimiser for the embedding."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ optimiser for the embedding."><meta property="og:image" content="https://gregorl
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@ optimiser for the embedding."><meta property="og:image" content="https://gregorl
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -56,7 +56,7 @@ optimiser for the embedding."><meta property="og:image" content="https://gregorl
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Rust-based UMAP (GPU)</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/functions_embeddings.R" class="external-link"><code>R/functions_embeddings.R</code></a></small>
       <div class="d-none name"><code>umap_gpu.Rd</code></div>
     </div>
 
@@ -77,7 +77,7 @@ optimiser for the embedding.</p>
 <span>  k <span class="op">=</span> <span class="fl">15L</span>,</span>
 <span>  min_dist <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  spread <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nndescent"</span>, <span class="st">"exhaustive"</span>, <span class="st">"ivf"</span><span class="op">)</span>,</span>
+<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nndescent"</span>, <span class="st">"exhaustive"</span>, <span class="st">"ivf"</span>, <span class="st">"pipnn"</span><span class="op">)</span>,</span>
 <span>  nn_params <span class="op">=</span> <span class="fu"><a href="params_nn_gpu.html">params_nn_gpu</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  umap_params <span class="op">=</span> <span class="fu"><a href="params_umap_gpu.html">params_umap_gpu</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
@@ -98,7 +98,7 @@ samples x features. Will be coerced to a matrix.</p></dd>
 <dt id="arg-knn">knn<a class="anchor" aria-label="anchor" href="#arg-knn"></a></dt>
 <dd><p>Optional <code>NearestNeighbours</code> class. If provided, UMAP will skip
 the k-nearest neighbour graph generation and use this one. Defaults to
-<code>NULL</code>. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/new_nearest_neighbour.html" class="external-link">manifoldsR::new_nearest_neighbour()</a></code> for details.</p></dd>
+<code>NULL</code>. See <code><a href="https://bixverse.github.io/manifoldsR/reference/new_nearest_neighbour.html" class="external-link">manifoldsR::new_nearest_neighbour()</a></code> for details.</p></dd>
 
 
 <dt id="arg-n-dim">n_dim<a class="anchor" aria-label="anchor" href="#arg-n-dim"></a></dt>
@@ -126,8 +126,9 @@ scale at which embedded points will be spread out. Defaults to <code>1.0</code>.
 
 <dt id="arg-knn-method">knn_method<a class="anchor" aria-label="anchor" href="#arg-knn-method"></a></dt>
 <dd><p>Character. (Approximate) Nearest neighbour method to use.
-One of <code>"exhaustive"</code>, <code>"ivf"</code> or <code>"nndescent"</code>. These are
-GPU-accelerated methods.</p></dd>
+One of <code>"nndescent"</code>, <code>"exhaustive"</code>, <code>"ivf"</code> or <code>"pipnn"</code>. These are
+GPU-accelerated methods; <code>"pipnn"</code> builds its graph on the CPU and searches
+it on the GPU.</p></dd>
 
 
 <dt id="arg-nn-params">nn_params<a class="anchor" aria-label="anchor" href="#arg-nn-params"></a></dt>
@@ -146,9 +147,8 @@ GPU-accelerated methods.</p></dd>
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>String. One of <code>c("wgpu", "mlx")</code>. <code>"mlx"</code> runs the kNN
-search and the <code>"adam_gpu"</code> optimiser on MLX (Apple Silicon, needs a build
-with the MLX backend, see <code><a href="mlx_available.html">mlx_available()</a></code>). <code>"adam_v06_gpu"</code> stays on
-WGPU, CPU optimisers stay on the CPU.</p></dd>
+search and the <code>_gpu</code> optimisers on MLX (Apple Silicon, needs a build with
+the MLX backend, see <code><a href="mlx_available.html">mlx_available()</a></code>). CPU optimisers stay on the CPU.</p></dd>
 
 
 <dt id="arg--verbose">.verbose<a class="anchor" aria-label="anchor" href="#arg--verbose"></a></dt>

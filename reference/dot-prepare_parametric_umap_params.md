@@ -31,7 +31,7 @@ Internal helper to prepare parametric UMAP parameters
 - nn_params:
 
   Named list. Nearest neighbour parameters, see
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - parametric_umap_params:
 

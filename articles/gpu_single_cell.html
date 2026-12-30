@@ -18,7 +18,8 @@
 <link href="gpu_single_cell_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated workflows for bixverse single cell">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated workflows for bixverse single cell</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_single_cell.qmd" class="external-link"><code>vignettes/gpu_single_cell.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -93,7 +94,7 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>This vignette walks through a GPU-accelerated single cell workflow on the two-batch PBMC data set (pbmc3k + pbmc4k) used in the <a href="https://gregorlueg.github.io/bixverse/articles/single_cell_batch_correction.html" class="external-link">batch correction vignette</a>. The point is to demonstrate how <code>bixverse.gpu</code> can drop into the heavier steps of a standard pipeline: PCA, batch correction (Harmony v2, fastMNN, BBKNN), and the kNN search. Two batches give us a natural reason to run all three in sequence: PCA generates the embedding, Harmony corrects it, and the kNN methods build the neighbour graph for downstream clustering. If none of this single cell stuff makes sense in the <code>bixverse</code> framework, please read <a href="https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html" class="external-link">this</a> first.</p>
+<p>This vignette walks through a GPU-accelerated single cell workflow on the two-batch PBMC data set (pbmc3k + pbmc4k) used in the <a href="https://bixverse.github.io/bixverse/articles/single_cell_batch_corrections.html" class="external-link">batch correction vignette</a>. The point is to demonstrate how <code>bixverse.gpu</code> can drop into the heavier steps of a standard pipeline: PCA, batch correction (Harmony v2, fastMNN, BBKNN), and the kNN search. Two batches give us a natural reason to run all three in sequence: PCA generates the embedding, Harmony corrects it, and the kNN methods build the neighbour graph for downstream clustering. If none of this single cell stuff makes sense in the <code>bixverse</code> framework, please read <a href="https://bixverse.github.io/bixverse/articles/thinking_single_cell.html" class="external-link">this</a> first.</p>
 <p>The core idea behind <code>bixverse.gpu</code> is hardware-agnostic GPU code, hence the use of <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl with the wpgu backend</a>. For small data sets the host-to-device transfer and kernel launch overhead can outweigh the speedup, but the larger the data, the more these methods pay off (if you have sufficient VRAM/unified memory that is…).</p>
 <p><code>bixverse.gpu</code> currently provides:</p>
 <ul>
@@ -102,26 +103,21 @@
 <li>
 <strong>GPU Harmony v2</strong> via <code><a href="../reference/harmony_gpu_sc.html">harmony_gpu_sc()</a></code>: a GPU implementation of Harmony v2 (<a href="https://www.biorxiv.org/content/10.64898/2026.03.16.711825v1" class="external-link">Patikas et al., 2026</a>) with the Arrowhead matrix inversion. Single batch covariate only on the GPU path. R is refined via full-batch Jacobi sweeps rather than the blockwise updates of the original: faster, but results are very similar rather than bit-identical. GPU floating point reduction ordering adds small further deviations.</li>
 <li>
-<strong>GPU kNN</strong> via <code><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc()</a></code>: <strong>exhaustive</strong> (exact brute force), <strong>IVF</strong> (inverted file index, approximate) and <strong>nndescent</strong>, which prunes an NNDescent graph into a CAGRA index and supports either direct kNN extraction or beam search.</li>
+<strong>GPU kNN</strong> via <code><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc()</a></code>: <strong>exhaustive</strong> (exact brute force), <strong>IVF</strong> (inverted file index), <strong>NN-descent</strong> (the graph itself), <strong>CAGRA</strong> (that graph pruned and beam searched) and <strong>PiPNN</strong> (graph built on the CPU, beam searched on the GPU). All but the first are approximate.</li>
 <li>
-<strong>GPU fast clustering</strong> via <code><a href="../reference/fast_cluster_gpu_sc.html">fast_cluster_gpu_sc()</a></code>: k-means coarsening on the GPU, then centroid kNN, optional sNN and Louvain over a resolution grid on the CPU. Only stage one is on the device, so the payoff scales with cell count.</li>
+<strong>GPU fast clustering</strong> via <code><a href="../reference/fast_cluster_gpu_sc.html">fast_cluster_gpu_sc()</a></code>: k-means coarsening on the GPU, then a centroid graph and Louvain or Leiden over a resolution grid on the CPU. Only stage one is on the device, so the payoff scales with cell count.</li>
 <li>
 <strong>GPU BBKNN</strong> via <code><a href="../reference/bbknn_gpu_sc.html">bbknn_gpu_sc()</a></code>: batch-balanced kNN, one index per batch queried by every cell on the device. Corrects the graph rather than the embedding, and the win grows with the number of batches.</li>
 <li>
 <strong>GPU fastMNN</strong> via <code><a href="../reference/fast_mnn_gpu_sc.html">fast_mnn_gpu_sc()</a></code>: mutual nearest neighbour correction with the neighbour searches on the device. Unlike the CPU version it does not recompute the PCA; it corrects the one already in the object.</li>
 </ul>
+<p><code><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc()</a></code>, <code><a href="../reference/find_clusters_gpu_sc.html">find_clusters_gpu_sc()</a></code> and the <code><a href="../reference/umap_gpu_sc.html">umap_gpu_sc()</a></code>, <code><a href="../reference/densmap_gpu_sc.html">densmap_gpu_sc()</a></code>, <code><a href="../reference/tsne_gpu_sc.html">tsne_gpu_sc()</a></code> and <code><a href="../reference/phate_gpu_sc.html">phate_gpu_sc()</a></code> embeddings accept <code>SingleCells</code>, <code>SingleCellsSubset</code> and <code>MetaCells</code>. <code><a href="../reference/harmony_gpu_sc.html">harmony_gpu_sc()</a></code> also accepts <code>SingleCellsSubset</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     %notin%</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div>
@@ -135,7 +131,7 @@
 <p>The pbmc3k and pbmc4k data sets share tissue but differ in sequencing depth and cell counts, which produces a clear batch effect.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dir_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_pbmc_batches.html" class="external-link">download_pbmc_batches</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dir_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_pbmc_batches.html" class="external-link">download_pbmc_batches</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tempdir_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"gpu_workflow"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">tempdir_gpu</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -145,11 +141,11 @@
 <span><span class="va">h5ad_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">dir_data</span>, <span class="va">h5ad_files</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">h5ad_paths</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pbmc3k"</span>, <span class="st">"pbmc4k"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">h5_tasks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/prescan_h5ad_files.html" class="external-link">prescan_h5ad_files</a></span><span class="op">(</span>h5_paths <span class="op">=</span> <span class="va">h5ad_paths</span><span class="op">)</span></span>
+<span><span class="va">h5_tasks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.html" class="external-link">prescan_h5ad_files</a></span><span class="op">(</span>h5_paths <span class="op">=</span> <span class="va">h5ad_paths</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_gpu</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_gpu</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_multi_h5ad.html" class="external-link">load_multi_h5ad</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_multi_h5ad.html" class="external-link">load_multi_h5ad</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  prescan_result <span class="op">=</span> <span class="va">h5_tasks</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -164,9 +160,9 @@
 <p>Standard QC -&gt; mitochondrial proportions, library size and complexity outliers.</p>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_sc_var.html" class="external-link">get_sc_var</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_sc_var.html" class="external-link">get_sc_var</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">h5_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/read_h5ad_metadata.html" class="external-link">read_h5ad_metadata</a></span><span class="op">(</span><span class="va">h5ad_paths</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">h5_metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/read_h5ad_metadata.html" class="external-link">read_h5ad_metadata</a></span><span class="op">(</span><span class="va">h5ad_paths</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span></span>
 <span>  <span class="va">var</span>,</span>
@@ -182,7 +178,7 @@
 <span>  Ribo <span class="op">=</span> <span class="va">var</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^RPS|^RPL"</span>, <span class="va">gene_symbol</span><span class="op">)</span>, <span class="va">gene_id</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/gene_set_proportions_sc.html" class="external-link">gene_set_proportions_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/gene_set_proportions_sc.html" class="external-link">gene_set_proportions_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  <span class="va">gs_of_interest</span>,</span>
 <span>  streaming <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -202,16 +198,16 @@
 <span>  MT <span class="op">=</span> <span class="st">"above"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/run_cell_qc.html" class="external-link">run_cell_qc</a></span><span class="op">(</span></span>
+<span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/run_cell_qc.html" class="external-link">run_cell_qc</a></span><span class="op">(</span></span>
 <span>  metrics <span class="op">=</span> <span class="va">metrics</span>,</span>
-<span>  cells_to_keep <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.html" class="external-link">get_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span>,</span>
+<span>  cells_to_keep <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cells_to_keep.html" class="external-link">get_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span>,</span>
 <span>  directions <span class="op">=</span> <span class="va">directions</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"outlier"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">qc</span><span class="op">$</span><span class="va">combined</span></span>
 <span><span class="va">cells_to_keep</span> <span class="op">&lt;-</span> <span class="va">qc_df</span><span class="op">[</span><span class="op">!</span><span class="va">qc</span><span class="op">$</span><span class="va">combined</span>, <span class="va">cell_id</span><span class="op">]</span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.html" class="external-link">set_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">cells_to_keep</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/set_cells_to_keep.html" class="external-link">set_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">cells_to_keep</span><span class="op">)</span></span></code></pre></div>
 </details>
 </div>
 </section><section class="level2"><h2 id="highly-variable-genes">Highly variable genes<a class="anchor" aria-label="anchor" href="#highly-variable-genes"></a>
@@ -219,7 +215,7 @@
 <p>HVG selection stays on the CPU.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  hvg_no <span class="op">=</span> <span class="fl">2000L</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -230,34 +226,34 @@
 <p>However, with PCA things start changing. Let’s run first the CPU version which you know</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  no_pcs <span class="op">=</span> <span class="fl">32L</span>,</span>
 <span>  sparse_svd <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Using sparse SVD solving on scaled data on 2000 HVG.</span></span>
 <span><span class="co"># extract the factors and singular values</span></span>
-<span><span class="va">cpu_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_pca_factors.html" class="external-link">get_pca_factors</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
-<span><span class="va">cpu_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_pca_singular_val.html" class="external-link">get_pca_singular_val</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">cpu_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_pca_factors.html" class="external-link">get_pca_factors</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
+<span><span class="va">cpu_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_pca_singular_val.html" class="external-link">get_pca_singular_val</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>The GPU version looks very similar. There are two solvers behind it, picked via <code>svd_solver</code> in <code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca()</a></code>. <code>"randomised"</code> runs a randomised SVD: quick, but approximate in the trailing PCs. Everything else (the default <code>"auto"</code>, <code>"exact"</code> and <code>"covariance"</code>) runs an exact block Lanczos. There is no GPU covariance path, so <code>"covariance"</code> also lands on Lanczos. Let’s run the randomised one first and keep the singular values.</p>
+<p>The GPU version looks very similar. There are two solvers behind it, picked via <code>svd_solver</code> in <code><a href="https://bixverse.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca()</a></code>. <code>"randomised"</code> runs a randomised SVD: quick, but approximate in the trailing PCs. Everything else (the default <code>"auto"</code>, <code>"exact"</code> and <code>"covariance"</code>) runs an exact block Lanczos. There is no GPU covariance path, so <code>"covariance"</code> also lands on Lanczos. Let’s run the randomised one first and keep the singular values.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_pca_gpu_sc.html">calculate_pca_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  no_pcs <span class="op">=</span> <span class="fl">32L</span>,</span>
-<span>  pca_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca</a></span><span class="op">(</span>svd_solver <span class="op">=</span> <span class="st">"randomised"</span><span class="op">)</span></span>
+<span>  pca_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_pca.html" class="external-link">params_sc_pca</a></span><span class="op">(</span>svd_solver <span class="op">=</span> <span class="st">"randomised"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Using GPU-accelerated sparse SVD (randomised) with 2000 HVG.</span></span>
-<span><span class="va">gpu_s_rand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_pca_singular_val.html" class="external-link">get_pca_singular_val</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">gpu_s_rand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_pca_singular_val.html" class="external-link">get_pca_singular_val</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>The default is the exact path. It’s the slower of the two, and it overwrites the PCA we just stored, so everything downstream uses it.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_pca_gpu_sc.html">calculate_pca_gpu_sc</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sc_object</span>, no_pcs <span class="op">=</span> <span class="fl">32L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Using GPU-accelerated sparse SVD (block Lanczos) with 2000 HVG.</span></span>
-<span><span class="va">gpu_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_pca_factors.html" class="external-link">get_pca_factors</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
-<span><span class="va">gpu_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_pca_singular_val.html" class="external-link">get_pca_singular_val</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">gpu_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_pca_factors.html" class="external-link">get_pca_factors</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
+<span><span class="va">gpu_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_pca_singular_val.html" class="external-link">get_pca_singular_val</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>Let’s compare against the CPU version:</p>
 <div class="cell">
@@ -341,17 +337,17 @@
 <p>For comparison, the CPU version of v2; stored as <code>"harmony"</code> so both embeddings coexist.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/harmony_sc.html" class="external-link">harmony_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/harmony_sc.html" class="external-link">harmony_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
-<span>  harmony_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_harmony_v2.html" class="external-link">params_sc_harmony_v2</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  harmony_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_harmony_v2.html" class="external-link">params_sc_harmony_v2</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Auto-determined number of Harmony clusters: 100</span></span></code></pre></div>
 </div>
 <p>We will compare the two below, but only once we have kNN graphs on each embedding, since most of the batch correction metrics need a neighbourhood structure to begin with. Which is a convenient segue.</p>
 </section><section class="level2"><h2 id="gpu-accelerated-knn">GPU-accelerated kNN<a class="anchor" aria-label="anchor" href="#gpu-accelerated-knn"></a>
 </h2>
-<p>Four methods, each with different speed/precision trade-offs. Below we run them against the GPU Harmony embedding to show the API. In practice, pick one based on data size and how exact you need the neighbours to be.</p>
+<p>Five methods, each with different speed/precision trade-offs. Below we run them against the GPU Harmony embedding to show the API. In practice, pick one based on data size and how exact you need the neighbours to be.</p>
 <section class="level3"><h3 id="exhaustive">Exhaustive<a class="anchor" aria-label="anchor" href="#exhaustive"></a>
 </h3>
 <p>Exact brute-force search on GPU. Best for smaller data sets or whenever you need exact neighbours. Scales quadratically, so it gets painful on large data.</p>
@@ -398,26 +394,34 @@
 <span><span class="co">#&gt; Generating GPU kNN data with cagra method.</span></span>
 <span><span class="co">#&gt; Generating the snn graph.</span></span></code></pre></div>
 </div>
-<p>From here downstream methods, clustering, UMAP/tSNE, marker detection, work without modification, exactly as after a <code><a href="https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.html" class="external-link">find_neighbours_sc()</a></code> call.</p>
-</section></section><section class="level2"><h2 id="gpu-accelerated-fast-clustering">GPU-accelerated fast clustering<a class="anchor" aria-label="anchor" href="#gpu-accelerated-fast-clustering"></a>
-</h2>
-<p>Clustering every cell directly gets painful fast. <code><a href="../reference/fast_cluster_gpu_sc.html">fast_cluster_gpu_sc()</a></code> coarsens instead: k-means over the embedding, a kNN (optionally sNN) graph on the centroids, Louvain over a set of resolutions on that much smaller graph, then the memberships projected back down to the cells. Only the k-means runs on the device, so the win tracks how much of the run k-means owns. On a few thousand PBMCs that share is small; on millions of cells it is most of it.</p>
-<p><code>grid_search = TRUE</code> repeats the Louvain step across several seeds per resolution and hands back stability numbers, which is how you pick a resolution without eyeballing a UMAP.</p>
+</section><section class="level3"><h3 id="pipnn">PiPNN<a class="anchor" aria-label="anchor" href="#pipnn"></a>
+</h3>
+<p><code>knn_method = "pipnn"</code> builds a PiPNN graph on the CPU and beam searches it on the GPU. <code>pipnn_r</code> in <code><a href="../reference/params_nn_gpu.html">params_nn_gpu()</a></code> sets the maximum out-degree of the graph (<code>NULL</code> gives 32) and the <code>beam_*</code> knobs apply as for CAGRA.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
+<span>  knn_method <span class="op">=</span> <span class="st">"pipnn"</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Generating GPU kNN data with pipnn method.</span></span>
+<span><span class="co">#&gt; Generating the snn graph.</span></span></code></pre></div>
+</div>
+<p>From here downstream methods, clustering, UMAP/tSNE, marker detection, work without modification, exactly as after a <code><a href="https://bixverse.github.io/bixverse/reference/find_neighbours_sc.html" class="external-link">find_neighbours_sc()</a></code> call.</p>
+</section></section><section class="level2"><h2 id="gpu-accelerated-fast-clustering">GPU-accelerated fast clustering<a class="anchor" aria-label="anchor" href="#gpu-accelerated-fast-clustering"></a>
+</h2>
+<p>Clustering every cell directly gets painful fast. <code><a href="../reference/fast_cluster_gpu_sc.html">fast_cluster_gpu_sc()</a></code> coarsens instead: k-means over the embedding, a graph over the centroids (kNN based, or cell-mediated), Louvain or Leiden over a set of resolutions on that much smaller graph, then the memberships projected back down to the cells. Only the k-means runs on the device, so the win tracks how much of the run k-means owns. On a few thousand PBMCs that share is small; on millions of cells it is most of it.</p>
+<p><code>n_seeds &gt; 1</code> repeats the community detection across several seeds per resolution and hands back stability numbers, which is how you pick a resolution without eyeballing a UMAP.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fast_cluster_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fast_cluster_gpu_sc.html">fast_cluster_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
 <span>  resolutions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1.5</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
 <span>  return_kmeans <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  grid_search <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  n_seeds <span class="op">=</span> <span class="fl">25L</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: The `grid_search` argument of `fast_cluster_gpu_sc()` is deprecated as of</span></span>
-<span><span class="co">#&gt; bixverse.gpu 0.6.0.</span></span>
-<span><span class="co">#&gt; ℹ Please use the `n_seeds` argument instead.</span></span>
-<span><span class="co">#&gt; ℹ The deprecated feature was likely used in the bixverse.gpu package.</span></span>
-<span><span class="co">#&gt;   Please report the issue to the authors.</span></span>
 <span></span>
 <span><span class="va">fast_cluster_res</span></span>
 <span><span class="co">#&gt; SingleCellFastClusters: 6626 cells, 4 resolutions</span></span>
@@ -427,49 +431,49 @@
 </div>
 <p>One column per resolution, keyed by <code>cell_idx</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    cell_idx res_2 res_1.5 res_1 res_0.5</span></span>
 <span><span class="co">#&gt;       &lt;int&gt; &lt;int&gt;   &lt;int&gt; &lt;int&gt;   &lt;int&gt;</span></span>
 <span><span class="co">#&gt; 1:        1     5       5     0       0</span></span>
-<span><span class="co">#&gt; 2:        2     4       4     4       4</span></span>
-<span><span class="co">#&gt; 3:        3     3       3     3       3</span></span>
-<span><span class="co">#&gt; 4:        4     1       1     1       1</span></span>
+<span><span class="co">#&gt; 2:        2     4       4     4       3</span></span>
+<span><span class="co">#&gt; 3:        3     2       2     2       0</span></span>
+<span><span class="co">#&gt; 4:        4     0       0     1       1</span></span>
 <span><span class="co">#&gt; 5:        5     6       6     5       2</span></span>
-<span><span class="co">#&gt; 6:        6     3       3     3       3</span></span></code></pre></div>
+<span><span class="co">#&gt; 6:        6     2       2     2       0</span></span></code></pre></div>
 </div>
 <p>The grid stats are the interesting bit. <code>mean_ari</code> is how stable the partition is across seeds, <code>mean_conductance</code> how well separated the communities are (lower is better), and <code>mean_n_comms</code> how many you end up with.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fast_cluster_res</span><span class="op">$</span><span class="va">stats</span></span>
-<span><span class="co">#&gt;    resolution mean_ari median_ari mean_conductance median_conductance</span></span>
-<span><span class="co">#&gt;         &lt;num&gt;    &lt;num&gt;      &lt;num&gt;            &lt;num&gt;              &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:        2.0 0.948915  0.9131219       0.16997483         0.14583199</span></span>
-<span><span class="co">#&gt; 2:        1.5 0.984607  0.9711381       0.13017541         0.12612660</span></span>
-<span><span class="co">#&gt; 3:        1.0 1.000000  1.0000000       0.08855522         0.10851608</span></span>
-<span><span class="co">#&gt; 4:        0.5 1.000000  1.0000000       0.04937065         0.03889338</span></span>
+<span><span class="co">#&gt;    resolution  mean_ari median_ari mean_conductance median_conductance</span></span>
+<span><span class="co">#&gt;         &lt;num&gt;     &lt;num&gt;      &lt;num&gt;            &lt;num&gt;              &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:        2.0 0.9975260          1       0.13374299         0.13486581</span></span>
+<span><span class="co">#&gt; 2:        1.5 0.9933077          1       0.13319091         0.13521580</span></span>
+<span><span class="co">#&gt; 3:        1.0 0.9897197          1       0.09502316         0.08204828</span></span>
+<span><span class="co">#&gt; 4:        0.5 0.9683360          1       0.05417819         0.03212619</span></span>
 <span><span class="co">#&gt;    mean_n_comms</span></span>
 <span><span class="co">#&gt;           &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:          8.6</span></span>
-<span><span class="co">#&gt; 2:          8.0</span></span>
-<span><span class="co">#&gt; 3:          7.0</span></span>
-<span><span class="co">#&gt; 4:          5.0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:         8.00</span></span>
+<span><span class="co">#&gt; 2:         8.00</span></span>
+<span><span class="co">#&gt; 3:         6.92</span></span>
+<span><span class="co">#&gt; 4:         4.96</span></span></code></pre></div>
 </div>
 <p>The k-means centroids and per-cell assignments are there too, if you asked for them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_centroids_sc.html" class="external-link">get_centroids_sc</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_centroids_sc.html" class="external-link">get_centroids_sc</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 325  32</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_kmeans_clusters.html" class="external-link">get_kmeans_clusters</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 149  78 130 297 312 248</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_kmeans_clusters.html" class="external-link">get_kmeans_clusters</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 220 268 101 314 312  65</span></span></code></pre></div>
 </div>
 <p>Push the memberships onto the object and they behave like any other obs column:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/add_sc_new_obs.html" class="external-link">add_sc_new_obs</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/add_sc_new_obs.html" class="external-link">add_sc_new_obs</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
-<span>  obs_data <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span></span>
+<span>  obs_data <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
@@ -500,24 +504,24 @@
 <span><span class="co">#&gt;    res_2 res_1.5 res_1 res_0.5</span></span>
 <span><span class="co">#&gt;    &lt;int&gt;   &lt;int&gt; &lt;int&gt;   &lt;int&gt;</span></span>
 <span><span class="co">#&gt; 1:     5       5     0       0</span></span>
-<span><span class="co">#&gt; 2:     4       4     4       4</span></span>
-<span><span class="co">#&gt; 3:     3       3     3       3</span></span>
-<span><span class="co">#&gt; 4:     1       1     1       1</span></span>
+<span><span class="co">#&gt; 2:     4       4     4       3</span></span>
+<span><span class="co">#&gt; 3:     2       2     2       0</span></span>
+<span><span class="co">#&gt; 4:     0       0     1       1</span></span>
 <span><span class="co">#&gt; 5:     6       6     5       2</span></span>
-<span><span class="co">#&gt; 6:     3       3     3       3</span></span></code></pre></div>
+<span><span class="co">#&gt; 6:     2       2     2       0</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="comparing-gpu-vs-cpu-harmony">Comparing GPU vs CPU Harmony<a class="anchor" aria-label="anchor" href="#comparing-gpu-vs-cpu-harmony"></a>
 </h2>
 <p>With the kNN graph in place on the GPU Harmony embedding, we can compute batch metrics for it and then repeat the kNN step on the CPU embedding to compare.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">kbet_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_kbet_sc.html" class="external-link">calculate_kbet_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, batch_column <span class="op">=</span> <span class="st">"exp_id"</span><span class="op">)</span></span>
-<span><span class="va">asw_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_batch_asw_sc.html" class="external-link">calculate_batch_asw_sc</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">kbet_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_kbet_sc.html" class="external-link">calculate_kbet_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, batch_column <span class="op">=</span> <span class="st">"exp_id"</span><span class="op">)</span></span>
+<span><span class="va">asw_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_batch_asw_sc.html" class="external-link">calculate_batch_asw_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">lisi_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
+<span><span class="va">lisi_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  label_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"batch"</span></span>
@@ -526,24 +530,24 @@
 <span><span class="va">kbet_gpu</span></span>
 <span><span class="co">#&gt; kBET Scores</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Batches: 2 | Threshold: 0.050</span></span>
-<span><span class="co">#&gt;   Rejection rate:      0.2015 (1335 / 6626)</span></span>
-<span><span class="co">#&gt;   Mean Chi-Square:     2.3755 (expected under H0: 1)</span></span>
+<span><span class="co">#&gt;   Rejection rate:      0.2018 (1337 / 6626)</span></span>
+<span><span class="co">#&gt;   Mean Chi-Square:     2.3667 (expected under H0: 1)</span></span>
 <span><span class="co">#&gt;   Median Chi-Square:   1.6227</span></span>
 <span><span class="va">asw_gpu</span></span>
 <span><span class="co">#&gt; Batch Silhouette Width</span></span>
 <span><span class="co">#&gt;   Cells: 5000 | Batches: 2</span></span>
 <span><span class="co">#&gt;   Mean ASW:    0.0094 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
-<span><span class="co">#&gt;   Median ASW:  0.0111</span></span>
+<span><span class="co">#&gt;   Median ASW:  0.0109</span></span>
 <span><span class="va">lisi_gpu</span></span>
 <span><span class="co">#&gt; iLISI (batch)</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Labels: 2</span></span>
-<span><span class="co">#&gt;   Mean LISI:    1.5748</span></span>
+<span><span class="co">#&gt;   Mean LISI:    1.5754</span></span>
 <span><span class="co">#&gt;   Median LISI:  1.6423</span></span>
 <span><span class="co">#&gt;   Normalised:   0.6423 (0 = worst, 1 = best)</span></span></code></pre></div>
 </div>
 <p>Same kNN setup on the CPU Harmony embedding:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony"</span>,</span>
@@ -553,13 +557,13 @@
 <span><span class="co">#&gt; Generating GPU kNN data with nndescent method.</span></span>
 <span><span class="co">#&gt; Generating the snn graph.</span></span>
 <span></span>
-<span><span class="va">kbet_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_kbet_sc.html" class="external-link">calculate_kbet_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, batch_column <span class="op">=</span> <span class="st">"exp_id"</span><span class="op">)</span></span>
-<span><span class="va">asw_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_batch_asw_sc.html" class="external-link">calculate_batch_asw_sc</a></span><span class="op">(</span></span>
+<span><span class="va">kbet_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_kbet_sc.html" class="external-link">calculate_kbet_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, batch_column <span class="op">=</span> <span class="st">"exp_id"</span><span class="op">)</span></span>
+<span><span class="va">asw_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_batch_asw_sc.html" class="external-link">calculate_batch_asw_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony"</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">lisi_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
+<span><span class="va">lisi_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  label_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"batch"</span></span>
@@ -568,18 +572,18 @@
 <span><span class="va">kbet_cpu</span></span>
 <span><span class="co">#&gt; kBET Scores</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Batches: 2 | Threshold: 0.050</span></span>
-<span><span class="co">#&gt;   Rejection rate:      0.2012 (1333 / 6626)</span></span>
-<span><span class="co">#&gt;   Mean Chi-Square:     2.3741 (expected under H0: 1)</span></span>
+<span><span class="co">#&gt;   Rejection rate:      0.2007 (1330 / 6626)</span></span>
+<span><span class="co">#&gt;   Mean Chi-Square:     2.3634 (expected under H0: 1)</span></span>
 <span><span class="co">#&gt;   Median Chi-Square:   1.6227</span></span>
 <span><span class="va">asw_cpu</span></span>
 <span><span class="co">#&gt; Batch Silhouette Width</span></span>
 <span><span class="co">#&gt;   Cells: 5000 | Batches: 2</span></span>
-<span><span class="co">#&gt;   Mean ASW:    0.0088 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
-<span><span class="co">#&gt;   Median ASW:  0.0109</span></span>
+<span><span class="co">#&gt;   Mean ASW:    0.0099 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
+<span><span class="co">#&gt;   Median ASW:  0.0107</span></span>
 <span><span class="va">lisi_cpu</span></span>
 <span><span class="co">#&gt; iLISI (batch)</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Labels: 2</span></span>
-<span><span class="co">#&gt;   Mean LISI:    1.5751</span></span>
+<span><span class="co">#&gt;   Mean LISI:    1.5757</span></span>
 <span><span class="co">#&gt;   Median LISI:  1.6423</span></span>
 <span><span class="co">#&gt;   Normalised:   0.6423 (0 = worst, 1 = best)</span></span></code></pre></div>
 </div>
@@ -588,7 +592,7 @@
 </h3>
 <p>Everyone loves visuals, even if you should not over-interpret them (<a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011288" class="external-link">Chari et al., 2023</a>). <code><a href="../reference/umap_gpu_sc.html">umap_gpu_sc()</a></code> runs the full GPU-accelerated UMAP path: GPU kNN plus a GPU Adam optimiser (<code>optimiser = "adam_gpu"</code> in <code><a href="../reference/params_umap_gpu.html">params_umap_gpu()</a></code>, the default). The comparison above replaced the kNN with one on the CPU Harmony embedding, so we rebuild the CAGRA kNN on the GPU one first and then plug it straight in with <code>use_knn = TRUE</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
@@ -605,11 +609,10 @@
 <span>  use_knn <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running GPU UMAP.</span></span>
-<span><span class="co">#&gt; Using n_epochs = 500 (Adam optimiser or dataset &lt;=10k samples)</span></span>
 <span><span class="co">#&gt; Using provided kNN graph.</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap_harm_gpu"</span>,</span>
@@ -630,7 +633,7 @@
 </div>
 <p>Same embedding, coloured by batch, to check the correction held up:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap_harm_gpu"</span>,</span>
@@ -648,11 +651,44 @@
 </div>
 </div>
 </div>
+</section><section class="level3"><h3 id="densmap-on-the-gpu-harmony-embedding">densMAP on the GPU Harmony embedding<a class="anchor" aria-label="anchor" href="#densmap-on-the-gpu-harmony-embedding"></a>
+</h3>
+<p><code><a href="../reference/densmap_gpu_sc.html">densmap_gpu_sc()</a></code> is UMAP with a density-preserving term, so spread-out and tight populations stay that way. It reuses the cached kNN and writes a <code>"densmap"</code> embedding by default.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/densmap_gpu_sc.html">densmap_gpu_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
+<span>  slot_name <span class="op">=</span> <span class="st">"densmap_harm_gpu"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Running GPU densMAP.</span></span>
+<span><span class="co">#&gt; Using provided kNN graph.</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  embedding <span class="op">=</span> <span class="st">"densmap_harm_gpu"</span>,</span>
+<span>  colour_by <span class="op">=</span> <span class="st">"res_1"</span>,</span>
+<span>  label_by <span class="op">=</span> <span class="st">"res_1"</span>,</span>
+<span>  discrete <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"GPU Harmony v2 + GPU densMAP"</span>,</span>
+<span>    colour <span class="op">=</span> <span class="st">"Fast cluster:"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div>
+<figure><p><img src="gpu_single_cell_files/figure-html/densmap%20plot-1.png" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 </section><section class="level3"><h3 id="tsne-on-the-gpu-harmony-embedding">tSNE on the GPU Harmony embedding<a class="anchor" aria-label="anchor" href="#tsne-on-the-gpu-harmony-embedding"></a>
 </h3>
-<p><code><a href="../reference/tsne_gpu_sc.html">tsne_gpu_sc()</a></code> mirrors the shape of <code><a href="../reference/umap_gpu_sc.html">umap_gpu_sc()</a></code>. The kNN runs on the GPU, and with the default <code>approx_type = "fft_3k_gpu"</code> so does the optimiser. Because t-SNE derives <code>k</code> from <code>3 * perplexity</code> on the Rust side, <code>use_knn</code> defaults to <code>FALSE</code> so that every call builds a fresh GPU kNN sized to the requested perplexity. Handy when sweeping perplexities.</p>
+<p><code><a href="../reference/tsne_gpu_sc.html">tsne_gpu_sc()</a></code> mirrors the shape of <code><a href="../reference/umap_gpu_sc.html">umap_gpu_sc()</a></code>. The kNN runs on the GPU, and with <code>approx_type = "fft_3k_gpu"</code> (the default) or <code>"fft_spline_gpu"</code> so does the optimiser. Because t-SNE derives <code>k</code> from <code>3 * perplexity</code> on the Rust side, <code>use_knn</code> defaults to <code>FALSE</code> so that every call builds a fresh GPU kNN sized to the requested perplexity. Handy when sweeping perplexities.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tsne_gpu_sc.html">tsne_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
@@ -662,7 +698,7 @@
 <span><span class="co">#&gt; Running GPU t-SNE.</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"tsne_harm_gpu"</span>,</span>
@@ -681,11 +717,44 @@
 </div>
 </div>
 </div>
+</section><section class="level3"><h3 id="anchor-t-sne-on-the-gpu-harmony-embedding">Anchor t-SNE on the GPU Harmony embedding<a class="anchor" aria-label="anchor" href="#anchor-t-sne-on-the-gpu-harmony-embedding"></a>
+</h3>
+<p><code><a href="../reference/anchor_tsne_gpu_sc.html">anchor_tsne_gpu_sc()</a></code> and <code><a href="../reference/anchor_umap_gpu_sc.html">anchor_umap_gpu_sc()</a></code> add a term that keeps the order of large distances, so the distance between two clusters means something. Something, that is, about the embedding you hand in: use the batch-corrected one, or the batch effect ends up in the arrangement. Details in the <a href="gpu_tsne.html">t-SNE vignette</a> and the <a href="gpu_umap.html">UMAP vignette</a>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/anchor_tsne_gpu_sc.html">anchor_tsne_gpu_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
+<span>  slot_name <span class="op">=</span> <span class="st">"anchor_tsne_harm_gpu"</span>,</span>
+<span>  perplexity <span class="op">=</span> <span class="fl">30.0</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Running GPU anchor t-SNE.</span></span></code></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  embedding <span class="op">=</span> <span class="st">"anchor_tsne_harm_gpu"</span>,</span>
+<span>  colour_by <span class="op">=</span> <span class="st">"res_1"</span>,</span>
+<span>  label_by <span class="op">=</span> <span class="st">"res_1"</span>,</span>
+<span>  discrete <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"GPU Harmony v2 + GPU anchor t-SNE"</span>,</span>
+<span>    colour <span class="op">=</span> <span class="st">"Fast cluster:"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div>
+<figure><p><img src="gpu_single_cell_files/figure-html/anchor%20tsne%20plot-1.png" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 </section><section class="level3"><h3 id="phate-on-the-gpu-harmony-embedding">PHATE on the GPU Harmony embedding<a class="anchor" aria-label="anchor" href="#phate-on-the-gpu-harmony-embedding"></a>
 </h3>
 <p>PHATE is the one for continuous structure, and PBMCs are mostly discrete cell types, so don’t expect it to shine here. It’s here to show the API. <code><a href="../reference/phate_gpu_sc.html">phate_gpu_sc()</a></code> runs the kNN search and the spectral landmark selection on the GPU, the diffusion and MDS on the CPU. PHATE searches <code>6 * k + 5</code> neighbours (35 at the default <code>k = 5L</code>), far wider than the cached kNN, so <code>use_knn</code> defaults to <code>FALSE</code> and every call builds a fresh GPU kNN of the right width. See the <a href="gpu_phate.html">PHATE vignette</a> for the knobs.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phate_gpu_sc.html">phate_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"harmony_gpu"</span>,</span>
@@ -694,7 +763,7 @@
 <span><span class="co">#&gt; Running GPU PHATE.</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"phate_harm_gpu"</span>,</span>
@@ -715,17 +784,17 @@
 </div>
 </section></section><section class="level2"><h2 id="gpu-accelerated-fastmnn">GPU-accelerated fastMNN<a class="anchor" aria-label="anchor" href="#gpu-accelerated-fastmnn"></a>
 </h2>
-<p>fastMNN (<a href="https://www.nature.com/articles/nbt.4091" class="external-link">Haghverdi et al., 2018</a>) merges the batches one after the other. Mutual nearest neighbours between the merged block and the next batch give correction vectors, those get smoothed with a tricube kernel and applied to every cell of that batch. <code><a href="../reference/fast_mnn_gpu_sc.html">fast_mnn_gpu_sc()</a></code> moves the neighbour searches to the device: both MNN directions plus the tricube search, so three index builds per merge. Pairing and the correction itself are shared with the CPU code. On two batches and ~6k cells there is nothing to win: the GPU merge took 0.18s here against 0.05s on the CPU. The payoff needs more cells and more batches.</p>
+<p>fastMNN (<a href="https://www.nature.com/articles/nbt.4091" class="external-link">Haghverdi et al., 2018</a>) merges the batches one after the other. Mutual nearest neighbours between the merged block and the next batch give correction vectors, those get smoothed with a tricube kernel and applied to every cell of that batch. <code><a href="../reference/fast_mnn_gpu_sc.html">fast_mnn_gpu_sc()</a></code> moves the neighbour searches to the device: both MNN directions plus the tricube search, so three index builds per merge. Pairing and the correction itself are shared with the CPU code. On two batches and ~6k cells there is little to win. The payoff needs more cells and more batches.</p>
 <div>
 <blockquote>
 <p><strong>Important</strong></p>
-<p><code><a href="../reference/fast_mnn_gpu_sc.html">fast_mnn_gpu_sc()</a></code> does <strong>not</strong> regenerate the PCA on batch-aware HVGs. <code><a href="https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">bixverse::fast_mnn_sc()</a></code> takes the batch-aware HVGs and recomputes the PCA inside the call. The GPU version corrects whatever PCA sits in the object, as is. Want the batch-aware flavour? Run <code><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">find_hvg_batch_aware_sc()</a></code> and <code><a href="../reference/calculate_pca_gpu_sc.html">calculate_pca_gpu_sc()</a></code> first, as below.</p>
+<p><code><a href="../reference/fast_mnn_gpu_sc.html">fast_mnn_gpu_sc()</a></code> does <strong>not</strong> regenerate the PCA on batch-aware HVGs. <code><a href="https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">bixverse::fast_mnn_sc()</a></code> takes the batch-aware HVGs and recomputes the PCA inside the call. The GPU version corrects whatever PCA sits in the object, as is. Want the batch-aware flavour? Run <code><a href="https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">find_hvg_batch_aware_sc()</a></code> and <code><a href="../reference/calculate_pca_gpu_sc.html">calculate_pca_gpu_sc()</a></code> first, as below.</p>
 </blockquote>
 </div>
-<p>Mind the indexing: <code><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">find_hvg_batch_aware_sc()</a></code> hands back 0-indexed genes, <code><a href="../reference/calculate_pca_gpu_sc.html">calculate_pca_gpu_sc()</a></code> wants 1-indexed ones. This also replaces the PCA (and the HVGs) on the object. The Harmony embeddings above are already computed, so nothing breaks, but BBKNN below will run on the batch-aware PCA.</p>
+<p>Mind the indexing: <code><a href="https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">find_hvg_batch_aware_sc()</a></code> hands back 0-indexed genes, <code><a href="../reference/calculate_pca_gpu_sc.html">calculate_pca_gpu_sc()</a></code> wants 1-indexed ones. This also replaces the PCA (and the HVGs) on the object. The Harmony embeddings above are already computed, so nothing breaks, but BBKNN below will run on the batch-aware PCA.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">batch_aware_hvg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">find_hvg_batch_aware_sc</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">batch_aware_hvg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html" class="external-link">find_hvg_batch_aware_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span></span>
 <span><span class="op">)</span></span>
@@ -740,7 +809,7 @@
 </div>
 <p>With the PCA in place, the correction itself. The corrected embedding lands in the object as <code>"mnn_gpu"</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fast_mnn_gpu_sc.html">fast_mnn_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
@@ -750,8 +819,8 @@
 </div>
 <p>The default search is <code>"exhaustive"</code>, which is exact. Run the CPU version on the same PCA (<code>use_precomputed_pca = TRUE</code>) and the two should agree up to floating point noise, since the CPU default <code>"kmknn"</code> is exact too. Swap in <code>"ivf"</code> or <code>"nndescent"</code> via <code>params_sc_fastmnn_gpu(knn = list(knn_method = ...))</code> once the data gets big, and accept that the results drift a bit.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">fast_mnn_sc</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html" class="external-link">fast_mnn_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
 <span>  batch_hvg_genes <span class="op">=</span> <span class="va">batch_aware_hvg</span><span class="op">$</span><span class="va">hvg_gene_idx</span>,</span>
@@ -759,15 +828,15 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Using pre-computed PCA found in the object</span></span>
 <span></span>
-<span><span class="va">mnn_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_embedding.html" class="external-link">get_embedding</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="st">"mnn"</span><span class="op">)</span></span>
-<span><span class="va">mnn_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_embedding.html" class="external-link">get_embedding</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="st">"mnn_gpu"</span><span class="op">)</span></span>
+<span><span class="va">mnn_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_embedding.html" class="external-link">get_embedding</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="st">"mnn"</span><span class="op">)</span></span>
+<span><span class="va">mnn_gpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_embedding.html" class="external-link">get_embedding</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="st">"mnn_gpu"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">mnn_cpu</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, <span class="va">mnn_gpu</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1 1 1 1 1</span></span></code></pre></div>
 </div>
 <p>Same batch metrics as for Harmony, on a kNN over the corrected embedding:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_neighbours_gpu_sc.html">find_neighbours_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"mnn_gpu"</span>,</span>
@@ -777,13 +846,13 @@
 <span><span class="co">#&gt; Generating GPU kNN data with cagra method.</span></span>
 <span><span class="co">#&gt; Generating the snn graph.</span></span>
 <span></span>
-<span><span class="va">kbet_mnn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_kbet_sc.html" class="external-link">calculate_kbet_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, batch_column <span class="op">=</span> <span class="st">"exp_id"</span><span class="op">)</span></span>
-<span><span class="va">asw_mnn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_batch_asw_sc.html" class="external-link">calculate_batch_asw_sc</a></span><span class="op">(</span></span>
+<span><span class="va">kbet_mnn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_kbet_sc.html" class="external-link">calculate_kbet_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, batch_column <span class="op">=</span> <span class="st">"exp_id"</span><span class="op">)</span></span>
+<span><span class="va">asw_mnn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_batch_asw_sc.html" class="external-link">calculate_batch_asw_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"mnn_gpu"</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">lisi_mnn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
+<span><span class="va">lisi_mnn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  label_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"batch"</span></span>
@@ -793,7 +862,7 @@
 <span><span class="co">#&gt; kBET Scores</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Batches: 2 | Threshold: 0.050</span></span>
 <span><span class="co">#&gt;   Rejection rate:      0.3100 (2054 / 6626)</span></span>
-<span><span class="co">#&gt;   Mean Chi-Square:     3.1031 (expected under H0: 1)</span></span>
+<span><span class="co">#&gt;   Mean Chi-Square:     3.1001 (expected under H0: 1)</span></span>
 <span><span class="co">#&gt;   Median Chi-Square:   1.8718</span></span>
 <span><span class="va">asw_mnn</span></span>
 <span><span class="co">#&gt; Batch Silhouette Width</span></span>
@@ -813,7 +882,7 @@
 <p><code><a href="../reference/bbknn_gpu_sc.html">bbknn_gpu_sc()</a></code> puts the per-batch searches on the device. That is the part that scales badly on CPU: the work grows as <code>n_cells * n_batches</code>, so two batches is barely worth it and thirty samples very much is.</p>
 <p>Note this overwrites the kNN and the graph on the object, which is why it comes last here. The graph weights are the BBKNN connectivities, not shared nearest neighbour counts.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bbknn_gpu_sc.html">bbknn_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  batch_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
@@ -826,14 +895,14 @@
 <span><span class="co">#&gt; Running BBKNN algorithm on the GPU.</span></span>
 <span><span class="co">#&gt; Generating graph based on BBKNN connectivities. Weights will be based on the connectivities and not shared nearest neighbour calculations.</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_knn_mat.html" class="external-link">get_knn_mat</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_knn_mat.html" class="external-link">get_knn_mat</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 6626   15</span></span></code></pre></div>
 </div>
 <p>Setting <code>no_neighbours_to_keep</code> below the total generated (10 per batch across 2 batches, so 20) is what makes the distance filtering do anything. Ask for more than that and you get a warning and all of them.</p>
 <p>For the metrics, kBET is the wrong tool here. It compares each neighbourhood against the global batch proportions, which is precisely the quantity BBKNN manipulates by construction, so it will report glowing results whether or not anything useful happened. LISI on the stored kNN is the honest choice, and ASW needs an embedding that BBKNN never produces.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lisi_bbknn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lisi_bbknn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_lisi_sc.html" class="external-link">calculate_lisi_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  label_column <span class="op">=</span> <span class="st">"exp_id"</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"batch"</span></span>
@@ -849,12 +918,12 @@
 <p>The GPU and CPU paths agree exactly when the search is exhaustive, since both are exact and recompute their distances against the same embedding. The approximate backends (<code>"ivf"</code>, <code>"nndescent"</code>) break ties differently and will not, though they land in the same place.</p>
 </section><section class="level2"><h2 id="conclusions">Conclusions<a class="anchor" aria-label="anchor" href="#conclusions"></a>
 </h2>
-<p>The full GPU path (PCA, Harmony v2, fastMNN, BBKNN, kNN, fast clustering, UMAP with GPU Adam optimiser, t-SNE with GPU kNN) plugs into the existing <code>SingleCells</code> workflow without any glue code. The downstream object behaves identically to whatever you would get from the CPU equivalents.</p>
-<p>One caveat worth carrying forward on the kNN backends. NN-descent is a low-<code>k</code> method on the GPU: its build degree tracks <code>k</code>, so the descent does more work per node as <code>k</code> climbs, while the exhaustive scan barely notices <code>k</code> at all. Past <code>k</code> of roughly 30 the exact search wins, and by <code>k = 200</code> it wins by more than an order of magnitude. Reach for IVF instead when brute force gets slow. Watch this space.</p>
+<p>The full GPU path (PCA, Harmony v2, fastMNN, BBKNN, kNN, fast clustering, UMAP with GPU Adam optimiser, densMAP, t-SNE with GPU kNN) plugs into the existing <code>SingleCells</code> workflow without any glue code. The downstream object behaves identically to whatever you would get from the CPU equivalents.</p>
+<p>One caveat worth carrying forward on the kNN backends. NN-descent is a low-<code>k</code> method on the GPU: its build degree tracks <code>k</code>, so the descent does more work per node as <code>k</code> climbs. On 20k to 50k clustered points in 32D, IVF overtakes it from <code>k</code> of roughly 30 and the exact search from <code>k</code> of roughly 100. By <code>k = 200</code> the exact search is 6x to 9x faster. Reach for IVF when brute force gets slow. Watch this space.</p>
 </section><section class="level2"><h2 id="clean-up">Clean up<a class="anchor" aria-label="anchor" href="#clean-up"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">tempdir_gpu</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">

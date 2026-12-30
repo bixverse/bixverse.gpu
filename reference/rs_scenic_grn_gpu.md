@@ -1,7 +1,7 @@
 # GPU: SCENIC gene-regulatory network inference (disk-backed)
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_scenic_grn`](https://gregorlueg.github.io/bixverse/reference/rs_scenic_grn.html).
+[`bixverse::rs_scenic_grn`](https://bixverse.github.io/bixverse/reference/rs_scenic_grn.html).
 Reads the target genes from disk in chunks and dispatches per-batch tree
 fits to the WGPU backend. GBM is not supported on GPU; use the CPU
 version.
@@ -42,7 +42,7 @@ rs_scenic_grn_gpu(
 - scenic_params:
 
   Named list. See
-  [`bixverse::params_scenic()`](https://gregorlueg.github.io/bixverse/reference/params_scenic.html).
+  [`bixverse::params_scenic()`](https://bixverse.github.io/bixverse/reference/params_scenic.html).
 
 - wave_byte_budget:
 

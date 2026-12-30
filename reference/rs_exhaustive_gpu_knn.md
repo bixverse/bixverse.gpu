@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 The three GPU kNN searches went behind one wrapper, see
-[`rs_gpu_knn()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_gpu_knn.md).
+[`rs_gpu_knn()`](https://bixverse.github.io/bixverse.gpu/reference/rs_gpu_knn.md).
 Note that Euclidean distances now come back as true L2 rather than
 squared.
 

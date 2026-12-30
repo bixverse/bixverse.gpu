@@ -5,7 +5,7 @@ backend, streamed over chunks of genes and keeping only the ones that pass
 Bonsai's ingest filters. The tree search and the layout run on the CPU."><meta property="og:description" content="
 GPU equivalent of bixverse::rs_sc_bonsai. Sanity runs on the WGPU
 backend, streamed over chunks of genes and keeping only the ones that pass
-Bonsai's ingest filters. The tree search and the layout run on the CPU."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+Bonsai's ingest filters. The tree search and the layout run on the CPU."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ Bonsai's ingest filters. The tree search and the layout run on the CPU."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ Bonsai's ingest filters. The tree search and the layout run on the CPU."><meta p
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -54,13 +54,13 @@ Bonsai's ingest filters. The tree search and the layout run on the CPU."><meta p
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>GPU: Bonsai tree from single cell counts</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/extendr-wrappers.R" class="external-link"><code>R/extendr-wrappers.R</code></a></small>
       <div class="d-none name"><code>rs_sc_bonsai_gpu.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
     <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a>
-GPU equivalent of <code><a href="https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.html" class="external-link">bixverse::rs_sc_bonsai</a></code>. Sanity runs on the WGPU
+GPU equivalent of <code><a href="https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.html" class="external-link">bixverse::rs_sc_bonsai</a></code>. Sanity runs on the WGPU
 backend, streamed over chunks of genes and keeping only the ones that pass
 Bonsai's ingest filters. The tree search and the layout run on the CPU.</p>
     </div>
@@ -101,7 +101,7 @@ leaf order.</p></dd>
 
 <dt id="arg-bonsai-params">bonsai_params<a class="anchor" aria-label="anchor" href="#arg-bonsai-params"></a></dt>
 <dd><p>List. Parameter list, see
-<code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.html" class="external-link">bixverse::params_sc_bonsai()</a></code>.</p></dd>
+<code><a href="https://bixverse.github.io/bixverse/reference/params_sc_bonsai.html" class="external-link">bixverse::params_sc_bonsai()</a></code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -111,7 +111,7 @@ detailed verbosity.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The same list as <code><a href="https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.html" class="external-link">bixverse::rs_sc_bonsai()</a></code>: <code>parent</code> (0-indexed,
+    <p>The same list as <code><a href="https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.html" class="external-link">bixverse::rs_sc_bonsai()</a></code>: <code>parent</code> (0-indexed,
 <code>-1</code> for the root), <code>branch</code>, <code>x</code>, <code>y</code>, <code>n_leaves</code>, <code>loglik</code>, <code>steps</code>,
 <code>timings</code> and <code>genes_used</code> (0-indexed).</p>
     </div>

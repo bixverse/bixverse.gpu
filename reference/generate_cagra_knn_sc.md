@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 CAGRA now sits behind
-[`generate_gpu_knn_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_gpu_knn_sc.md)
+[`generate_gpu_knn_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_gpu_knn_sc.md)
 as `knn_method = "cagra"`, the graph without the beam search as
 `knn_method = "nndescent"`.
 
@@ -48,9 +48,9 @@ generate_cagra_knn_sc(
 - cagra_params:
 
   List. Output of the deprecated
-  [`params_sc_cagra()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_cagra.md),
+  [`params_sc_cagra()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_cagra.md),
   or
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - extract_knn:
 

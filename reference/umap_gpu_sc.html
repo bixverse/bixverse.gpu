@@ -11,7 +11,7 @@ GPU Adam optimiser by default), and writes the resulting embedding back
 into sc_cache$other_embeddings[[slot_name]].
 When use_knn = TRUE (the default), the kNN graph already stored on the
 object is reused via bixverse::sc_knn_to_nearest_neighbours(). Otherwise
-a fresh GPU kNN is built from the chosen embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+a fresh GPU kNN is built from the chosen embedding."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +19,7 @@ a fresh GPU kNN is built from the chosen embedding."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@ a fresh GPU kNN is built from the chosen embedding."><meta property="og:image" c
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -60,17 +60,17 @@ a fresh GPU kNN is built from the chosen embedding."><meta property="og:image" c
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run UMAP on a SingleCells object (GPU)</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_embeddings.R" class="external-link"><code>R/methods_sc_embeddings.R</code></a></small>
       <div class="d-none name"><code>umap_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU-accelerated counterpart to <code><a href="https://gregorlueg.github.io/bixverse/reference/umap_sc.html" class="external-link">bixverse::umap_sc()</a></code>. Pulls an embedding
+    <p>GPU-accelerated counterpart to <code><a href="https://bixverse.github.io/bixverse/reference/umap_sc.html" class="external-link">bixverse::umap_sc()</a></code>. Pulls an embedding
 (defaulting to PCA) off the object, runs <code><a href="umap_gpu.html">umap_gpu()</a></code> on it (GPU kNN plus
 GPU Adam optimiser by default), and writes the resulting embedding back
 into <code>sc_cache$other_embeddings[[slot_name]]</code>.</p>
 <p>When <code>use_knn = TRUE</code> (the default), the kNN graph already stored on the
-object is reused via <code><a href="https://gregorlueg.github.io/bixverse/reference/sc_knn_to_nearest_neighbours.html" class="external-link">bixverse::sc_knn_to_nearest_neighbours()</a></code>. Otherwise
+object is reused via <code><a href="https://bixverse.github.io/bixverse/reference/sc_knn_to_nearest_neighbours.html" class="external-link">bixverse::sc_knn_to_nearest_neighbours()</a></code>. Otherwise
 a fresh GPU kNN is built from the chosen embedding.</p>
     </div>
 
@@ -87,7 +87,7 @@ a fresh GPU kNN is built from the chosen embedding.</p>
 <span>  k <span class="op">=</span> <span class="fl">15L</span>,</span>
 <span>  min_dist <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  spread <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nndescent"</span>, <span class="st">"exhaustive"</span>, <span class="st">"ivf"</span><span class="op">)</span>,</span>
+<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nndescent"</span>, <span class="st">"exhaustive"</span>, <span class="st">"ivf"</span>, <span class="st">"pipnn"</span><span class="op">)</span>,</span>
 <span>  nn_params <span class="op">=</span> <span class="fu"><a href="params_nn_gpu.html">params_nn_gpu</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  umap_params <span class="op">=</span> <span class="fu"><a href="params_umap_gpu.html">params_umap_gpu</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
@@ -101,7 +101,8 @@ a fresh GPU kNN is built from the chosen embedding.</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p><code>SingleCells</code> (or <code>SingleCellsMultiModal</code>) class.</p></dd>
+<dd><p><code>SingleCells</code> (or <code>SingleCellsMultiModal</code>),
+<code>SingleCellsSubset</code> or <code>MetaCells</code> class.</p></dd>
 
 
 <dt id="arg-use-knn">use_knn<a class="anchor" aria-label="anchor" href="#arg-use-knn"></a></dt>
@@ -152,7 +153,7 @@ to <code>0.5</code>.</p></dd>
 
 <dt id="arg-knn-method">knn_method<a class="anchor" aria-label="anchor" href="#arg-knn-method"></a></dt>
 <dd><p>String. GPU (approximate) nearest neighbour method. One
-of <code>c("nndescent", "exhaustive", "ivf")</code>.</p></dd>
+of <code>c("nndescent", "exhaustive", "ivf", "pipnn")</code>.</p></dd>
 
 
 <dt id="arg-nn-params">nn_params<a class="anchor" aria-label="anchor" href="#arg-nn-params"></a></dt>
@@ -170,9 +171,8 @@ of <code>c("nndescent", "exhaustive", "ivf")</code>.</p></dd>
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>String. One of <code>c("wgpu", "mlx")</code>. <code>"mlx"</code> runs the kNN
-search and the <code>"adam_gpu"</code> optimiser on MLX, see <code><a href="umap_gpu.html">umap_gpu()</a></code>.
-<code>"adam_v06_gpu"</code> stays on WGPU. The CPU optimisers (<code>"adam_parallel"</code>,
-<code>"adam_v06"</code>, <code>"sgd"</code>, <code>"sgd_parallel"</code>, <code>"adam"</code>) stay on the CPU.</p></dd>
+search and the <code>_gpu</code> optimisers on MLX, see <code><a href="umap_gpu.html">umap_gpu()</a></code>. The CPU
+optimisers stay on the CPU.</p></dd>
 
 
 <dt id="arg--verbose">.verbose<a class="anchor" aria-label="anchor" href="#arg--verbose"></a></dt>
@@ -186,7 +186,7 @@ embedding is missing, errors.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="umap_gpu.html">umap_gpu()</a></code>, <code><a href="https://gregorlueg.github.io/bixverse/reference/umap_sc.html" class="external-link">bixverse::umap_sc()</a></code>, <code><a href="tsne_gpu_sc.html">tsne_gpu_sc()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="umap_gpu.html">umap_gpu()</a></code>, <code><a href="https://bixverse.github.io/bixverse/reference/umap_sc.html" class="external-link">bixverse::umap_sc()</a></code>, <code><a href="tsne_gpu_sc.html">tsne_gpu_sc()</a></code></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

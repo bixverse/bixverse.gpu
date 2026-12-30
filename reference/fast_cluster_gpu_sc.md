@@ -1,7 +1,7 @@
 # Run fast clustering on a SingleCells object (GPU)
 
 GPU counterpart of
-[`bixverse::fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.html).
+[`bixverse::fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.html).
 Coarsens the cells with k-means on the chosen embedding, builds a graph
 over the centroids (a kNN graph or the cell-mediated graph), runs
 Louvain or Leiden on it and propagates the communities back to the
@@ -12,8 +12,9 @@ Only the k-means coarsening (and the cell-mediated top-m search) run on
 the GPU. The centroid graph and the community detection stay on the CPU,
 so the speedup tracks how much of the run k-means owns. That share grows
 with the cell count and with `n_centroids`. There is no `km_type`
-argument: the GPU k-means is full-batch Lloyd's and has no mini-batch
-path.
+argument: the GPU k-means is e-means (mini-batch EMA updates, the
+default) or full-batch Lloyd's, see `k_means_algorithm` in
+[`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
 
 ## Usage
 
@@ -57,7 +58,7 @@ fast_cluster_gpu_sc(
 - fc_params:
 
   List. Output of
-  [`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
+  [`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
 
 - n_seeds:
 
@@ -76,7 +77,7 @@ fast_cluster_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the k-means on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - n_centroids:
 
@@ -89,7 +90,7 @@ fast_cluster_gpu_sc(
 
 - grid_search:
 
-  **\[deprecated\]** Use `n_seeds`.
+  **\[deprecated\]** Use `n_seeds`, which wins if both are set.
 
 - no_seeds:
 

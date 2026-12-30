@@ -18,7 +18,8 @@
 <link href="gpu_phate_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated PHATE">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated PHATE</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_phate.qmd" class="external-link"><code>vignettes/gpu_phate.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -94,11 +95,11 @@
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
 <p><code>bixverse.gpu</code> provides a PHATE wrapper via <code><a href="../reference/phate_gpu.html">phate_gpu()</a></code>. PHATE is the one to reach for when the data has continuous structure (trajectories, branching, differentiation) rather than discrete clusters.</p>
-<p>If you want the algorithm background (alpha-decay kernel, diffusion time, potential distances, when PHATE is the wrong tool), read the <a href="https://gregorlueg.github.io/manifoldsR/articles/phate.html" class="external-link">manifoldsR PHATE vignette</a>. This vignette only covers what’s different here.</p>
+<p>If you want the algorithm background (alpha-decay kernel, diffusion time, potential distances, when PHATE is the wrong tool), read the <a href="https://bixverse.github.io/manifoldsR/articles/phate.html" class="external-link">manifoldsR PHATE vignette</a>. This vignette only covers what’s different here.</p>
 <p>Current split of work:</p>
 <ul>
 <li>
-<strong>kNN graph construction</strong>: GPU. Three backends (<code>"ivf"</code>, <code>"exhaustive"</code>, <code>"nndescent"</code>). The search runs <code>6 * k + 5</code> wide, 35 neighbours at the default <code>k = 5L</code>: neighbours past <code>k</code> stay in the kernel while their affinity clears <code>thresh</code>.</li>
+<strong>kNN graph construction</strong>: GPU. Four backends (<code>"ivf"</code>, <code>"exhaustive"</code>, <code>"nndescent"</code>, <code>"pipnn"</code>; PiPNN builds its graph on the CPU). The search runs <code>6 * k + 5</code> wide, 35 neighbours at the default <code>k = 5L</code>: neighbours past <code>k</code> stay in the kernel while their affinity clears <code>thresh</code>.</li>
 <li>
 <strong>Landmark selection</strong>: GPU for the default <code>"spectral"</code> method (randomised SVD plus k-means on the device). <code>"random"</code> and <code>"density"</code> are cheap and stay on the CPU.</li>
 <li>
@@ -107,8 +108,8 @@
 <p>So a good part of PHATE stays on the CPU. Don’t expect a GPU blow-out on every data set; measure on yours.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/manifoldsR/" class="external-link">manifoldsR</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/manifoldsR/" class="external-link">manifoldsR</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
@@ -130,7 +131,7 @@
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42L</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">trajectory_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/manifold_synthetic_data.html" class="external-link">manifold_synthetic_data</a></span><span class="op">(</span></span>
+<span><span class="va">trajectory_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/manifold_synthetic_data.html" class="external-link">manifold_synthetic_data</a></span><span class="op">(</span></span>
 <span>  type <span class="op">=</span> <span class="st">"trajectory"</span>,</span>
 <span>  n_samples <span class="op">=</span> <span class="fl">50000L</span></span>
 <span><span class="op">)</span></span>
@@ -171,7 +172,7 @@
 </div>
 </section><section class="level2"><h2 id="choosing-a-knn-backend">Choosing a kNN backend<a class="anchor" aria-label="anchor" href="#choosing-a-knn-backend"></a>
 </h2>
-<p>Same three GPU backends as for UMAP and t-SNE, and the same knobs in <code><a href="../reference/params_nn_gpu.html">params_nn_gpu()</a></code>:</p>
+<p>Same four GPU backends as for UMAP and t-SNE, and the same knobs in <code><a href="../reference/params_nn_gpu.html">params_nn_gpu()</a></code>:</p>
 <ul>
 <li>
 <strong><code>"ivf"</code></strong>: inverted file index over Voronoi cells. The default, matching manifolds-rs: PHATE searches far wider than UMAP does, and that is where NN-descent falls behind.</li>
@@ -179,6 +180,8 @@
 <strong><code>"nndescent"</code></strong>: the NN-descent graph itself, no index and no search. Check the timings below before reaching for it.</li>
 <li>
 <strong><code>"exhaustive"</code></strong>: exact brute force. Small data or ground-truth checks.</li>
+<li>
+<strong><code>"pipnn"</code></strong>: a PiPNN graph, built on the CPU and beam searched on the GPU. <code>pipnn_r</code> sets its maximum out-degree.</li>
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
@@ -202,7 +205,7 @@
 <p>Same data, only the kNN backend changes.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">timings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nndescent"</span>, <span class="st">"ivf"</span>, <span class="st">"exhaustive"</span><span class="op">)</span>, \<span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
+<code class="sourceCode R"><span><span class="va">timings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/rbindlist.html" class="external-link">rbindlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nndescent"</span>, <span class="st">"ivf"</span>, <span class="st">"exhaustive"</span>, <span class="st">"pipnn"</span><span class="op">)</span>, \<span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">secs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/phate_gpu.html">phate_gpu</a></span><span class="op">(</span></span>
 <span>      data <span class="op">=</span> <span class="va">trajectory_data</span><span class="op">$</span><span class="va">data</span>,</span>
@@ -217,9 +220,10 @@
 <span><span class="va">timings</span></span>
 <span><span class="co">#&gt;    knn_method seconds</span></span>
 <span><span class="co">#&gt;        &lt;char&gt;   &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:  nndescent    2.44</span></span>
-<span><span class="co">#&gt; 2:        ivf    2.32</span></span>
-<span><span class="co">#&gt; 3: exhaustive    2.94</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:  nndescent    2.29</span></span>
+<span><span class="co">#&gt; 2:        ivf    2.10</span></span>
+<span><span class="co">#&gt; 3: exhaustive    2.75</span></span>
+<span><span class="co">#&gt; 4:      pipnn    2.41</span></span></code></pre></div>
 </div>
 </section></section><section class="level2"><h2 id="landmarks">Landmarks<a class="anchor" aria-label="anchor" href="#landmarks"></a>
 </h2>
@@ -309,7 +313,7 @@
 </div>
 </section><section class="level2"><h2 id="conclusions">Conclusions<a class="anchor" aria-label="anchor" href="#conclusions"></a>
 </h2>
-<p>Same knobs and same caveats as the CPU PHATE in manifoldsR (it is the wrong tool for discrete clusters, see the <a href="https://gregorlueg.github.io/manifoldsR/articles/phate.html" class="external-link">manifoldsR vignette</a>). The GPU takes the kNN search and the spectral landmark selection; the diffusion and MDS are still CPU work. For single cell data, <code><a href="../reference/phate_gpu_sc.html">phate_gpu_sc()</a></code> wraps all of this for <code>SingleCells</code>, see the <a href="gpu_single_cell.html">single cell vignette</a>.</p>
+<p>Same knobs and same caveats as the CPU PHATE in manifoldsR (it is the wrong tool for discrete clusters, see the <a href="https://bixverse.github.io/manifoldsR/articles/phate.html" class="external-link">manifoldsR vignette</a>). The GPU takes the kNN search and the spectral landmark selection; the diffusion and MDS are still CPU work. For single cell data, <code><a href="../reference/phate_gpu_sc.html">phate_gpu_sc()</a></code> wraps all of this for <code>SingleCells</code>, see the <a href="gpu_single_cell.html">single cell vignette</a>.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

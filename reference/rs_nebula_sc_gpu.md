@@ -1,7 +1,7 @@
 # GPU: fit the NEBULA negative binomial gamma mixed model over single cells
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_nebula_sc`](https://gregorlueg.github.io/bixverse/reference/rs_nebula_sc.html).
+[`bixverse::rs_nebula_sc`](https://bixverse.github.io/bixverse/reference/rs_nebula_sc.html).
 Stage two of NEBULA, the per-gene penalised fits, is dispatched to the
 WGPU backend in `f32` and finished on the host in `f64`. Everything
 else, including the streaming of the counts out of the gene-major store
@@ -63,7 +63,7 @@ rs_nebula_sc_gpu(
 - nebula_params:
 
   Named list. The NEBULA parameters, see
-  [`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md),
+  [`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md),
   plus either `coef` (a 0-indexed(!) coefficient) or `contrast` (one
   weight per coefficient).
 

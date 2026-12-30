@@ -1,7 +1,7 @@
 # Run consensus NMF on the GPU over a set of single cells and genes
 
 **\[experimental\]** GPU counterpart of
-[`bixverse::rs_nmf_consensus_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_consensus_sc.html).
+[`bixverse::rs_nmf_consensus_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_consensus_sc.html).
 Runs `n_runs` HALS restarts on the device, then pools their components,
 drops unstable ones by local density, k-means clusters the survivors and
 refits the partner factor against the per-cluster median. Everything
@@ -79,7 +79,7 @@ rs_nmf_consensus_sc_gpu(
 
   String. `"wgpu"` or `"mlx"` (Apple Silicon, needs a build with the MLX
   backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

@@ -1,7 +1,7 @@
 # Doublet detection with Scrublet on the GPU
 
 GPU counterpart of
-[`bixverse::scrublet_sc()`](https://gregorlueg.github.io/bixverse/reference/scrublet_sc.html).
+[`bixverse::scrublet_sc()`](https://bixverse.github.io/bixverse/reference/scrublet_sc.html).
 Three stages run on the WGPU backend: the randomised sparse SVD of the
 observed cells, the projection of the simulated doublets into that PC
 space, and the kNN over the combined embedding. HVG selection, doublet
@@ -36,7 +36,7 @@ scrublet_gpu_sc(
 - scrublet_params:
 
   List. Output of
-  [`params_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_scrublet_gpu.md).
+  [`params_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_scrublet_gpu.md).
 
 - seed:
 

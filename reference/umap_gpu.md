@@ -16,7 +16,7 @@ umap_gpu(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("nndescent", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),
   seed = 42L,
@@ -37,7 +37,7 @@ umap_gpu(
   Optional `NearestNeighbours` class. If provided, UMAP will skip the
   k-nearest neighbour graph generation and use this one. Defaults to
   `NULL`. See
-  [`manifoldsR::new_nearest_neighbour()`](https://gregorlueg.github.io/manifoldsR/reference/new_nearest_neighbour.html)
+  [`manifoldsR::new_nearest_neighbour()`](https://bixverse.github.io/manifoldsR/reference/new_nearest_neighbour.html)
   for details.
 
 - n_dim:
@@ -66,18 +66,19 @@ umap_gpu(
 - knn_method:
 
   Character. (Approximate) Nearest neighbour method to use. One of
-  `"exhaustive"`, `"ivf"` or `"nndescent"`. These are GPU-accelerated
-  methods.
+  `"nndescent"`, `"exhaustive"`, `"ivf"` or `"pipnn"`. These are
+  GPU-accelerated methods; `"pipnn"` builds its graph on the CPU and
+  searches it on the GPU.
 
 - nn_params:
 
   Named list. Nearest neighbour search parameters, see
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - umap_params:
 
   Named list. UMAP (GPU) algorithm parameters, see
-  [`params_umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_umap_gpu.md).
+  [`params_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_umap_gpu.md).
 
 - seed:
 
@@ -86,10 +87,10 @@ umap_gpu(
 - backend:
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN search and the
-  `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
-  MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
-  `"adam_v06_gpu"` stays on WGPU, CPU optimisers stay on the CPU.
+  `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+  backend, see
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
+  CPU optimisers stay on the CPU.
 
 - .verbose:
 

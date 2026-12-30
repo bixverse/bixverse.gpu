@@ -13,7 +13,7 @@ articles:
   gpu_umap: gpu_umap.html
   other_gpu: other_gpu.html
   parametric_umap: parametric_umap.html
-last_built: 2026-11-29T22:25Z
+last_built: 2026-12-30T12:47Z
 urls:
-  reference: https://gregorlueg.github.io/bixverse.gpu/reference
-  article: https://gregorlueg.github.io/bixverse.gpu/articles
+  reference: https://bixverse.github.io/bixverse.gpu/reference
+  article: https://bixverse.github.io/bixverse.gpu/articles

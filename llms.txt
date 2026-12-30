@@ -1,12 +1,12 @@
 # *bixverse.gpu package*
 
-[![r_package](https://img.shields.io/github/r-package/v/GregorLueg/bixverse.gpu?label=R_package&color=orange)](https://github.com/GregorLueg/bixverse.gpu/blob/main/DESCRIPTION)
+[![r_package](https://img.shields.io/github/r-package/v/bixverse/bixverse.gpu?label=R_package&color=orange)](https://github.com/bixverse/bixverse.gpu/blob/main/DESCRIPTION)
 [![bixverse status
-badge](https://gregorlueg.r-universe.dev/bixverse.gpu/badges/version)](https://gregorlueg.r-universe.dev/bixverse.gpu)
-[![CI](https://github.com/GregorLueg/bixverse.gpu/actions/workflows/R-cmd-check.yml/badge.svg)](https://github.com/GregorLueg/bixverse.gpu/actions/workflows/R-cmd-check.yml)
+badge](https://bixverse.r-universe.dev/bixverse.gpu/badges/version)](https://bixverse.r-universe.dev/bixverse.gpu)
+[![CI](https://github.com/bixverse/bixverse.gpu/actions/workflows/R-cmd-check.yml/badge.svg)](https://github.com/bixverse/bixverse.gpu/actions/workflows/R-cmd-check.yml)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![pkgdown](https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github)](https://gregorlueg.github.io/bixverse.gpu/)
+[![pkgdown](https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github)](https://bixverse.github.io/bixverse.gpu/)
 [![extendr](https://img.shields.io/badge/extendr-%5E0.9.0-276DC2)](https://extendr.github.io/extendr/extendr_api/)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
@@ -14,16 +14,15 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 ## What this is
 
 GPU-accelerated methods for
-[bixverse](https://github.com/GregorLueg/bixverse) and
-[manifoldsR](https://github.com/GregorLueg/manifoldsR), written in Rust
-on
+[bixverse](https://github.com/bixverse/bixverse) and
+[manifoldsR](https://github.com/bixverse/manifoldsR), written in Rust on
 [cubecl](https://github.com/tracel-ai/cubecl)/[Burn](https://burn.dev)
 with the WGPU backend. All you need is a GPU that WGPU can talk to:
 Metal on macOS, Vulkan on Linux, DX12 or Vulkan on Windows. No CUDA, no
 vendor lock-in, no separate GPU toolchain to install.
 
 Check with
-[`gpu_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/gpu_available.md)
+[`gpu_available()`](https://bixverse.github.io/bixverse.gpu/reference/gpu_available.md)
 after installing. If that returns `TRUE`, you’re good to go. If it
 returns `FALSE`, your drivers are the problem, and the [cubecl
 book](https://burn.dev/books/cubecl/getting-started/installation.html)
@@ -31,10 +30,15 @@ covers the set up per platform.
 
 This is **not** a stand-alone package. Most functions take a `bixverse`
 `SingleCells` or `MetaCells` object and slot into the same workflow as
-their CPU counterparts. If you only want the GPU kNN searches or a
-parametric UMAP, the `rs_` functions and
-[`parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/parametric_umap.md)
-work on plain matrices.
+their CPU counterparts. Only have a plain matrix? The kNN searches
+([`generate_knn_graph_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/generate_knn_graph_gpu.md)),
+k-means
+([`k_means_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/k_means_cluster_gpu.md))
+and all of the embeddings
+([`umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu.md),
+[`tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/tsne_gpu.md),
+[`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md)
+and friends) take one.
 
 Heads up: the R-facing API can still shift between versions.
 `lifecycle: experimental` covers the whole surface and means it.
@@ -43,27 +47,32 @@ Heads up: the R-facing API can still shift between versions.
 
 | Domain | What’s in there | Read more |
 |----|----|----|
-| Single cell core | Sparse PCA (exact Lanczos or randomised), kNN graphs (NN-descent, CAGRA, IVF, exhaustive), Harmony, fastMNN, BBKNN, fast clustering | [single cell](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html) |
-| Meta cells | SEACells, both Frank-Wolfe solves on the GPU | [SEACells](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_metacells.html) |
-| Regulons | SCENIC with ExtraTrees and random forest learners on the GPU. grnboost2 stays on the CPU, it does not gain much | [SCENIC](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scenic.html) |
-| QC and DGE | Scrublet doublet detection, NEBULA mixed models | [Scrublet](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scrublet.html), [NEBULA](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_nebula.html) |
-| Factorisation | NMF, stabilised and consensus NMF, k sweeps | [NMF](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_nmf.html) |
-| Trees | Bonsai, with Sanity running on the GPU; tree search and layout stay on the CPU | [`?bonsai_gpu_sc`](https://gregorlueg.github.io/bixverse.gpu/reference/bonsai_gpu_sc.md) |
-| Embeddings | UMAP, tSNE (Barnes-Hut and FFT), PHATE, parametric UMAP with GPU and CPU backends | [UMAP](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_umap.html), [tSNE](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_tsne.html), [PHATE](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_phate.html), [parametric UMAP](https://gregorlueg.github.io/bixverse.gpu/articles/parametric_umap.html) |
-| General | k-means, Pearson and Spearman correlations, covariance | [other methods](https://gregorlueg.github.io/bixverse.gpu/articles/other_gpu.html) |
+| Single cell core | Sparse PCA (exact Lanczos or randomised), kNN graphs (NN-descent, CAGRA, IVF, exhaustive, PiPNN), Harmony, fastMNN, BBKNN, fast clustering | [single cell](https://bixverse.github.io/bixverse.gpu/articles/gpu_single_cell.html) |
+| Meta cells | SEACells, both Frank-Wolfe solves on the GPU | [SEACells](https://bixverse.github.io/bixverse.gpu/articles/gpu_metacells.html) |
+| Regulons | SCENIC with ExtraTrees and random forest learners on the GPU. grnboost2 stays on the CPU, it does not gain much | [SCENIC](https://bixverse.github.io/bixverse.gpu/articles/gpu_scenic.html) |
+| QC and DGE | Scrublet doublet detection, NEBULA mixed models | [Scrublet](https://bixverse.github.io/bixverse.gpu/articles/gpu_scrublet.html), [NEBULA](https://bixverse.github.io/bixverse.gpu/articles/gpu_nebula.html) |
+| Factorisation | NMF, stabilised and consensus NMF, k sweeps | [NMF](https://bixverse.github.io/bixverse.gpu/articles/gpu_nmf.html) |
+| Trees | Bonsai, with Sanity running on the GPU; tree search and layout stay on the CPU | [`?bonsai_gpu_sc`](https://bixverse.github.io/bixverse.gpu/reference/bonsai_gpu_sc.md) |
+| Embeddings | UMAP (Adam or ibUMAP optimisers), densMAP, tSNE (Barnes-Hut, FFT and spline FFT), anchor UMAP and anchor tSNE for the global structure, PHATE, parametric UMAP with GPU and CPU backends | [UMAP](https://bixverse.github.io/bixverse.gpu/articles/gpu_umap.html), [tSNE](https://bixverse.github.io/bixverse.gpu/articles/gpu_tsne.html), [PHATE](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.html), [parametric UMAP](https://bixverse.github.io/bixverse.gpu/articles/parametric_umap.html) |
+| General | k-means, Pearson and Spearman correlations, covariance | [other methods](https://bixverse.github.io/bixverse.gpu/articles/other_gpu.html) |
 
 ## The “bixverse ecosystem”
 
-- [bixverse](https://github.com/GregorLueg/bixverse) is the parent
+- [bixverse](https://github.com/bixverse/bixverse) is the parent
   package. Single cell, bulk, gene set enrichment, ontologies, graphs.
   Everything here plugs into its classes.
 - [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) for
-  plotting, with a large number of single cell helpers.
-- [manifoldsR](https://github.com/GregorLueg/manifoldsR) for manifold
-  learning. The GPU UMAP, tSNE, PHATE and parametric UMAP here sit next
-  to its CPU versions.
+  plotting, with a large number of single cell helpers. Optional, and
+  for now still on `https://gregorlueg.r-universe.dev`.
+- [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold
+  learning. The GPU UMAP, densMAP, tSNE, anchor methods, PHATE and
+  parametric UMAP here sit next to its CPU versions.
 
 ## Installation
+
+You need `bixverse` \>= 0.11.0 and `manifoldsR` \>= 0.8.0. The latter is
+on [CRAN](https://CRAN.R-project.org/package=manifoldsR), `bixverse`
+comes from r-universe.
 
 On the GPU side there is nothing extra to install beyond working
 drivers; whatever your OS ships is what WGPU picks up. The CPU path of
@@ -79,7 +88,7 @@ toolchain and no compile:
 
 install.packages(
   "bixverse.gpu",
-  repos = c("https://gregorlueg.r-universe.dev", "https://cloud.r-project.org")
+  repos = c("https://bixverse.r-universe.dev", "https://cloud.r-project.org")
 )
 ```
 
@@ -105,12 +114,12 @@ have written a lot of further help on the Rust set up
     install.packages("rextendr")
 
 3.  Install bixverse.gpu. Keep the r-universe repo in the list:
-    `bixverse` and `manifoldsR` live there, not on CRAN.
+    `bixverse` is not on CRAN.
 
 ``` r
 
-options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
-devtools::install_github("https://github.com/GregorLueg/bixverse.gpu")
+options(repos = c("https://bixverse.r-universe.dev", getOption("repos")))
+devtools::install_github("https://github.com/bixverse/bixverse.gpu")
 ```
 
 ### Windows
@@ -130,7 +139,8 @@ the same GPU k-means, so expect it to hit the same wall;
 
 The FFT-accelerated tSNE used to be the one thing missing on Windows,
 since FFTW did not come along for the ride. It now runs on the pure-Rust
-rustfft, so `approx_type = "fft"` and `"fft_3k"` work everywhere.
+rustfft, so `approx_type = "fft"`, `"fft_3k"` and `"fft_spline"` work
+everywhere.
 
 ### MLX on Apple Silicon
 
@@ -144,37 +154,39 @@ ship, so you opt in at install time:
 
 Sys.setenv(BIXVERSE_GPU_MLX = "true")
 # MLX_C_PREFIX if mlx-c is not under /opt/homebrew
-devtools::install_github("https://github.com/GregorLueg/bixverse.gpu")
+devtools::install_github("https://github.com/bixverse/bixverse.gpu")
 ```
 
 This needs a source build, the r-universe binaries are WGPU only. Check
 with
-[`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+[`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 Functions with an MLX path then take `backend = "mlx"`: PCA, kNN graphs,
-Harmony, SEACells, NMF, UMAP, tSNE, PHATE and the correlations. MLX runs
-in fp32 only. Everything else stays on WGPU.
+fast clustering, Harmony, SEACells, NMF, UMAP, densMAP, tSNE, anchor
+UMAP and tSNE, PHATE and the correlations. MLX runs in fp32 only.
+Everything else stays on WGPU.
 
 ### Older Intel Macs
 
 Likely not a good time. A Mac without a native GPU that Metal can drive
 properly, such as a macOS VM with a paravirtualised GPU, may advertise
 subgroup (plane) operations and then silently drop every kernel that
-uses them. The macos-15-intel GitHub runners do exactly that. NEBULA and
-Bonsai check for this and refuse to run; other methods pass CI on those
-runners, but treat results on such a machine with suspicion and compare
-against the CPU version in `bixverse`.
+uses them. The macos-15-intel GitHub runners do exactly that. NEBULA,
+Bonsai and the GPU Leiden and Louvain check for this and refuse to run;
+other methods pass CI on those runners, but treat results on such a
+machine with suspicion and compare against the CPU version in
+`bixverse`.
 
 ## Where to start
 
-The [package website](https://gregorlueg.github.io/bixverse.gpu/) is the
+The [package website](https://bixverse.github.io/bixverse.gpu/) is the
 main entry point. The [single cell
-article](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html)
+article](https://bixverse.github.io/bixverse.gpu/articles/gpu_single_cell.html)
 is the obvious first stop: it runs the standard workflow with the GPU
 versions swapped in. What changed in each release: [the
-changelog](https://gregorlueg.github.io/bixverse.gpu/news/index.html).
+changelog](https://bixverse.github.io/bixverse.gpu/news/index.html).
 
 Working with an LLM coding agent?
-[`install_agent_skill_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/install_agent_skill_gpu.md)
+[`install_agent_skill_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/install_agent_skill_gpu.md)
 drops a skill into your agent set up so it stops guessing at the API.
 
 ## Roadmap
@@ -192,7 +204,9 @@ cells)
 
 GPU-accelerated correlations (Spearman and Pearson)
 
-GPU-accelerated UMAP, tSNE and PHATE embedding generation
+GPU-accelerated UMAP, densMAP, tSNE and PHATE embedding generation
+
+Anchor UMAP and anchor tSNE on the GPU
 
 SCENIC with GPU-accelerated ExtraTrees and random forest learners
 
@@ -213,7 +227,12 @@ better.
 
 If you have some other ideas, please feel free to open an issue.
 
-*Last update to the read-me: 09.11.2026*
+*Last update to the read-me: 30.12.2026*
+
+------------------------------------------------------------------------
+
+[![Part of
+bixverse](https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png)](https://github.com/bixverse)
 
 # Package index
 
@@ -222,97 +241,115 @@ If you have some other ideas, please feel free to open an issue.
 Different GPU-accelerated methods specifically for the single cell
 applications.
 
-- [`calculate_pca_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md)
+- [`calculate_pca_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md)
   : GPU-accelerated PCA for single cell
-- [`generate_gpu_knn_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_gpu_knn_sc.md)
+- [`generate_gpu_knn_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_gpu_knn_sc.md)
   : Generate GPU kNN data for single cells
-- [`harmony_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/harmony_gpu_sc.md)
+- [`harmony_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/harmony_gpu_sc.md)
   : Run Harmony v2 (GPU)
-- [`find_neighbours_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md)
+- [`find_neighbours_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md)
   : Find GPU-accelerated neighbours for single cells
-- [`generate_seacells_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_seacells_gpu_sc.md)
+- [`generate_seacells_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_seacells_gpu_sc.md)
   : Generate meta cells based on SEACells on the GPU
-- [`scenic_grn_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)
+- [`scenic_grn_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)
   : GPU-accelerated SCENIC GRN inference
-- [`scrublet_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/scrublet_gpu_sc.md)
+- [`scrublet_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/scrublet_gpu_sc.md)
   : Doublet detection with Scrublet on the GPU
-- [`fast_cluster_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md)
+- [`fast_cluster_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md)
   : Run fast clustering on a SingleCells object (GPU)
-- [`find_clusters_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/find_clusters_gpu_sc.md)
+- [`find_clusters_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_clusters_gpu_sc.md)
   : Graph-based clustering of cells on the neighbour graph (GPU)
-- [`bbknn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md)
+- [`bbknn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md)
   : Run BBKNN on the GPU
-- [`fast_mnn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
+- [`fast_mnn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
   : Run fastMNN on the GPU
-- [`nebula_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/nebula_gpu_sc.md)
+- [`nebula_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/nebula_gpu_sc.md)
   : Run NEBULA on single cells on the GPU
-- [`nmf_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/nmf_gpu_sc.md)
+- [`nmf_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/nmf_gpu_sc.md)
   : Run single-run NMF on the GPU over single cell or meta cell data
-- [`stabilised_nmf_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/stabilised_nmf_gpu_sc.md)
+- [`stabilised_nmf_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/stabilised_nmf_gpu_sc.md)
   : Run stabilised (multi-run) NMF on the GPU over single cell or meta
   cell data
-- [`consensus_nmf_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/consensus_nmf_gpu_sc.md)
+- [`consensus_nmf_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/consensus_nmf_gpu_sc.md)
   : Run consensus NMF on the GPU over single cell or meta cell data
-- [`nmf_k_sweep_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/nmf_k_sweep_gpu_sc.md)
+- [`nmf_k_sweep_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/nmf_k_sweep_gpu_sc.md)
   : Sweep k for consensus NMF on the GPU over single cell or meta cell
   data
-- [`bonsai_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/bonsai_gpu_sc.md)
+- [`bonsai_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/bonsai_gpu_sc.md)
   : Build a Bonsai tree over the cells, Sanity on the GPU
-- [`params_sc_harmony_v2_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_harmony_v2_gpu.md)
+- [`params_sc_harmony_v2_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_harmony_v2_gpu.md)
   : Default parameters for Harmony v2 GPU batch correction
-- [`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md)
+- [`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md)
   : Default parameters for GPU fast clustering
-- [`params_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_scrublet_gpu.md)
+- [`params_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_scrublet_gpu.md)
   : Wrapper function for GPU Scrublet doublet detection parameters
-- [`params_sc_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md)
+- [`params_sc_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md)
   : Wrapper function for the GPU BBKNN parameters
-- [`params_sc_fastmnn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md)
+- [`params_sc_fastmnn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md)
   : Wrapper function for the GPU fastMNN parameters
-- [`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md)
+- [`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md)
   : Wrapper function for parameters for GPU NEBULA
-- [`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
+- [`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
   : Default parameters for the GPU nearest neighbour backends
 
 ## GPU-accelerated UMAP
 
-GPU-accelerated UMAP with pluggable kNN backends (IVF, NN-descent,
-exhaustive) and CPU/GPU optimisers. Also a version for the single cells
-analysis suite in bixverse.
+GPU-accelerated UMAP, densMAP and anchor UMAP with pluggable kNN
+backends (IVF, NN-descent, exhaustive, PiPNN) and CPU/GPU optimisers,
+ibUMAP included. Also versions for the single cells analysis suite in
+bixverse.
 
-- [`umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu.md)
+- [`umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu.md)
   : Rust-based UMAP (GPU)
-- [`umap_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu_sc.md)
+- [`umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu_sc.md)
   : Run UMAP on a SingleCells object (GPU)
-- [`params_umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_umap_gpu.md)
+- [`densmap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/densmap_gpu.md)
+  : Rust-based densMAP (GPU)
+- [`densmap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/densmap_gpu_sc.md)
+  : Run densMAP on a SingleCells object (GPU)
+- [`anchor_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/anchor_umap_gpu.md)
+  : Rust-based anchor UMAP (GPU)
+- [`anchor_umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/anchor_umap_gpu_sc.md)
+  : Run anchor UMAP on a SingleCells object (GPU)
+- [`params_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_umap_gpu.md)
   : Wrapper function to generate UMAP parameters (GPU version)
-- [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md)
+- [`params_anchor_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_anchor_umap_gpu.md)
+  : Wrapper function to generate anchor UMAP parameters (GPU version)
+- [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md)
   : Wrapper function to generate GPU nearest neighbour parameters
 
 ## GPU-accelerated t-SNE
 
-t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive).
-Optimiser runs on the GPU by default (three-kernel FFT, `"fft_3k_gpu"`)
-or on the CPU via manifoldsR (BH, FFT, three-kernel FFT). Also a version
-for the single cells analysis suite in bixverse.
+t-SNE and anchor t-SNE with GPU-accelerated kNN backends (IVF,
+NN-descent, exhaustive, PiPNN). The optimiser runs on the GPU by default
+(three-kernel or spline FFT) or on the CPU (Barnes-Hut, FFT). Also
+versions for the single cells analysis suite in bixverse.
 
-- [`tsne_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/tsne_gpu.md)
+- [`tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/tsne_gpu.md)
   : Rust-based t-SNE (GPU)
-- [`tsne_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)
+- [`tsne_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)
   : Run t-SNE on a SingleCells object (GPU)
-- [`params_tsne_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_tsne_gpu.md)
+- [`anchor_tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/anchor_tsne_gpu.md)
+  : Rust-based anchor t-SNE (GPU)
+- [`anchor_tsne_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/anchor_tsne_gpu_sc.md)
+  : Run anchor t-SNE on a SingleCells object (GPU)
+- [`params_tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_tsne_gpu.md)
   : Wrapper function to generate t-SNE parameters (GPU version)
+- [`params_anchor_tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_anchor_tsne_gpu.md)
+  : Wrapper function to generate anchor t-SNE parameters (GPU version)
 
 ## GPU-accelerated PHATE
 
-PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive)
-and spectral landmark selection on the GPU. Diffusion and MDS run on the
-CPU. Also a version for the single cells analysis suite in bixverse.
+PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive,
+PiPNN) and spectral landmark selection on the GPU. Diffusion and MDS run
+on the CPU. Also a version for the single cells analysis suite in
+bixverse.
 
-- [`phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu.md)
+- [`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md)
   : Rust-based PHATE (GPU)
-- [`phate_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
+- [`phate_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
   : Run PHATE on a SingleCells object (GPU)
-- [`params_phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_phate_gpu.md)
+- [`params_phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_phate_gpu.md)
   : Wrapper function to generate PHATE parameters (GPU version)
 
 ## Parametric UMAP
@@ -320,16 +357,16 @@ CPU. Also a version for the single cells analysis suite in bixverse.
 Want to train a neural net to do your UMAP embeddings? Want to train
 flexibly on CPU or GPU? Here’s what you need.
 
-- [`parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/parametric_umap.md)
+- [`parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/parametric_umap.md)
   : Parametric UMAP
-- [`predict(`*`<ParametricUmapModel>`*`)`](https://gregorlueg.github.io/bixverse.gpu/reference/predict.ParametricUmapModel.md)
+- [`predict(`*`<ParametricUmapModel>`*`)`](https://bixverse.github.io/bixverse.gpu/reference/predict.ParametricUmapModel.md)
   : Predict embeddings for new data using a trained parametric UMAP
   model
-- [`params_parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_parametric_umap.md)
+- [`params_parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/params_parametric_umap.md)
   : Wrapper function to generate parametric UMAP parameters
-- [`load_parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/load_parametric_umap.md)
+- [`load_parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/load_parametric_umap.md)
   : Load a parametric UMAP as a qs2 file
-- [`save_parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/save_parametric_umap.md)
+- [`save_parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/save_parametric_umap.md)
   : Save a parametric UMAP as a qs2 file
 
 ## Other GPU-accelerated methods
@@ -338,24 +375,24 @@ Other GPU-accelerated methods that you might find useful… k-means
 clustering and a direct interface into the GPU-accelerated kNN searches
 can be found here.
 
-- [`k_means_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/k_means_cluster_gpu.md)
+- [`k_means_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/k_means_cluster_gpu.md)
   : GPU-accelerated k-means clustering
-- [`leiden_clustering_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/leiden_clustering_gpu.md)
+- [`leiden_clustering_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/leiden_clustering_gpu.md)
   : GPU-accelerated Leiden or Louvain community detection
-- [`params_kmeans_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_kmeans_gpu.md)
+- [`params_kmeans_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_kmeans_gpu.md)
   : Default parameters for GPU k-means
-- [`generate_knn_graph_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_knn_graph_gpu.md)
+- [`generate_knn_graph_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/generate_knn_graph_gpu.md)
   : Generate a k-nearest neighbour graph (GPU-accelerated)
-- [`gpu_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/gpu_available.md)
+- [`gpu_available()`](https://bixverse.github.io/bixverse.gpu/reference/gpu_available.md)
   : Is a GPU available
-- [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)
+- [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)
   : Is the MLX backend available
 
 ## Agent skill
 
 Teach your coding agent how to use the package.
 
-- [`install_agent_skill_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/install_agent_skill_gpu.md)
+- [`install_agent_skill_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/install_agent_skill_gpu.md)
   : Install the bixverse.gpu agent skill
 
 ## Rust wrappers
@@ -363,82 +400,95 @@ Teach your coding agent how to use the package.
 Everything rusty - only use this if you know what you are doing… Maybe
 useful for your own package? Use with care and read the documentation!
 
-- [`rs_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_bbknn_gpu.md)
+- [`rs_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_bbknn_gpu.md)
   **\[experimental\]** : GPU: BBKNN batch correction
-- [`rs_fast_mnn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_fast_mnn_gpu.md)
+- [`rs_sc_bonsai_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_sc_bonsai_gpu.md)
+  **\[experimental\]** : GPU: Bonsai tree from single cell counts
+- [`rs_mc_bonsai_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_mc_bonsai_gpu.md)
+  **\[experimental\]** : GPU: Bonsai tree from metacell counts
+- [`rs_fast_mnn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_fast_mnn_gpu.md)
   **\[experimental\]** : GPU: fastMNN batch correction
-- [`rs_cor_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_cor_gpu.md)
+- [`rs_cor_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_cor_gpu.md)
   **\[experimental\]** : GPU-accelerated correlation calculations
-- [`rs_cov_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_cov_gpu.md)
+- [`rs_cov_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_cov_gpu.md)
   **\[experimental\]** : GPU-accelerated covariance calculations
-- [`rs_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_fast_cluster_gpu.md)
+- [`rs_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_fast_cluster_gpu.md)
   **\[experimental\]** : GPU: fast clustering on the data
-- [`rs_harmony_v2_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_harmony_v2_gpu.md)
+- [`rs_harmony_v2_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_harmony_v2_gpu.md)
   **\[experimental\]** : Harmony batch correction in Rust (version 2,
   GPU-accelerated)
-- [`rs_gpu_knn()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_gpu_knn.md)
+- [`rs_gpu_knn()`](https://bixverse.github.io/bixverse.gpu/reference/rs_gpu_knn.md)
   **\[experimental\]** : Generate a GPU-accelerated kNN graph
-- [`rs_kmeans_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_kmeans_gpu.md)
+- [`rs_kmeans_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_kmeans_gpu.md)
   **\[experimental\]** : GPU-accelerated k-means
-- [`rs_leiden_clustering_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_leiden_clustering_gpu.md)
+- [`rs_leiden_clustering_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_leiden_clustering_gpu.md)
   **\[experimental\]** : GPU-accelerated Leiden and Louvain clustering
-- [`rs_mc_scenic_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_mc_scenic_gpu.md)
+- [`rs_mc_scenic_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_mc_scenic_gpu.md)
   **\[experimental\]** : GPU: SCENIC GRN inference on MetaCells
   (in-memory sparse)
-- [`rs_nebula_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nebula_sc_gpu.md)
+- [`rs_nebula_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nebula_sc_gpu.md)
   **\[experimental\]** : GPU: fit the NEBULA negative binomial gamma
   mixed model over single cells
-- [`rs_nmf_consensus_mc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_consensus_mc_gpu.md)
+- [`rs_nmf_consensus_mc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_consensus_mc_gpu.md)
   **\[experimental\]** : Run consensus NMF on the GPU over meta cells
-- [`rs_nmf_consensus_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_consensus_sc_gpu.md)
+- [`rs_nmf_consensus_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_consensus_sc_gpu.md)
   **\[experimental\]** : Run consensus NMF on the GPU over a set of
   single cells and genes
-- [`rs_nmf_k_sweep_mc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_k_sweep_mc_gpu.md)
+- [`rs_nmf_k_sweep_mc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_k_sweep_mc_gpu.md)
   **\[experimental\]** : Sweep k on the GPU over meta cells
-- [`rs_nmf_k_sweep_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_k_sweep_sc_gpu.md)
+- [`rs_nmf_k_sweep_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_k_sweep_sc_gpu.md)
   **\[experimental\]** : Sweep k on the GPU and report consensus
   stability against error
-- [`rs_nmf_multi_mc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_multi_mc_gpu.md)
+- [`rs_nmf_multi_mc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_multi_mc_gpu.md)
   **\[experimental\]** : Run multiple NMF (HALS) restarts on the GPU
   over meta cells
-- [`rs_nmf_multi_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_multi_sc_gpu.md)
+- [`rs_nmf_multi_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_multi_sc_gpu.md)
   **\[experimental\]** : Run multiple NMF (HALS) restarts on the GPU
   over single cells and genes
-- [`rs_nmf_single_mc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_single_mc_gpu.md)
+- [`rs_nmf_single_mc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_single_mc_gpu.md)
   **\[experimental\]** : Run NMF (HALS) on the GPU over meta cells
-- [`rs_nmf_single_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_nmf_single_sc_gpu.md)
+- [`rs_nmf_single_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_nmf_single_sc_gpu.md)
   **\[experimental\]** : Run NMF (HALS) on the GPU over a set of single
   cells and genes
-- [`rs_parametric_umap_predict()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_parametric_umap_predict.md)
+- [`rs_parametric_umap_predict()`](https://bixverse.github.io/bixverse.gpu/reference/rs_parametric_umap_predict.md)
   **\[experimental\]** : Predict new data using a trained parametric
   UMAP model
-- [`rs_parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_parametric_umap.md)
+- [`rs_parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/rs_parametric_umap.md)
   **\[experimental\]** : Parametric UMAP implementation
-- [`rs_sc_pca_sparse_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_sc_pca_sparse_gpu.md)
+- [`rs_sc_pca_sparse_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_sc_pca_sparse_gpu.md)
   **\[experimental\]** : Calculates sparse PCA for single cell
-- [`rs_sc_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_sc_scrublet_gpu.md)
+- [`rs_sc_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_sc_scrublet_gpu.md)
   **\[experimental\]** : GPU: Scrublet doublet detection
-- [`rs_scenic_grn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_scenic_grn_gpu.md)
+- [`rs_scenic_grn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_scenic_grn_gpu.md)
   **\[experimental\]** : GPU: SCENIC gene-regulatory network inference
   (disk-backed)
-- [`rs_scenic_grn_streaming_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_scenic_grn_streaming_gpu.md)
+- [`rs_scenic_grn_streaming_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_scenic_grn_streaming_gpu.md)
   **\[experimental\]** : GPU: SCENIC GRN inference (streaming; bounded
   host memory)
-- [`rs_seacells_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_seacells_gpu.md)
+- [`rs_seacells_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_seacells_gpu.md)
   **\[experimental\]** : GPU: SEACells meta cell generation
-- [`rs_umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_umap_gpu.md)
+- [`rs_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_umap_gpu.md)
   **\[experimental\]** : UMAP implementation
-- [`rs_umap_from_knn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_umap_from_knn_gpu.md)
+- [`rs_umap_from_knn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_umap_from_knn_gpu.md)
   **\[experimental\]** : UMAP implementation from a pre-computed kNN
   graph
-- [`rs_tsne_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_tsne_gpu.md)
+- [`rs_densmap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_densmap_gpu.md)
+  **\[experimental\]** : densMAP implementation
+- [`rs_densmap_from_knn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_densmap_from_knn_gpu.md)
+  **\[experimental\]** : densMAP implementation from a pre-computed kNN
+  graph
+- [`rs_anchor_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_anchor_umap_gpu.md)
+  **\[experimental\]** : Anchor UMAP implementation
+- [`rs_tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_tsne_gpu.md)
   **\[experimental\]** : tSNE implementation
-- [`rs_tsne_from_knn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_tsne_from_knn_gpu.md)
+- [`rs_tsne_from_knn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_tsne_from_knn_gpu.md)
   **\[experimental\]** : tSNE implementation from a pre-computed kNN
   graph
-- [`rs_phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_phate_gpu.md)
+- [`rs_anchor_tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_anchor_tsne_gpu.md)
+  **\[experimental\]** : Anchor tSNE implementation
+- [`rs_phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_phate_gpu.md)
   **\[experimental\]** : PHATE implementation
-- [`rs_phate_from_knn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_phate_from_knn_gpu.md)
+- [`rs_phate_from_knn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_phate_from_knn_gpu.md)
   **\[experimental\]** : PHATE implementation from a pre-computed kNN
   graph
 
@@ -447,24 +497,24 @@ useful for your own package? Use with care and read the documentation!
 Kept so existing scripts keep running. Each one warns and forwards to
 its replacement.
 
-- [`generate_cagra_knn_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_cagra_knn_sc.md)
+- [`generate_cagra_knn_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_cagra_knn_sc.md)
   **\[deprecated\]** : Generate CAGRA GPU kNN data for single cells
   (deprecated)
-- [`find_neighbours_cagra_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/find_neighbours_cagra_sc.md)
+- [`find_neighbours_cagra_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_neighbours_cagra_sc.md)
   **\[deprecated\]** : Find neighbours via CAGRA GPU-acceleration for
   single cells (deprecated)
-- [`params_sc_cagra()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_cagra.md)
+- [`params_sc_cagra()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_cagra.md)
   **\[deprecated\]** : Default parameters for CAGRA-style kNN search
   (deprecated)
-- [`params_sc_ivf()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_ivf.md)
+- [`params_sc_ivf()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_ivf.md)
   **\[deprecated\]** : Default parameters for IVF-GPU kNN search
   (deprecated)
-- [`rs_cagra_gpu_knn()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_cagra_gpu_knn.md)
+- [`rs_cagra_gpu_knn()`](https://bixverse.github.io/bixverse.gpu/reference/rs_cagra_gpu_knn.md)
   **\[deprecated\]** : CAGRA-style GPU-accelerated kNN graph
   (deprecated)
-- [`rs_exhaustive_gpu_knn()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_exhaustive_gpu_knn.md)
+- [`rs_exhaustive_gpu_knn()`](https://bixverse.github.io/bixverse.gpu/reference/rs_exhaustive_gpu_knn.md)
   **\[deprecated\]** : Exhaustive GPU-accelerated kNN graph (deprecated)
-- [`rs_ivf_gpu_knn()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_ivf_gpu_knn.md)
+- [`rs_ivf_gpu_knn()`](https://bixverse.github.io/bixverse.gpu/reference/rs_ivf_gpu_knn.md)
   **\[deprecated\]** : IVF-GPU-accelerated kNN graph (deprecated)
 
 # Articles
@@ -472,24 +522,24 @@ its replacement.
 ### Articles
 
 - [GPU-accelerated workflows for bixverse single
-  cell](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.md):
+  cell](https://bixverse.github.io/bixverse.gpu/articles/gpu_single_cell.md):
 - [GPU-accelerated
-  SEACells](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_metacells.md):
+  SEACells](https://bixverse.github.io/bixverse.gpu/articles/gpu_metacells.md):
 - [GPU-accelerated
-  SCENIC](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scenic.md):
+  SCENIC](https://bixverse.github.io/bixverse.gpu/articles/gpu_scenic.md):
 - [GPU-accelerated
-  NMF](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_nmf.md):
+  NMF](https://bixverse.github.io/bixverse.gpu/articles/gpu_nmf.md):
 - [GPU-accelerated
-  Scrublet](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scrublet.md):
+  Scrublet](https://bixverse.github.io/bixverse.gpu/articles/gpu_scrublet.md):
 - [GPU-accelerated
-  NEBULA](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_nebula.md):
+  NEBULA](https://bixverse.github.io/bixverse.gpu/articles/gpu_nebula.md):
 - [GPU-accelerated
-  UMAP](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_umap.md):
+  UMAP](https://bixverse.github.io/bixverse.gpu/articles/gpu_umap.md):
 - [GPU-accelerated
-  t-SNE](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_tsne.md):
+  t-SNE](https://bixverse.github.io/bixverse.gpu/articles/gpu_tsne.md):
 - [GPU-accelerated
-  PHATE](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_phate.md):
+  PHATE](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.md):
 - [Using Parametric
-  UMAP](https://gregorlueg.github.io/bixverse.gpu/articles/parametric_umap.md):
+  UMAP](https://bixverse.github.io/bixverse.gpu/articles/parametric_umap.md):
 - [Other GPU-accelerated
-  methods](https://gregorlueg.github.io/bixverse.gpu/articles/other_gpu.md):
+  methods](https://bixverse.github.io/bixverse.gpu/articles/other_gpu.md):

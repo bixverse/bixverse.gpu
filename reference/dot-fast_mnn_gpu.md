@@ -1,7 +1,7 @@
 # Shared implementation of the GPU fastMNN
 
 Body behind both
-[`fast_mnn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
+[`fast_mnn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
 methods.
 
 ## Usage
@@ -35,7 +35,7 @@ methods.
 - fastmnn_params:
 
   List. Output of
-  [`params_sc_fastmnn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md).
+  [`params_sc_fastmnn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md).
 
 - seed:
 

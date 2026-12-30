@@ -1,12 +1,12 @@
 # Sweep k for consensus NMF on the GPU over single cell or meta cell data
 
 GPU counterpart of
-[`bixverse::nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.html).
+[`bixverse::nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.html).
 Runs the consensus step across a range of ranks and reports stability
 against reconstruction error, keeping no factors. Pick the last `k`
 before stability falls away while the error curve is still coming down,
 then fit there with
-[`consensus_nmf_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/consensus_nmf_gpu_sc.md).
+[`consensus_nmf_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/consensus_nmf_gpu_sc.md).
 
 ## Usage
 
@@ -37,19 +37,19 @@ nmf_k_sweep_gpu_sc(
 
   Integer vector. The ranks to evaluate. Every entry at least 2 and at
   most 128, see
-  [NMF_GPU_MAX_RANK](https://gregorlueg.github.io/bixverse.gpu/reference/NMF_GPU_MAX_RANK.md).
+  [NMF_GPU_MAX_RANK](https://bixverse.github.io/bixverse.gpu/reference/NMF_GPU_MAX_RANK.md).
 
 - cell_ids:
 
   Optional character. Cell ids (or meta cell ids) to restrict the NMF
   to. If `NULL`, uses
-  [`bixverse::get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.html)
+  [`bixverse::get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.html)
   for `SingleCells` and all meta cells for `MetaCells`.
 
 - gene_ids:
 
   Optional character. Gene ids to restrict the NMF to. If `NULL`, uses
-  [`bixverse::get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.html)
+  [`bixverse::get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.html)
   on the object.
 
 - preprocessing:
@@ -64,14 +64,14 @@ nmf_k_sweep_gpu_sc(
 - nmf_hals_params:
 
   List, see
-  [`bixverse::params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.html).
+  [`bixverse::params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.html).
   The `nmf_init` field is ignored, restarts always use random
   initialisation.
 
 - nmf_consensus_params:
 
   List, see
-  [`bixverse::params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.html).
+  [`bixverse::params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.html).
 
 - n_runs:
 
@@ -85,7 +85,7 @@ nmf_k_sweep_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the HALS solves on
   Apple Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 

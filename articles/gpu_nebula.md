@@ -5,13 +5,13 @@
 NEBULA fits a negative binomial gamma mixed model per gene, with the
 donor as a random effect. Why you’d want that over a Wilcoxon test is
 covered in the [differential expression
-vignette](https://gregorlueg.github.io/bixverse/articles/differential_expression.html)
+vignette](https://bixverse.github.io/bixverse/articles/differential_expression.html)
 in `bixverse`. Read that first. This one only asks two questions: does
 the GPU version give you the same answer, and is it faster?
 
-[`nebula_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/nebula_gpu_sc.md)
+[`nebula_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/nebula_gpu_sc.md)
 is a drop-in for
-[`bixverse::nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.html).
+[`bixverse::nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.html).
 Same arguments, same `ScNebula` result. Stage two of NEBULA, the
 per-gene penalised fits, runs on the device via
 [cubecl](https://github.com/tracel-ai/cubecl). Cell ordering, gene
@@ -22,9 +22,9 @@ Two differences are worth knowing about:
 - The device fits run in `f32` and the host finishes each one in `f64`.
   The numbers land close to the CPU ones, not on them.
 - REML is not implemented on the device.
-  [`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md)
+  [`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md)
   is
-  [`bixverse::params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.html)
+  [`bixverse::params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.html)
   without the `reml` knob.
 
 ``` r
@@ -130,8 +130,8 @@ data.table(
 )
 #>    backend seconds
 #>     <char>   <num>
-#> 1:     CPU   0.199
-#> 2:     GPU   0.283
+#> 1:     CPU   0.209
+#> 2:     GPU   0.237
 ```
 
 ### How close are they?
@@ -237,23 +237,8 @@ head(
 ```
 
 The interferon response, ISG15, APOBEC3A and CXCL10, identical to the
-printed precision. The one place the two disagree is the convergence
-code, on a handful of genes:
-
-``` r
-
-res_both[
-  convergence_cpu != convergence_gpu,
-  .(gene_id, convergence_cpu, convergence_gpu, z_cpu, z_gpu, fdr_cpu, fdr_gpu)
-]
-#> Key: <gene_id>
-#> Empty data.table (0 rows and 7 cols): gene_id,convergence_cpu,convergence_gpu,z_cpu,z_gpu,fdr_cpu...
-```
-
-The codes swap between `1` and `-10` in both directions. Both sit above
-the `-20` line that marks a likely failure, and `z` and the FDR on these
-genes still agree to five or six significant digits. Nothing here
-changes a call.
+printed precision. The convergence codes match on every gene too:
+`convergence_agree` above equals `genes`.
 
 ### Selecting cells without a subset
 
@@ -354,7 +339,7 @@ data.table(
 ## Timing
 
 On this data, 500 genes over 5355 cells, the CPU took 0.2 s and the GPU
-0.3 s. One run each on an Apple Silicon laptop, device set-up included.
+0.2 s. One run each on an Apple Silicon laptop, device set-up included.
 Across renders of this vignette the order has flipped both ways, so call
 it a wash at this size. The whole sweep is seconds either way, and stage
 one, the batching and the Wald test stay on the CPU in both, so the GPU
@@ -365,4 +350,5 @@ on your own data before committing to the GPU path.
 ## Where next
 
 REML on the device isn’t there yet; use the CPU path if you need it.
-NEBULA on `MetaCells` stays CPU-only for now too.
+NEBULA on `MetaCells` is CPU-only too, see
+[`bixverse::nebula_mc()`](https://bixverse.github.io/bixverse/reference/nebula_mc.html).

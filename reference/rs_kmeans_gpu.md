@@ -40,6 +40,6 @@ rs_kmeans_gpu(data, dist, n_centroids, kmeans_params, seed, verbose)
 
 A list with
 
-- centoids - The centroids matrix (centroids x features)
+- centroids - The centroids matrix (centroids x features)
 
 - assignments - The cluster assignments of the data. (1-indexed.)

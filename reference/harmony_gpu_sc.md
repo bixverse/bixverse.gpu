@@ -24,7 +24,7 @@ harmony_gpu_sc(
 
 - object:
 
-  `SingleCells` class.
+  `SingleCells` or `SingleCellsSubset` class.
 
 - batch_column:
 
@@ -44,7 +44,7 @@ harmony_gpu_sc(
 - harmony_params:
 
   List. Output of
-  [`params_sc_harmony_v2_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_harmony_v2_gpu.md).
+  [`params_sc_harmony_v2_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_harmony_v2_gpu.md).
 
 - seed:
 
@@ -54,7 +54,7 @@ harmony_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs on Apple Silicon via
   MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 

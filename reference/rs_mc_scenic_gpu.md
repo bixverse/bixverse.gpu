@@ -1,7 +1,7 @@
 # GPU: SCENIC GRN inference on MetaCells (in-memory sparse)
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_mc_scenic`](https://gregorlueg.github.io/bixverse/reference/rs_mc_scenic.html).
+[`bixverse::rs_mc_scenic`](https://bixverse.github.io/bixverse/reference/rs_mc_scenic.html).
 Assumes the sparse data is pre-filtered for the genes / cells to
 include. Indices are 0-indexed. GBM is not supported on GPU; use the CPU
 version.
@@ -23,7 +23,8 @@ rs_mc_scenic_gpu(
 
 - sparse_data:
 
-  Named list with `data`, `indptr`, `indices`, `nrow`, `ncol`, `format`.
+  List. The meta cell counts, see
+  [`bixverse::mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.html).
 
 - tf_indices:
 
@@ -32,7 +33,7 @@ rs_mc_scenic_gpu(
 - scenic_params:
 
   Named list. See
-  [`bixverse::params_scenic()`](https://gregorlueg.github.io/bixverse/reference/params_scenic.html).
+  [`bixverse::params_scenic()`](https://bixverse.github.io/bixverse/reference/params_scenic.html).
 
 - wave_byte_budget:
 

@@ -1,10 +1,10 @@
 # tSNE implementation from a pre-computed kNN graph
 
 **\[experimental\]** Wraps the tSNE implementation in manifolds-rs.
-`"fft_3k_gpu"` runs the optimiser on the GPU; `"bh"`, `"bh_qd"`, `"fft"`
-and `"fft_3k"` keep it on the CPU. This version takes a pre-computed kNN
-graph, please see
-[`new_nearest_neighbour()`](https://gregorlueg.github.io/manifoldsR/reference/new_nearest_neighbour.html).
+`"fft_3k_gpu"` and `"fft_spline_gpu"` run the optimiser on the GPU; the
+other approximations keep it on the CPU. This version takes a
+pre-computed kNN graph, please see
+[`new_nearest_neighbour()`](https://bixverse.github.io/manifoldsR/reference/new_nearest_neighbour.html).
 
 ## Usage
 
@@ -44,7 +44,8 @@ rs_tsne_from_knn_gpu(
 
 - approx_type:
 
-  String. One of `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`.
+  String. One of
+  `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k", "fft_spline")`.
   Which repulsive-force approximation to use; `"bh_qd"` is the
   depth-capped quick-and-dirty Barnes-Hut.
 
@@ -60,9 +61,9 @@ rs_tsne_from_knn_gpu(
 - backend:
 
   String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and the
-  `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
-  MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md));
+  `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+  backend, see
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md));
   CPU optimisers stay on the CPU.
 
 - verbose:

@@ -40,7 +40,7 @@ rs_harmony_v2_gpu(
 
   String. `"wgpu"` or `"mlx"` (Apple Silicon, needs a build with the MLX
   backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

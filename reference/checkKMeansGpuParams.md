@@ -1,7 +1,7 @@
 # Check GPU k-means params
 
 Checkmate extension for the output of
-[`params_kmeans_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_kmeans_gpu.md).
+[`params_kmeans_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_kmeans_gpu.md).
 
 ## Usage
 

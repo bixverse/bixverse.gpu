@@ -1,7 +1,7 @@
 # GPU-accelerated Leiden and Louvain clustering
 
 **\[experimental\]** GPU twin of
-[`bixverse::rs_leiden_clustering`](https://gregorlueg.github.io/bixverse/reference/rs_leiden_clustering.html).
+[`bixverse::rs_leiden_clustering`](https://bixverse.github.io/bixverse/reference/rs_leiden_clustering.html).
 Level-0 local moving runs on the wgpu backend; coarser levels,
 refinement and aggregation stay on the CPU. Graphs below 50,000 nodes,
 or with a node of degree above 512, run fully on the CPU with coloured
@@ -19,7 +19,7 @@ rs_leiden_clustering_gpu(edges, weights, n_nodes, leiden_params)
 
   Integer vector. Flattened edge pairs (1-indexed!),
   `c(from_1, to_1, from_2, to_2, ...)`, as
-  [`bixverse::rs_graph_to_edges()`](https://gregorlueg.github.io/bixverse/reference/rs_graph_to_edges.html)
+  [`bixverse::rs_graph_to_edges()`](https://bixverse.github.io/bixverse/reference/rs_graph_to_edges.html)
   returns them.
 
 - weights:

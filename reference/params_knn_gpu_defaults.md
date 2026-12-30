@@ -1,9 +1,10 @@
 # Default parameters for the GPU nearest neighbour backends
 
 GPU sibling of
-[`bixverse::params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.html).
+[`bixverse::params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.html).
 The GPU indices take a different knob set: there is no Annoy and no HNSW
-on the device, so what survives is exhaustive, IVF and NN-descent.
+on the device, so what survives is exhaustive, IVF, NN-descent and
+PiPNN.
 
 ## Usage
 
@@ -20,7 +21,7 @@ A named list with the following elements:
   doublets. Defaults to `15L`.
 
 - knn_method - String. The GPU index to use. One of
-  `c("exhaustive", "ivf", "nndescent", "cagra")`. Defaults to
+  `c("exhaustive", "ivf", "nndescent", "cagra", "pipnn")`. Defaults to
   `"exhaustive"`.
 
 - ann_dist - String. Manhattan is not supported by the GPU kernels. One
@@ -52,16 +53,20 @@ A named list with the following elements:
   sweeps after the descent. Buys graph quality at a linear cost. `NULL`
   gives 0. Defaults to `NULL`.
 
-- beam_width - Integer or `NULL`. CAGRA only, which includes NN-descent
-  on a cross-query. Beam width when querying. Defaults to `NULL`.
+- pipnn_r - Integer or `NULL`. PiPNN only. Maximum out-degree of the
+  graph, built on the CPU. `NULL` gives 32. Defaults to `NULL`.
 
-- max_beam_iters - Integer or `NULL`. CAGRA only, which includes
-  NN-descent on a cross-query. Beam search iterations. Defaults to
+- beam_width - Integer or `NULL`. PiPNN and CAGRA, the latter including
+  NN-descent on a cross-query. Beam width when querying. Defaults to
   `NULL`.
 
-- n_entry_points - Integer or `NULL`. CAGRA only, which includes
-  NN-descent on a cross-query. Entry points when querying. Defaults to
-  `NULL`.
+- max_beam_iters - Integer or `NULL`. PiPNN and CAGRA, the latter
+  including NN-descent on a cross-query. Beam search iterations.
+  Defaults to `NULL`.
+
+- n_entry_points - Integer or `NULL`. PiPNN and CAGRA, the latter
+  including NN-descent on a cross-query. Entry points when querying.
+  Defaults to `NULL`.
 
 ## Details
 
@@ -71,5 +76,5 @@ search of just those rows. Where the query is a different set of cells
 (BBKNN, fastMNN) it builds and beam searches a CAGRA graph instead.
 `"cagra"` always does the latter, self-queries included. The descent
 itself dominates either way, and its build degree tracks `k`, so both
-are low-`k` tools on the GPU. Above `k` of roughly 30 exhaustive and IVF
-beat them.
+are low-`k` tools on the GPU. IVF overtakes them above `k` of roughly
+30, exhaustive from `k` of roughly 100.

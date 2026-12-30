@@ -5,13 +5,13 @@
 This vignette walks through the GPU-accelerated version of the SCENIC
 gene regulatory network inference in `bixverse`. If you have not read
 the [CPU SCENIC
-vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html)
+vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html)
 first, do so. That vignette explains the biology and the CPU code path.
 This one focuses on what the GPU version buys you and how the API
 differs.
 
 Behind
-[`scenic_grn_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)
+[`scenic_grn_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)
 sits a wave-scheduled, multi-tree GPU driver that dispatches ExtraTrees
 and RandomForest fits to the wgpu backend via
 [cubecl](https://github.com/tracel-ai/cubecl). GRNBoost2 stays on the
@@ -20,21 +20,21 @@ multi-output kernel design.
 
 The `bixverse.gpu` package provides:
 
-- **[`scenic_grn_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)**
+- **[`scenic_grn_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)**
   for `SingleCells` and `MetaCells` objects. Streaming and non-streaming
   drivers on the `SingleCells` path; a single in-memory driver on the
   `MetaCells` path.
 - A single GPU-specific knob, `wave_byte_budget`, that caps VRAM use of
-  the per-wave histogram tensors. Default is 4 GiB. Shrink on 8 GB
-  adapters shared with other workloads; raise on 16 GB+ adapters to let
-  the scheduler pick a wider wave.
+  the per-wave tensors. Default is 4 GiB. Shrink on 8 GB adapters shared
+  with other workloads; raise on 16 GB+ adapters to let the scheduler
+  pick a wider wave.
 
 Everything else, the params, the target-gene shortlisting, the
 downstream motif enrichment, is imported straight from `bixverse`. The
 GPU version reuses the same
-[`params_scenic()`](https://gregorlueg.github.io/bixverse/reference/params_scenic.html),
+[`params_scenic()`](https://bixverse.github.io/bixverse/reference/params_scenic.html),
 the same
-[`scenic_gene_filter_sc()`](https://gregorlueg.github.io/bixverse/reference/scenic_gene_filter_sc.html),
+[`scenic_gene_filter_sc()`](https://bixverse.github.io/bixverse/reference/scenic_gene_filter_sc.html),
 the same `ScenicGrn` result class, so downstream code
 (`identify_tf_to_genes`, `tf_to_genes_correlations`,
 `tf_to_genes_motif_enrichment`) is identical.
@@ -42,14 +42,8 @@ the same `ScenicGrn` result class, so downstream code
 ``` r
 
 library(bixverse)
-#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
-#> 
-#> Attaching package: 'data.table'
-#> The following object is masked from 'package:base':
-#> 
-#>     %notin%
 library(magrittr)
 ```
 
@@ -78,15 +72,8 @@ mtx_io_params <- get_cell_ranger_params(pbmc3k_path)
 sc_object <- load_mtx(
   object = sc_object,
   sc_mtx_io_param = mtx_io_params,
-  mtx_streaming = FALSE,
   .verbose = FALSE
 )
-#> Warning: The `mtx_streaming` argument of `load_mtx()` is deprecated as of bixverse
-#> 0.8.4.
-#> ℹ The .mtx file is always read in a single pass with its entries bucketed on
-#>   disk next to the store. The argument is ignored.
-#> ℹ The deprecated feature was likely used in the bixverse package.
-#>   Please report the issue to the authors.
 
 setnames_sc(sc_object, table = "var", old = "column1", new = "gene_symbol")
 
@@ -169,7 +156,7 @@ nrow(tf_dt)
 ## GRN inference on the GPU
 
 Same signature as
-[`scenic_grn_sc()`](https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html)
+[`scenic_grn_sc()`](https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html)
 from `bixverse`, with the extra `wave_byte_budget` knob. Everything
 else, `scenic_params`, `tf_ids`, `genes_to_take`, works the same way.
 
@@ -249,7 +236,7 @@ scenic_grn_sc_gpu(
 ```
 
 Fall back to
-[`bixverse::scenic_grn_sc()`](https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html)
+[`bixverse::scenic_grn_sc()`](https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html)
 if you need it.
 
 ### Streaming vs non-streaming
@@ -260,8 +247,8 @@ dispatches wave by wave. Streaming reads targets in I/O chunks and
 dispatches per chunk, capping peak host memory at roughly one chunk of
 sparse columns.
 
-Set `streaming = FALSE` to force the non-streaming path when host RAM
-isn’t the limiting factor:
+`streaming = TRUE` forces the streaming driver, `streaming = FALSE` the
+non-streaming one (when host RAM isn’t the limiting factor):
 
 ``` r
 
@@ -298,13 +285,10 @@ scenic_res_et <- identify_tf_to_genes(
 scenic_res_et <- tf_to_genes_correlations(
   x = scenic_res_et,
   object = sc_object,
-  cor_filter = 0.01,
   .verbose = TRUE
 )
 #> Calculating the pairwise correlations between the TFs and genes
-#> Warning in tf_to_genes_correlations.ScenicGrn(x = scenic_res_et, object =
-#> sc_object, : `cor_filter` is deprecated, use `rho_threshold` and `mode`.
-#> Applying it as a one-sided lower bound and ignoring `mode`.
+#> Keeping activating TF <> gene links at |rho| > 0.030
 #> Removing self loops (TF controlling its own expression
 
 tf_gene_dt <- get_tf_to_gene(scenic_res_et)
@@ -314,18 +298,18 @@ tf_gene_dt[, gene_symbol := ensembl_to_symbol[gene]]
 head(tf_gene_dt[order(-importance)], 5L)
 #>                 tf            gene importance pairwise_cor cor_sign tf_symbol
 #>             <char>          <char>      <num>        <num>    <int>    <char>
-#> 1: ENSG00000171223 ENSG00000120129  0.2522718    0.3040194        1      JUNB
-#> 2: ENSG00000139187 ENSG00000113088  0.2317278    0.2582080        1     KLRG1
-#> 3: ENSG00000221869 ENSG00000110203  0.2272481    0.3374732        1     CEBPD
-#> 4: ENSG00000269404 ENSG00000168081  0.2267845    0.2517587        1      SPIB
-#> 5: ENSG00000066336 ENSG00000172243  0.2041099    0.3672329        1      SPI1
+#> 1: ENSG00000171223 ENSG00000170345  0.2900707    0.3892581        1      JUNB
+#> 2: ENSG00000170345 ENSG00000171223  0.2596289    0.3892581        1       FOS
+#> 3: ENSG00000269404 ENSG00000168081  0.2547168    0.2517587        1      SPIB
+#> 4: ENSG00000177606 ENSG00000171223  0.2435147    0.3632879        1       JUN
+#> 5: ENSG00000171223 ENSG00000120129  0.2400031    0.3040194        1      JUNB
 #>    gene_symbol
 #>         <char>
-#> 1:       DUSP1
-#> 2:        GZMK
-#> 3:       FOLR3
-#> 4:        PNOC
-#> 5:      CLEC7A
+#> 1:         FOS
+#> 2:        JUNB
+#> 3:        PNOC
+#> 4:        JUNB
+#> 5:       DUSP1
 ```
 
 ## MetaCells path
@@ -371,10 +355,10 @@ scenic_res_mc
 ```
 
 Same result class, same downstream methods.
-[`identify_tf_to_genes()`](https://gregorlueg.github.io/bixverse/reference/identify_tf_to_genes.html),
-[`tf_to_genes_correlations()`](https://gregorlueg.github.io/bixverse/reference/tf_to_genes_correlations.html)
+[`identify_tf_to_genes()`](https://bixverse.github.io/bixverse/reference/identify_tf_to_genes.html),
+[`tf_to_genes_correlations()`](https://bixverse.github.io/bixverse/reference/tf_to_genes_correlations.html)
 and
-[`tf_to_genes_motif_enrichment()`](https://gregorlueg.github.io/bixverse/reference/tf_to_genes_motif_enrichment.html)
+[`tf_to_genes_motif_enrichment()`](https://bixverse.github.io/bixverse/reference/tf_to_genes_motif_enrichment.html)
 all work unchanged.
 
 ## CisTarget motif enrichment
@@ -406,26 +390,23 @@ head(cistarget_dt[order(-nes)])
 
 ## Choosing between CPU and GPU
 
-Numbers first. M1 Max (8P+2E cores, 32 GPU cores, unified memory), 10k
-cells, 1000 TFs, 4000 target genes in roughly 63 batches, 250 trees,
-`max_depth = 10`, `min_samples_leaf = 50`:
+Numbers first. M1 Max (8P+2E cores, 32 GPU cores, unified memory),
+synthetic data with 10k cells, 1000 TFs, 4000 target genes in roughly 63
+batches, 250 trees, `max_depth = 8`, `min_samples_leaf = 50`. One run
+each, tree fitting only:
 
-| Learner      | CPU     | GPU    | Speed-up |
-|--------------|---------|--------|----------|
-| ExtraTrees   | 113.09s | 56.66s | 2.00x    |
-| RandomForest | 87.02s  | 48.10s | 1.81x    |
+| Learner      | CPU    | GPU    | Speed-up |
+|--------------|--------|--------|----------|
+| ExtraTrees   | 12.23s | 3.07s  | 3.98x    |
+| RandomForest | 15.08s | 10.61s | 1.42x    |
 
-That is end to end, gene filtering and batching included. Look at a
-single 64-target batch against one CPU core and the GPU side is 21.3x
-(ExtraTrees) and 23.6x (RandomForest). The end-to-end number is lower
-because the CPU version parallelises across all cores, so you’re really
-comparing 32 GPU cores against 10 CPU cores. RandomForest ends up the
-fastest absolute option here: `subsample_rate = 0.632` means each tree
-only sees 63% of the cells.
+ExtraTrees is the one to run on the GPU. RandomForest gains far less.
 
-Fidelity against the CPU implementation is per-target Pearson 0.987 for
-RandomForest and 0.975 with bootstrapping on. Same trees, different
-scheduling, so the importances agree to within sampling noise.
+Do the importances agree? On 640 target genes of the PBMC3k object
+above, the median per-target Pearson between CPU and GPU at the same
+seed is 0.991 for ExtraTrees and 0.987 for RandomForest. Two CPU runs
+with different seeds only reach 0.834 and 0.869, so changing the seed
+moves the result more than changing the device.
 
 Where the GPU still loses:
 
@@ -433,24 +414,16 @@ Where the GPU still loses:
   cost eats the win. Stay on CPU.
 - GRNBoost2. Its single-target histogram-subtraction algorithm shares no
   structure across targets and gains nothing from a GPU port, so
-  [`scenic_grn_sc_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)
+  [`scenic_grn_sc_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/scenic_grn_sc_gpu.md)
   rejects it outright. Use
-  [`bixverse::scenic_grn_sc()`](https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html).
-
-RandomForest used to belong on that list. Its per-wave tensors needed
-roughly 8.4 GB at a million cells even at wave size 1, and the driver
-refused rather than thrashing. The fused-kernel rewrite moved the
-histogram into threadgroup memory and collapsed that to about 10 MB, so
-RF now scales like ExtraTrees and runs at cell counts where it
-previously would not start.
+  [`bixverse::scenic_grn_sc()`](https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html).
 
 What breaks first at very large cell counts is the packed feature
 tensor, one byte per (cell, TF) at four bins per `u32` word, so 1 GB at
 1000 TFs and a million cells. The driver checks that against the
-adapter’s per-binding limit up front. If you hit it, subsample cells via
-`n_subsample` or trim the TF list.
+adapter’s per-binding limit up front. If you hit it, hand in fewer cells
+via `cells_to_take` or trim the TF list.
 
 `wave_byte_budget` is the knob for the middle ground. It caps VRAM for
-the per-wave histogram and cumulative tensors. Shrink it on an 8 GB
-adapter you’re sharing with a display; raise it on 16 GB+ to let the
-scheduler pick a wider wave.
+the per-wave tensors. Shrink it on an 8 GB adapter you’re sharing with a
+display; raise it on 16 GB+ to let the scheduler pick a wider wave.

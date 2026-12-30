@@ -1,7 +1,7 @@
 # Default parameters for GPU fast clustering
 
 GPU counterpart to
-[`bixverse::params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.html).
+[`bixverse::params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.html).
 Fast clustering coarsens the cells with k-means, builds a graph over the
 centroids and runs Louvain or Leiden on it. The community of each
 centroid is handed back to its cells. Only the k-means (and the
@@ -105,9 +105,9 @@ params_sc_fast_cluster_gpu(
 
   List. Optional overrides for how the centroid kNN is turned into a
   graph. See
-  [`bixverse::params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.html).
-  Only used if `cell_mediated = FALSE`. Defaults to
-  [`list()`](https://rdrr.io/r/base/list.html).
+  [`bixverse::params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.html).
+  Only used if `cell_mediated = FALSE`. Unknown elements are an error.
+  Defaults to [`list()`](https://rdrr.io/r/base/list.html).
 
 - algorithm:
 
@@ -134,8 +134,8 @@ params_sc_fast_cluster_gpu(
 
   String or `NULL`. `"queue"` is Traag's sequential queue. `"coloured"`
   moves the nodes of one colour class in parallel, which only kicks in
-  on larger levels of the graph. `NULL` is `"queue"` for Leiden and
-  `"coloured"` for Louvain. Defaults to `NULL`.
+  on larger levels of the graph. `NULL` is `"coloured"`. Defaults to
+  `NULL`.
 
 - node_order:
 
@@ -219,8 +219,8 @@ A named list with the following elements:
 
 - local_moving - String or `NULL`. `"queue"` is Traag's sequential
   queue. `"coloured"` moves the nodes of one colour class in parallel,
-  which only kicks in on larger levels of the graph. `NULL` is `"queue"`
-  for Leiden and `"coloured"` for Louvain. Defaults to `NULL`.
+  which only kicks in on larger levels of the graph. `NULL` is
+  `"coloured"`. Defaults to `NULL`.
 
 - node_order - String or `NULL`. Visit order of the queue, `"bfs"`
   (sweep in BFS order from a random start) or `"shuffle"` (as igraph).

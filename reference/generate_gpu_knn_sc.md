@@ -1,15 +1,17 @@
 # Generate GPU kNN data for single cells
 
 This function generates a `SingleCellNearestNeighbour` object using
-GPU-accelerated kNN algorithms via the `bixverse.gpu` package. Four
+GPU-accelerated kNN algorithms via the `bixverse.gpu` package. Five
 methods are available: `"nndescent"` hands back the NN-descent kNN graph
 itself, with no index and no search, and tops up rows the descent left
 short with an exact search; `"cagra"` prunes the same graph into a CAGRA
 navigational graph and beam searches it; `"exhaustive"` performs an
-exact brute-force search on the GPU; and `"ivf"` builds an inverted file
+exact brute-force search on the GPU; `"ivf"` builds an inverted file
 index that partitions the embedding space into Voronoi cells and probes
-only a subset at query time. This function is the GPU counterpart of
-[`generate_knn_sc()`](https://gregorlueg.github.io/bixverse/reference/generate_knn_sc.html).
+only a subset at query time; and `"pipnn"` builds a PiPNN graph on the
+CPU and beam searches it on the GPU. This function is the GPU
+counterpart of
+[`generate_knn_sc()`](https://bixverse.github.io/bixverse/reference/generate_knn_sc.html).
 
 ## Usage
 
@@ -20,7 +22,7 @@ generate_gpu_knn_sc(
   cells_to_use = NULL,
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac"),
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   k = 15L,
   seed = 42L,
@@ -61,12 +63,13 @@ generate_gpu_knn_sc(
 
 - knn_method:
 
-  String. One of `c("nndescent", "cagra", "exhaustive", "ivf")`.
+  String. One of
+  `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 
 - nn_params:
 
   List. Output of
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - k:
 
@@ -92,7 +95,7 @@ generate_gpu_knn_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the search on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 

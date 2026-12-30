@@ -18,7 +18,8 @@
 <link href="gpu_nebula_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated NEBULA">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated NEBULA</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_nebula.qmd" class="external-link"><code>vignettes/gpu_nebula.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -93,17 +94,17 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>NEBULA fits a negative binomial gamma mixed model per gene, with the donor as a random effect. Why you’d want that over a Wilcoxon test is covered in the <a href="https://gregorlueg.github.io/bixverse/articles/differential_expression.html" class="external-link">differential expression vignette</a> in <code>bixverse</code>. Read that first. This one only asks two questions: does the GPU version give you the same answer, and is it faster?</p>
-<p><code><a href="../reference/nebula_gpu_sc.html">nebula_gpu_sc()</a></code> is a drop-in for <code><a href="https://gregorlueg.github.io/bixverse/reference/nebula_sc.html" class="external-link">bixverse::nebula_sc()</a></code>. Same arguments, same <code>ScNebula</code> result. Stage two of NEBULA, the per-gene penalised fits, runs on the device via <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl</a>. Cell ordering, gene batching, the dispersion shrinkage and the Wald test are the CPU code.</p>
+<p>NEBULA fits a negative binomial gamma mixed model per gene, with the donor as a random effect. Why you’d want that over a Wilcoxon test is covered in the <a href="https://bixverse.github.io/bixverse/articles/differential_expression.html" class="external-link">differential expression vignette</a> in <code>bixverse</code>. Read that first. This one only asks two questions: does the GPU version give you the same answer, and is it faster?</p>
+<p><code><a href="../reference/nebula_gpu_sc.html">nebula_gpu_sc()</a></code> is a drop-in for <code><a href="https://bixverse.github.io/bixverse/reference/nebula_sc.html" class="external-link">bixverse::nebula_sc()</a></code>. Same arguments, same <code>ScNebula</code> result. Stage two of NEBULA, the per-gene penalised fits, runs on the device via <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl</a>. Cell ordering, gene batching, the dispersion shrinkage and the Wald test are the CPU code.</p>
 <p>Two differences are worth knowing about:</p>
 <ul>
 <li>The device fits run in <code>f32</code> and the host finishes each one in <code>f64</code>. The numbers land close to the CPU ones, not on them.</li>
-<li>REML is not implemented on the device. <code><a href="../reference/params_nebula_gpu.html">params_nebula_gpu()</a></code> is <code><a href="https://gregorlueg.github.io/bixverse/reference/params_nebula.html" class="external-link">bixverse::params_nebula()</a></code> without the <code>reml</code> knob.</li>
+<li>REML is not implemented on the device. <code><a href="../reference/params_nebula_gpu.html">params_nebula_gpu()</a></code> is <code><a href="https://bixverse.github.io/bixverse/reference/params_nebula.html" class="external-link">bixverse::params_nebula()</a></code> without the <code>reml</code> knob.</li>
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">SingleCellExperiment</span><span class="op">)</span></span></code></pre></div>
@@ -113,17 +114,17 @@
 <p>Same set-up as the CPU vignette: the <a href="https://doi.org/10.1038/nbt.4042" class="external-link">Kang, et al.</a> PBMCs, eight lupus donors, each split into an IFN-β stimulated and a control arm. Doublets out, then CD14+ monocytes and their 500 most variable genes.</p>
 <div class="cell">
 <details class="code-fold"><summary>Load and subset the Kang data (click to expand)</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu">qs2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/qs2/man/qs_read.html" class="external-link">qs_read</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_kang_pbmc.html" class="external-link">download_kang_pbmc</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu">qs2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/qs2/man/qs_read.html" class="external-link">qs_read</a></span><span class="op">(</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_kang_pbmc.html" class="external-link">download_kang_pbmc</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="va">sce</span><span class="op">[</span>, <span class="va">sce</span><span class="op">$</span><span class="va">multiplets</span> <span class="op">==</span> <span class="st">"singlet"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">sce</span><span class="op">$</span><span class="va">cell</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">dir_kang</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"kang_gpu"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">dir_kang</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">dir_kang</span><span class="op">)</span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_sce.html" class="external-link">load_sce</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">dir_kang</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_sce.html" class="external-link">load_sce</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  sce <span class="op">=</span> <span class="va">sce</span>,</span>
-<span>  sc_qc_param <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.html" class="external-link">params_sc_min_quality</a></span><span class="op">(</span></span>
+<span>  sc_qc_param <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_min_quality.html" class="external-link">params_sc_min_quality</a></span><span class="op">(</span></span>
 <span>    min_unique_genes <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>    min_lib_size <span class="op">=</span> <span class="fl">500L</span>,</span>
 <span>    min_cells <span class="op">=</span> <span class="fl">20L</span>,</span>
@@ -132,14 +133,14 @@
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">mono</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCellsSubset.html" class="external-link">SingleCellsSubset</a></span><span class="op">(</span></span>
+<span><span class="va">mono</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCellsSubset.html" class="external-link">SingleCellsSubset</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  grouping_column <span class="op">=</span> <span class="st">"cell"</span>,</span>
 <span>  group <span class="op">=</span> <span class="st">"CD14+ Monocytes"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">mono</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span><span class="va">mono</span>, hvg_no <span class="op">=</span> <span class="fl">500L</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">hvgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_gene_names_from_idx.html" class="external-link">get_gene_names_from_idx</a></span><span class="op">(</span><span class="va">mono</span>, <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_hvg.html" class="external-link">get_hvg</a></span><span class="op">(</span><span class="va">mono</span><span class="op">)</span>, rust_based <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">mono</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span><span class="va">mono</span>, hvg_no <span class="op">=</span> <span class="fl">500L</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">hvgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_gene_names_from_idx.html" class="external-link">get_gene_names_from_idx</a></span><span class="op">(</span><span class="va">mono</span>, <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_hvg.html" class="external-link">get_hvg</a></span><span class="op">(</span><span class="va">mono</span><span class="op">)</span>, rust_based <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </details>
 </div>
 <div class="cell">
@@ -162,7 +163,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">time_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
-<span>  <span class="va">res_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/nebula_sc.html" class="external-link">nebula_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">res_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/nebula_sc.html" class="external-link">nebula_sc</a></span><span class="op">(</span></span>
 <span>    object <span class="op">=</span> <span class="va">mono</span>,</span>
 <span>    subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
 <span>    design <span class="op">=</span> <span class="op">~</span><span class="va">stim</span>,</span>
@@ -191,8 +192,8 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    backend seconds</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU   0.199</span></span>
-<span><span class="co">#&gt; 2:     GPU   0.283</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU   0.209</span></span>
+<span><span class="co">#&gt; 2:     GPU   0.237</span></span></code></pre></div>
 </div>
 <section class="level3"><h3 id="how-close-are-they">How close are they?<a class="anchor" aria-label="anchor" href="#how-close-are-they"></a>
 </h3>
@@ -289,22 +290,12 @@
 <span><span class="co">#&gt; 7:                     LY6E   3.366099   3.366099  87.34538  87.34538</span></span>
 <span><span class="co">#&gt; 8:                     CCL8   5.968109   5.968109  84.06438  84.06438</span></span></code></pre></div>
 </div>
-<p>The interferon response, ISG15, APOBEC3A and CXCL10, identical to the printed precision. The one place the two disagree is the convergence code, on a handful of genes:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res_both</span><span class="op">[</span></span>
-<span>  <span class="va">convergence_cpu</span> <span class="op">!=</span> <span class="va">convergence_gpu</span>,</span>
-<span>  <span class="fu">.</span><span class="op">(</span><span class="va">gene_id</span>, <span class="va">convergence_cpu</span>, <span class="va">convergence_gpu</span>, <span class="va">z_cpu</span>, <span class="va">z_gpu</span>, <span class="va">fdr_cpu</span>, <span class="va">fdr_gpu</span><span class="op">)</span></span>
-<span><span class="op">]</span></span>
-<span><span class="co">#&gt; Key: &lt;gene_id&gt;</span></span>
-<span><span class="co">#&gt; Empty data.table (0 rows and 7 cols): gene_id,convergence_cpu,convergence_gpu,z_cpu,z_gpu,fdr_cpu...</span></span></code></pre></div>
-</div>
-<p>The codes swap between <code>1</code> and <code>-10</code> in both directions. Both sit above the <code>-20</code> line that marks a likely failure, and <code>z</code> and the FDR on these genes still agree to five or six significant digits. Nothing here changes a call.</p>
+<p>The interferon response, ISG15, APOBEC3A and CXCL10, identical to the printed precision. The convergence codes match on every gene too: <code>convergence_agree</code> above equals <code>genes</code>.</p>
 </section><section class="level3"><h3 id="selecting-cells-without-a-subset">Selecting cells without a subset<a class="anchor" aria-label="anchor" href="#selecting-cells-without-a-subset"></a>
 </h3>
 <p>As on the CPU, <code>cells_to_use</code> restricts the fit to named cells of the full object, no <code>SingleCellsSubset</code> needed. Same cells, same fit:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_gpu_cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nebula_gpu_sc.html">nebula_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
@@ -321,7 +312,7 @@
 </h3>
 <p>Same option as on the CPU: <code>min_subjects</code> drops genes that fewer than that many donors express on their own, since <code>cpc</code> and <code>mincp</code> pool every cell. <code>0</code>, the default, is off.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_gpu_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nebula_gpu_sc.html">nebula_gpu_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">mono</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
@@ -339,7 +330,7 @@
 </h2>
 <p>The CPU vignette’s key check: control cells only, eight donors split four against four at random. Any call is a false positive. If the GPU’s <code>f32</code> fits nudged the overdispersions the wrong way, this is where extra calls would show up.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obs_parent</span> <span class="op">&lt;-</span> <span class="va">sc_object</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">donors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">obs_parent</span><span class="op">$</span><span class="va">ind</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">group_a</span> <span class="op">&lt;-</span> <span class="va">donors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span><span class="op">]</span></span>
@@ -347,15 +338,15 @@
 <span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"cell_stim"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">obs_parent</span><span class="op">$</span><span class="va">cell</span>, <span class="va">obs_parent</span><span class="op">$</span><span class="va">stim</span>, sep <span class="op">=</span> <span class="st">"__"</span><span class="op">)</span></span>
 <span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"fake"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">obs_parent</span><span class="op">$</span><span class="va">ind</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">group_a</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">mono_ctrl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCellsSubset.html" class="external-link">SingleCellsSubset</a></span><span class="op">(</span></span>
+<span><span class="va">mono_ctrl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCellsSubset.html" class="external-link">SingleCellsSubset</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  grouping_column <span class="op">=</span> <span class="st">"cell_stim"</span>,</span>
 <span>  group <span class="op">=</span> <span class="st">"CD14+ Monocytes__ctrl"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">null_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/nebula_sc.html" class="external-link">nebula_sc</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">null_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/nebula_sc.html" class="external-link">nebula_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">mono_ctrl</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
 <span>  design <span class="op">=</span> <span class="op">~</span><span class="va">fake</span>,</span>
@@ -385,10 +376,10 @@
 </div>
 </section><section class="level2"><h2 id="timing">Timing<a class="anchor" aria-label="anchor" href="#timing"></a>
 </h2>
-<p>On this data, 500 genes over 5355 cells, the CPU took 0.2 s and the GPU 0.3 s. One run each on an Apple Silicon laptop, device set-up included. Across renders of this vignette the order has flipped both ways, so call it a wash at this size. The whole sweep is seconds either way, and stage one, the batching and the Wald test stay on the CPU in both, so the GPU only ever takes over part of the run. Larger cell counts and longer gene lists are where stage two grows, but that isn’t measured here. Benchmark on your own data before committing to the GPU path.</p>
+<p>On this data, 500 genes over 5355 cells, the CPU took 0.2 s and the GPU 0.2 s. One run each on an Apple Silicon laptop, device set-up included. Across renders of this vignette the order has flipped both ways, so call it a wash at this size. The whole sweep is seconds either way, and stage one, the batching and the Wald test stay on the CPU in both, so the GPU only ever takes over part of the run. Larger cell counts and longer gene lists are where stage two grows, but that isn’t measured here. Benchmark on your own data before committing to the GPU path.</p>
 </section><section class="level2"><h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
 </h2>
-<p>REML on the device isn’t there yet; use the CPU path if you need it. NEBULA on <code>MetaCells</code> stays CPU-only for now too.</p>
+<p>REML on the device isn’t there yet; use the CPU path if you need it. NEBULA on <code>MetaCells</code> is CPU-only too, see <code><a href="https://bixverse.github.io/bixverse/reference/nebula_mc.html" class="external-link">bixverse::nebula_mc()</a></code>.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

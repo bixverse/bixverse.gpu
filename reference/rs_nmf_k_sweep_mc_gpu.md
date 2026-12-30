@@ -1,7 +1,7 @@
 # Sweep k on the GPU over meta cells
 
 **\[experimental\]** GPU counterpart of
-[`bixverse::rs_nmf_k_sweep_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_k_sweep_mc.html).
+[`bixverse::rs_nmf_k_sweep_mc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_k_sweep_mc.html).
 Returns diagnostics only, no factors. The matrix is uploaded once and
 serves every one of the `length(k_range) * n_runs` solves, which is
 where the GPU path pays off.
@@ -27,8 +27,8 @@ rs_nmf_k_sweep_mc_gpu(
 
 - sparse_data:
 
-  A named list with `data`, `indptr`, `indices`, `nrow`, `ncol` and
-  `cs_type`.
+  A named list with the meta cell counts, see
+  [`bixverse::mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.html).
 
 - k_range:
 
@@ -63,7 +63,7 @@ rs_nmf_k_sweep_mc_gpu(
 
   String. `"wgpu"` or `"mlx"` (Apple Silicon, needs a build with the MLX
   backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

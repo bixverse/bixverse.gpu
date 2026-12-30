@@ -16,8 +16,7 @@ save_parametric_umap(model, path)
 
 - path:
 
-  String. The path to the file. Needs to end with `".qs"` file
-  extension.
+  String. The path to the file. Use a `".qs2"` file extension.
 
 ## Value
 

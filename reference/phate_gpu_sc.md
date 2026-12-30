@@ -1,15 +1,15 @@
 # Run PHATE on a SingleCells object (GPU)
 
 GPU-accelerated counterpart to
-[`bixverse::phate_sc()`](https://gregorlueg.github.io/bixverse/reference/phate_sc.html).
+[`bixverse::phate_sc()`](https://bixverse.github.io/bixverse/reference/phate_sc.html).
 Runs
-[`phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu.md)
+[`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md)
 on an embedding pulled from the object. The kNN search and the spectral
 landmark selection run on the GPU, the diffusion and MDS on the CPU.
 
 PHATE searches `6 * k + 5` neighbours (35 at the default `k = 5L`), far
 wider than the cached kNN usually is. So unlike
-[`bixverse::phate_sc()`](https://gregorlueg.github.io/bixverse/reference/phate_sc.html),
+[`bixverse::phate_sc()`](https://bixverse.github.io/bixverse/reference/phate_sc.html),
 `use_knn` defaults to `FALSE` and every call builds a fresh GPU kNN of
 the right width. A cached graph that is too narrow gives a warning.
 
@@ -25,7 +25,7 @@ phate_gpu_sc(
   modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 5L,
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   phate_params = params_phate_gpu(),
   seed = 42L,
@@ -38,7 +38,8 @@ phate_gpu_sc(
 
 - object:
 
-  `SingleCells` (or `SingleCellsMultiModal`) class.
+  `SingleCells` (or `SingleCellsMultiModal`), `SingleCellsSubset` or
+  `MetaCells` class.
 
 - use_knn:
 
@@ -79,18 +80,19 @@ phate_gpu_sc(
 - knn_method:
 
   String. GPU (approximate) nearest neighbour method. One of
-  `c("ivf", "exhaustive", "nndescent")`. Defaults to `"ivf"`, as the
-  `6 * k + 5` wide search is past the width where NN-descent keeps up.
+  `c("ivf", "exhaustive", "nndescent", "pipnn")`. Defaults to `"ivf"`,
+  as the `6 * k + 5` wide search is past the width where NN-descent
+  keeps up.
 
 - nn_params:
 
   Named list. GPU kNN parameters, see
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - phate_params:
 
   Named list. PHATE (GPU) parameters, see
-  [`params_phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_phate_gpu.md).
+  [`params_phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_phate_gpu.md).
 
 - seed:
 
@@ -100,7 +102,7 @@ phate_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` moves the kNN search and
   the spectral landmark selection to MLX, see
-  [`phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu.md).
+  [`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md).
 
 - .verbose:
 
@@ -113,6 +115,6 @@ is missing, errors.
 
 ## See also
 
-[`phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu.md),
-[`bixverse::phate_sc()`](https://gregorlueg.github.io/bixverse/reference/phate_sc.html),
-[`umap_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu_sc.md)
+[`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md),
+[`bixverse::phate_sc()`](https://bixverse.github.io/bixverse/reference/phate_sc.html),
+[`umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu_sc.md)

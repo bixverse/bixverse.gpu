@@ -1,7 +1,7 @@
 # Check GPU BBKNN params
 
 Checkmate extension for the output of
-[`params_sc_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
+[`params_sc_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
 
 ## Usage
 

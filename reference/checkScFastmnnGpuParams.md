@@ -1,7 +1,7 @@
 # Check GPU fastMNN params
 
 Checkmate extension for the output of
-[`params_sc_fastmnn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md).
+[`params_sc_fastmnn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md).
 
 ## Usage
 

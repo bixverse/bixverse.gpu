@@ -33,7 +33,7 @@ calculate_pca_gpu_sc(
 
   Named list. Controls the parameters to be used for the PCA calculation
   which is single cell-specific, see
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.html).
   `svd_solver = "randomised"` picks the randomised SVD, anything else
   the exact block Lanczos.
 
@@ -41,7 +41,7 @@ calculate_pca_gpu_sc(
 
   Optional integer. If you want to provide your own HVG genes.
   Otherwise, the function will default to what is found in
-  [`bixverse::get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.html).
+  [`bixverse::get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.html).
   Please provide 1-indexed genes here! If you provide these, the
   internal HVG will be overwritten.
 
@@ -53,7 +53,7 @@ calculate_pca_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the SVD on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 
@@ -72,6 +72,6 @@ the object cache in memory.
 approximate in the trailing PCs. Every other solver (`"auto"`,
 `"exact"`, `"covariance"`) runs an exact block Lanczos, as there is no
 GPU covariance path. The default from
-[`bixverse::params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html)
+[`bixverse::params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.html)
 is `"auto"`, so the default is exact and slower than the randomised
 solver.

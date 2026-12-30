@@ -18,7 +18,8 @@
 <link href="gpu_scenic_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated SCENIC">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated SCENIC</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_scenic.qmd" class="external-link"><code>vignettes/gpu_scenic.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -93,26 +94,20 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>This vignette walks through the GPU-accelerated version of the SCENIC gene regulatory network inference in <code>bixverse</code>. If you have not read the <a href="https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html" class="external-link">CPU SCENIC vignette</a> first, do so. That vignette explains the biology and the CPU code path. This one focuses on what the GPU version buys you and how the API differs.</p>
+<p>This vignette walks through the GPU-accelerated version of the SCENIC gene regulatory network inference in <code>bixverse</code>. If you have not read the <a href="https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html" class="external-link">CPU SCENIC vignette</a> first, do so. That vignette explains the biology and the CPU code path. This one focuses on what the GPU version buys you and how the API differs.</p>
 <p>Behind <code><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu()</a></code> sits a wave-scheduled, multi-tree GPU driver that dispatches ExtraTrees and RandomForest fits to the wgpu backend via <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl</a>. GRNBoost2 stays on the CPU because gradient boosting doesn’t map cleanly onto the same multi-output kernel design.</p>
 <p>The <code>bixverse.gpu</code> package provides:</p>
 <ul>
 <li>
 <strong><code><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu()</a></code></strong> for <code>SingleCells</code> and <code>MetaCells</code> objects. Streaming and non-streaming drivers on the <code>SingleCells</code> path; a single in-memory driver on the <code>MetaCells</code> path.</li>
-<li>A single GPU-specific knob, <code>wave_byte_budget</code>, that caps VRAM use of the per-wave histogram tensors. Default is 4 GiB. Shrink on 8 GB adapters shared with other workloads; raise on 16 GB+ adapters to let the scheduler pick a wider wave.</li>
+<li>A single GPU-specific knob, <code>wave_byte_budget</code>, that caps VRAM use of the per-wave tensors. Default is 4 GiB. Shrink on 8 GB adapters shared with other workloads; raise on 16 GB+ adapters to let the scheduler pick a wider wave.</li>
 </ul>
-<p>Everything else, the params, the target-gene shortlisting, the downstream motif enrichment, is imported straight from <code>bixverse</code>. The GPU version reuses the same <code><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic()</a></code>, the same <code><a href="https://gregorlueg.github.io/bixverse/reference/scenic_gene_filter_sc.html" class="external-link">scenic_gene_filter_sc()</a></code>, the same <code>ScenicGrn</code> result class, so downstream code (<code>identify_tf_to_genes</code>, <code>tf_to_genes_correlations</code>, <code>tf_to_genes_motif_enrichment</code>) is identical.</p>
+<p>Everything else, the params, the target-gene shortlisting, the downstream motif enrichment, is imported straight from <code>bixverse</code>. The GPU version reuses the same <code><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic()</a></code>, the same <code><a href="https://bixverse.github.io/bixverse/reference/scenic_gene_filter_sc.html" class="external-link">scenic_gene_filter_sc()</a></code>, the same <code>ScenicGrn</code> result class, so downstream code (<code>identify_tf_to_genes</code>, <code>tf_to_genes_correlations</code>, <code>tf_to_genes_motif_enrichment</code>) is identical.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     %notin%</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div>
@@ -126,29 +121,22 @@
 <p>We reconstruct the same <code>SingleCells</code> object used in the CPU SCENIC vignette. The chunk is folded because we care about SCENIC, not QC.</p>
 <div class="cell">
 <details class="code-fold"><summary>Rebuild the PBMC3k object (click to expand)</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pbmc3k_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_pbmc3k.html" class="external-link">download_pbmc3k</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">pbmc3k_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_pbmc3k.html" class="external-link">download_pbmc3k</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">tempdir_pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"gpu_scenic"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">tempdir_pbmc</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_pbmc</span><span class="op">)</span></span>
-<span><span class="va">mtx_io_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cell_ranger_params.html" class="external-link">get_cell_ranger_params</a></span><span class="op">(</span><span class="va">pbmc3k_path</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_pbmc</span><span class="op">)</span></span>
+<span><span class="va">mtx_io_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cell_ranger_params.html" class="external-link">get_cell_ranger_params</a></span><span class="op">(</span><span class="va">pbmc3k_path</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_mtx.html" class="external-link">load_mtx</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_mtx.html" class="external-link">load_mtx</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  sc_mtx_io_param <span class="op">=</span> <span class="va">mtx_io_params</span>,</span>
-<span>  mtx_streaming <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: The `mtx_streaming` argument of `load_mtx()` is deprecated as of bixverse</span></span>
-<span><span class="co">#&gt; 0.8.4.</span></span>
-<span><span class="co">#&gt; ℹ The .mtx file is always read in a single pass with its entries bucketed on</span></span>
-<span><span class="co">#&gt;   disk next to the store. The argument is ignored.</span></span>
-<span><span class="co">#&gt; ℹ The deprecated feature was likely used in the bixverse package.</span></span>
-<span><span class="co">#&gt;   Please report the issue to the authors.</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/setnames_sc.html" class="external-link">setnames_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, table <span class="op">=</span> <span class="st">"var"</span>, old <span class="op">=</span> <span class="st">"column1"</span>, new <span class="op">=</span> <span class="st">"gene_symbol"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/setnames_sc.html" class="external-link">setnames_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, table <span class="op">=</span> <span class="st">"var"</span>, old <span class="op">=</span> <span class="st">"column1"</span>, new <span class="op">=</span> <span class="st">"gene_symbol"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_sc_var.html" class="external-link">get_sc_var</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
+<span><span class="va">var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_sc_var.html" class="external-link">get_sc_var</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
 <span><span class="va">ensembl_to_symbol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">var</span><span class="op">$</span><span class="va">gene_symbol</span>, <span class="va">var</span><span class="op">$</span><span class="va">gene_id</span><span class="op">)</span></span>
 <span><span class="va">symbol_to_ensembl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">var</span><span class="op">$</span><span class="va">gene_id</span>, <span class="va">var</span><span class="op">$</span><span class="va">gene_symbol</span><span class="op">)</span></span>
 <span></span>
@@ -156,7 +144,7 @@
 <span>  MT <span class="op">=</span> <span class="va">var</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^MT-"</span>, <span class="va">gene_symbol</span><span class="op">)</span>, <span class="va">gene_id</span><span class="op">]</span>,</span>
 <span>  Ribo <span class="op">=</span> <span class="va">var</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^RPS|^RPL"</span>, <span class="va">gene_symbol</span><span class="op">)</span>, <span class="va">gene_id</span><span class="op">]</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/gene_set_proportions_sc.html" class="external-link">gene_set_proportions_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/gene_set_proportions_sc.html" class="external-link">gene_set_proportions_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  <span class="va">gs_of_interest</span>,</span>
 <span>  streaming <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -174,21 +162,21 @@
 <span>  log10_nnz <span class="op">=</span> <span class="st">"twosided"</span>,</span>
 <span>  MT <span class="op">=</span> <span class="st">"above"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/run_cell_qc.html" class="external-link">run_cell_qc</a></span><span class="op">(</span></span>
+<span><span class="va">qc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/run_cell_qc.html" class="external-link">run_cell_qc</a></span><span class="op">(</span></span>
 <span>  metrics <span class="op">=</span> <span class="va">metrics</span>,</span>
-<span>  cells_to_keep <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.html" class="external-link">get_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span>,</span>
+<span>  cells_to_keep <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cells_to_keep.html" class="external-link">get_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span>,</span>
 <span>  directions <span class="op">=</span> <span class="va">directions</span>,</span>
 <span>  threshold <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"outlier"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">qc</span><span class="op">$</span><span class="va">combined</span></span>
 <span><span class="va">cells_to_keep</span> <span class="op">&lt;-</span> <span class="va">qc_df</span><span class="op">[</span><span class="op">!</span><span class="va">qc</span><span class="op">$</span><span class="va">combined</span>, <span class="va">cell_id</span><span class="op">]</span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.html" class="external-link">set_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">cells_to_keep</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/set_cells_to_keep.html" class="external-link">set_cells_to_keep</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">cells_to_keep</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, hvg_no <span class="op">=</span> <span class="fl">2000L</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, no_pcs <span class="op">=</span> <span class="fl">30L</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.html" class="external-link">find_neighbours_sc</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_hvg_sc.html" class="external-link">find_hvg_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, hvg_no <span class="op">=</span> <span class="fl">2000L</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/calculate_pca_sc.html" class="external-link">calculate_pca_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, no_pcs <span class="op">=</span> <span class="fl">30L</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/find_neighbours_sc.html" class="external-link">find_neighbours_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
-<span>  neighbours_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.html" class="external-link">params_sc_neighbours</a></span><span class="op">(</span>knn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">15L</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  neighbours_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_neighbours.html" class="external-link">params_sc_neighbours</a></span><span class="op">(</span>knn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">15L</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </details>
@@ -198,9 +186,9 @@
 <p>Same as the CPU workflow. The gene filter is a cheap min-counts / min-cells scan; there’s no GPU version because there’s no need for one.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">scenic_genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/scenic_gene_filter_sc.html" class="external-link">scenic_gene_filter_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">scenic_genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/scenic_gene_filter_sc.html" class="external-link">scenic_gene_filter_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span>min_counts <span class="op">=</span> <span class="fl">50L</span><span class="op">)</span>,</span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span>min_counts <span class="op">=</span> <span class="fl">50L</span><span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -212,7 +200,7 @@
 <p>Aerts lab curated list, mapped to Ensembl.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tf_dt</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>tf <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_scenic_tfs_hg38.html" class="external-link">load_scenic_tfs_hg38</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tf_dt</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>tf <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_scenic_tfs_hg38.html" class="external-link">load_scenic_tfs_hg38</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tf_dt</span><span class="op">[</span>, <span class="va">gene_id</span> <span class="op">:=</span> <span class="va">symbol_to_ensembl</span><span class="op">[</span><span class="va">tf</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">tf_dt</span> <span class="op">&lt;-</span> <span class="va">tf_dt</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gene_id</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
@@ -221,7 +209,7 @@
 </div>
 </section><section class="level2"><h2 id="grn-inference-on-the-gpu">GRN inference on the GPU<a class="anchor" aria-label="anchor" href="#grn-inference-on-the-gpu"></a>
 </h2>
-<p>Same signature as <code><a href="https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">scenic_grn_sc()</a></code> from <code>bixverse</code>, with the extra <code>wave_byte_budget</code> knob. Everything else, <code>scenic_params</code>, <code>tf_ids</code>, <code>genes_to_take</code>, works the same way.</p>
+<p>Same signature as <code><a href="https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">scenic_grn_sc()</a></code> from <code>bixverse</code>, with the extra <code>wave_byte_budget</code> knob. Everything else, <code>scenic_params</code>, <code>tf_ids</code>, <code>genes_to_take</code>, works the same way.</p>
 <section class="level3"><h3 id="extratrees">ExtraTrees<a class="anchor" aria-label="anchor" href="#extratrees"></a>
 </h3>
 <p><code>extratrees</code> is the recommended default on GPU. Random split thresholds mean each level dispatches a single split-scoring kernel, and the driver saturates the device with wide waves.</p>
@@ -231,7 +219,7 @@
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
 <span>  genes_to_take <span class="op">=</span> <span class="va">scenic_genes</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
 <span>    learner_type <span class="op">=</span> <span class="st">"extratrees"</span>,</span>
 <span>    gene_batch_size <span class="op">=</span> <span class="fl">64L</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -256,7 +244,7 @@
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
 <span>  genes_to_take <span class="op">=</span> <span class="va">scenic_genes</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
 <span>    learner_type <span class="op">=</span> <span class="st">"randomforest"</span>,</span>
 <span>    gene_batch_size <span class="op">=</span> <span class="fl">64L</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -281,24 +269,24 @@
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
 <span>  genes_to_take <span class="op">=</span> <span class="va">scenic_genes</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span>learner_type <span class="op">=</span> <span class="st">"grnboost2"</span><span class="op">)</span>,</span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span>learner_type <span class="op">=</span> <span class="st">"grnboost2"</span><span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error in `method(scenic_grn_sc_gpu, bixverse::SingleCells)`:</span></span>
 <span><span class="co">#&gt; ! GRNBoost2 (gradient boosting) is not supported on GPU. Use bixverse::scenic_grn_sc() for the CPU implementation.</span></span></code></pre></div>
 </div>
-<p>Fall back to <code><a href="https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">bixverse::scenic_grn_sc()</a></code> if you need it.</p>
+<p>Fall back to <code><a href="https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">bixverse::scenic_grn_sc()</a></code> if you need it.</p>
 </section><section class="level3"><h3 id="streaming-vs-non-streaming">Streaming vs non-streaming<a class="anchor" aria-label="anchor" href="#streaming-vs-non-streaming"></a>
 </h3>
 <p>On disk-backed <code>SingleCells</code> objects both drivers exist. Non-streaming loads the full sparse target column vector into host RAM up front and dispatches wave by wave. Streaming reads targets in I/O chunks and dispatches per chunk, capping peak host memory at roughly one chunk of sparse columns.</p>
-<p>Set <code>streaming = FALSE</code> to force the non-streaming path when host RAM isn’t the limiting factor:</p>
+<p><code>streaming = TRUE</code> forces the streaming driver, <code>streaming = FALSE</code> the non-streaming one (when host RAM isn’t the limiting factor):</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenic_res_streaming</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
 <span>  genes_to_take <span class="op">=</span> <span class="va">scenic_genes</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
 <span>    learner_type <span class="op">=</span> <span class="st">"extratrees"</span>,</span>
 <span>    gene_batch_size <span class="op">=</span> <span class="fl">64L</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -312,53 +300,50 @@
 <p>Because the result is a <code>ScenicGrn</code> object, the CPU downstream steps drop straight in.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">scenic_res_et</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/identify_tf_to_genes.html" class="external-link">identify_tf_to_genes</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">scenic_res_et</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/identify_tf_to_genes.html" class="external-link">identify_tf_to_genes</a></span><span class="op">(</span></span>
 <span>  <span class="va">scenic_res_et</span>,</span>
 <span>  n_sd <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Extracting TF to gene associations via per-gene threshold (mean + 1.0 * SD).</span></span>
 <span></span>
-<span><span class="va">scenic_res_et</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/tf_to_genes_correlations.html" class="external-link">tf_to_genes_correlations</a></span><span class="op">(</span></span>
+<span><span class="va">scenic_res_et</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/tf_to_genes_correlations.html" class="external-link">tf_to_genes_correlations</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">scenic_res_et</span>,</span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
-<span>  cor_filter <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Calculating the pairwise correlations between the TFs and genes</span></span>
-<span><span class="co">#&gt; Warning in tf_to_genes_correlations.ScenicGrn(x = scenic_res_et, object =</span></span>
-<span><span class="co">#&gt; sc_object, : `cor_filter` is deprecated, use `rho_threshold` and `mode`.</span></span>
-<span><span class="co">#&gt; Applying it as a one-sided lower bound and ignoring `mode`.</span></span>
+<span><span class="co">#&gt; Keeping activating TF &lt;&gt; gene links at |rho| &gt; 0.030</span></span>
 <span><span class="co">#&gt; Removing self loops (TF controlling its own expression</span></span>
 <span></span>
-<span><span class="va">tf_gene_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_tf_to_gene.html" class="external-link">get_tf_to_gene</a></span><span class="op">(</span><span class="va">scenic_res_et</span><span class="op">)</span></span>
+<span><span class="va">tf_gene_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_tf_to_gene.html" class="external-link">get_tf_to_gene</a></span><span class="op">(</span><span class="va">scenic_res_et</span><span class="op">)</span></span>
 <span><span class="va">tf_gene_dt</span><span class="op">[</span>, <span class="va">tf_symbol</span> <span class="op">:=</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">tf</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">tf_gene_dt</span><span class="op">[</span>, <span class="va">gene_symbol</span> <span class="op">:=</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">gene</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tf_gene_dt</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">importance</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5L</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 tf            gene importance pairwise_cor cor_sign tf_symbol</span></span>
 <span><span class="co">#&gt;             &lt;char&gt;          &lt;char&gt;      &lt;num&gt;        &lt;num&gt;    &lt;int&gt;    &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: ENSG00000171223 ENSG00000120129  0.2522718    0.3040194        1      JUNB</span></span>
-<span><span class="co">#&gt; 2: ENSG00000139187 ENSG00000113088  0.2317278    0.2582080        1     KLRG1</span></span>
-<span><span class="co">#&gt; 3: ENSG00000221869 ENSG00000110203  0.2272481    0.3374732        1     CEBPD</span></span>
-<span><span class="co">#&gt; 4: ENSG00000269404 ENSG00000168081  0.2267845    0.2517587        1      SPIB</span></span>
-<span><span class="co">#&gt; 5: ENSG00000066336 ENSG00000172243  0.2041099    0.3672329        1      SPI1</span></span>
+<span><span class="co">#&gt; 1: ENSG00000171223 ENSG00000170345  0.2900707    0.3892581        1      JUNB</span></span>
+<span><span class="co">#&gt; 2: ENSG00000170345 ENSG00000171223  0.2596289    0.3892581        1       FOS</span></span>
+<span><span class="co">#&gt; 3: ENSG00000269404 ENSG00000168081  0.2547168    0.2517587        1      SPIB</span></span>
+<span><span class="co">#&gt; 4: ENSG00000177606 ENSG00000171223  0.2435147    0.3632879        1       JUN</span></span>
+<span><span class="co">#&gt; 5: ENSG00000171223 ENSG00000120129  0.2400031    0.3040194        1      JUNB</span></span>
 <span><span class="co">#&gt;    gene_symbol</span></span>
 <span><span class="co">#&gt;         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:       DUSP1</span></span>
-<span><span class="co">#&gt; 2:        GZMK</span></span>
-<span><span class="co">#&gt; 3:       FOLR3</span></span>
-<span><span class="co">#&gt; 4:        PNOC</span></span>
-<span><span class="co">#&gt; 5:      CLEC7A</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:         FOS</span></span>
+<span><span class="co">#&gt; 2:        JUNB</span></span>
+<span><span class="co">#&gt; 3:        PNOC</span></span>
+<span><span class="co">#&gt; 4:        JUNB</span></span>
+<span><span class="co">#&gt; 5:       DUSP1</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="metacells-path">MetaCells path<a class="anchor" aria-label="anchor" href="#metacells-path"></a>
 </h2>
 <p>The GPU driver also dispatches on <code>MetaCells</code>. Counts already live in memory as a sparse CSC block, so the streaming flag has no effect (and is silently ignored). Build the metacells the same way as the CPU vignette:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/generate_bt_meta_cells_sc.html" class="external-link">generate_bt_meta_cells_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">mc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/generate_bt_meta_cells_sc.html" class="external-link">generate_bt_meta_cells_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
-<span>  sc_meta_cell_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_bt_metacells.html" class="external-link">params_sc_bt_metacells</a></span><span class="op">(</span></span>
+<span>  sc_meta_cell_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_bt_metacells.html" class="external-link">params_sc_bt_metacells</a></span><span class="op">(</span></span>
 <span>    target_no_metacells <span class="op">=</span> <span class="fl">200L</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -367,7 +352,7 @@
 <span><span class="va">scenic_res_mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">mc_object</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
-<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
+<span>  scenic_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scenic.html" class="external-link">params_scenic</a></span><span class="op">(</span></span>
 <span>    learner_type <span class="op">=</span> <span class="st">"extratrees"</span>,</span>
 <span>    min_counts <span class="op">=</span> <span class="fl">50L</span>,</span>
 <span>    min_cells <span class="op">=</span> <span class="fl">0.02</span>,</span>
@@ -388,33 +373,33 @@
 <span><span class="co">#&gt;   TF to gene generated:     FALSE </span></span>
 <span><span class="co">#&gt;   CisTarget res generated:  FALSE</span></span></code></pre></div>
 </div>
-<p>Same result class, same downstream methods. <code><a href="https://gregorlueg.github.io/bixverse/reference/identify_tf_to_genes.html" class="external-link">identify_tf_to_genes()</a></code>, <code><a href="https://gregorlueg.github.io/bixverse/reference/tf_to_genes_correlations.html" class="external-link">tf_to_genes_correlations()</a></code> and <code><a href="https://gregorlueg.github.io/bixverse/reference/tf_to_genes_motif_enrichment.html" class="external-link">tf_to_genes_motif_enrichment()</a></code> all work unchanged.</p>
+<p>Same result class, same downstream methods. <code><a href="https://bixverse.github.io/bixverse/reference/identify_tf_to_genes.html" class="external-link">identify_tf_to_genes()</a></code>, <code><a href="https://bixverse.github.io/bixverse/reference/tf_to_genes_correlations.html" class="external-link">tf_to_genes_correlations()</a></code> and <code><a href="https://bixverse.github.io/bixverse/reference/tf_to_genes_motif_enrichment.html" class="external-link">tf_to_genes_motif_enrichment()</a></code> all work unchanged.</p>
 </section><section class="level2"><h2 id="cistarget-motif-enrichment">CisTarget motif enrichment<a class="anchor" aria-label="anchor" href="#cistarget-motif-enrichment"></a>
 </h2>
 <p>Nothing changes on the CisTarget side. Same rankings, same annotations, same result. Not evaluated by default because the reference files are around 1.5 GB.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_cistarget_hg38.html" class="external-link">download_cistarget_hg38</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_cistarget_hg38.html" class="external-link">download_cistarget_hg38</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">rankings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/read_motif_ranking.html" class="external-link">read_motif_ranking</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">rankings</span><span class="op">)</span></span>
-<span><span class="va">annotations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/read_motif_annotation_file.html" class="external-link">read_motif_annotation_file</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">motif_annotations</span><span class="op">)</span></span>
+<span><span class="va">rankings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/read_motif_ranking.html" class="external-link">read_motif_ranking</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">rankings</span><span class="op">)</span></span>
+<span><span class="va">annotations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/read_motif_annotation_file.html" class="external-link">read_motif_annotation_file</a></span><span class="op">(</span><span class="va">paths</span><span class="op">$</span><span class="va">motif_annotations</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">scenic_res_et</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/tf_to_genes_motif_enrichment.html" class="external-link">tf_to_genes_motif_enrichment</a></span><span class="op">(</span></span>
+<span><span class="va">scenic_res_et</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/tf_to_genes_motif_enrichment.html" class="external-link">tf_to_genes_motif_enrichment</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="va">scenic_res_et</span>,</span>
 <span>  motif_rankings <span class="op">=</span> <span class="va">rankings</span>,</span>
 <span>  annot_data <span class="op">=</span> <span class="va">annotations</span>,</span>
 <span>  gene_id_to_symbol <span class="op">=</span> <span class="va">ensembl_to_symbol</span>,</span>
-<span>  cis_target_params <span class="op">=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_cistarget.html" class="external-link">params_cistarget</a></span><span class="op">(</span>nes_threshold <span class="op">=</span> <span class="fl">3.0</span><span class="op">)</span>,</span>
+<span>  cis_target_params <span class="op">=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_cistarget.html" class="external-link">params_cistarget</a></span><span class="op">(</span>nes_threshold <span class="op">=</span> <span class="fl">3.0</span><span class="op">)</span>,</span>
 <span>  only_high_conf_tf <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">cistarget_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cistarget_res.html" class="external-link">get_cistarget_res</a></span><span class="op">(</span><span class="va">scenic_res_et</span><span class="op">)</span></span>
+<span><span class="va">cistarget_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cistarget_res.html" class="external-link">get_cistarget_res</a></span><span class="op">(</span><span class="va">scenic_res_et</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cistarget_dt</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">nes</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="choosing-between-cpu-and-gpu">Choosing between CPU and GPU<a class="anchor" aria-label="anchor" href="#choosing-between-cpu-and-gpu"></a>
 </h2>
-<p>Numbers first. M1 Max (8P+2E cores, 32 GPU cores, unified memory), 10k cells, 1000 TFs, 4000 target genes in roughly 63 batches, 250 trees, <code>max_depth = 10</code>, <code>min_samples_leaf = 50</code>:</p>
+<p>Numbers first. M1 Max (8P+2E cores, 32 GPU cores, unified memory), synthetic data with 10k cells, 1000 TFs, 4000 target genes in roughly 63 batches, 250 trees, <code>max_depth = 8</code>, <code>min_samples_leaf = 50</code>. One run each, tree fitting only:</p>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Learner</th>
@@ -425,28 +410,27 @@
 <tbody>
 <tr class="odd">
 <td>ExtraTrees</td>
-<td>113.09s</td>
-<td>56.66s</td>
-<td>2.00x</td>
+<td>12.23s</td>
+<td>3.07s</td>
+<td>3.98x</td>
 </tr>
 <tr class="even">
 <td>RandomForest</td>
-<td>87.02s</td>
-<td>48.10s</td>
-<td>1.81x</td>
+<td>15.08s</td>
+<td>10.61s</td>
+<td>1.42x</td>
 </tr>
 </tbody>
 </table>
-<p>That is end to end, gene filtering and batching included. Look at a single 64-target batch against one CPU core and the GPU side is 21.3x (ExtraTrees) and 23.6x (RandomForest). The end-to-end number is lower because the CPU version parallelises across all cores, so you’re really comparing 32 GPU cores against 10 CPU cores. RandomForest ends up the fastest absolute option here: <code>subsample_rate = 0.632</code> means each tree only sees 63% of the cells.</p>
-<p>Fidelity against the CPU implementation is per-target Pearson 0.987 for RandomForest and 0.975 with bootstrapping on. Same trees, different scheduling, so the importances agree to within sampling noise.</p>
+<p>ExtraTrees is the one to run on the GPU. RandomForest gains far less.</p>
+<p>Do the importances agree? On 640 target genes of the PBMC3k object above, the median per-target Pearson between CPU and GPU at the same seed is 0.991 for ExtraTrees and 0.987 for RandomForest. Two CPU runs with different seeds only reach 0.834 and 0.869, so changing the seed moves the result more than changing the device.</p>
 <p>Where the GPU still loses:</p>
 <ul>
 <li>Small data (a few thousand cells, a few hundred targets). Fixed setup cost eats the win. Stay on CPU.</li>
-<li>GRNBoost2. Its single-target histogram-subtraction algorithm shares no structure across targets and gains nothing from a GPU port, so <code><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu()</a></code> rejects it outright. Use <code><a href="https://gregorlueg.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">bixverse::scenic_grn_sc()</a></code>.</li>
+<li>GRNBoost2. Its single-target histogram-subtraction algorithm shares no structure across targets and gains nothing from a GPU port, so <code><a href="../reference/scenic_grn_sc_gpu.html">scenic_grn_sc_gpu()</a></code> rejects it outright. Use <code><a href="https://bixverse.github.io/bixverse/reference/scenic_grn_sc.html" class="external-link">bixverse::scenic_grn_sc()</a></code>.</li>
 </ul>
-<p>RandomForest used to belong on that list. Its per-wave tensors needed roughly 8.4 GB at a million cells even at wave size 1, and the driver refused rather than thrashing. The fused-kernel rewrite moved the histogram into threadgroup memory and collapsed that to about 10 MB, so RF now scales like ExtraTrees and runs at cell counts where it previously would not start.</p>
-<p>What breaks first at very large cell counts is the packed feature tensor, one byte per (cell, TF) at four bins per <code>u32</code> word, so 1 GB at 1000 TFs and a million cells. The driver checks that against the adapter’s per-binding limit up front. If you hit it, subsample cells via <code>n_subsample</code> or trim the TF list.</p>
-<p><code>wave_byte_budget</code> is the knob for the middle ground. It caps VRAM for the per-wave histogram and cumulative tensors. Shrink it on an 8 GB adapter you’re sharing with a display; raise it on 16 GB+ to let the scheduler pick a wider wave.</p>
+<p>What breaks first at very large cell counts is the packed feature tensor, one byte per (cell, TF) at four bins per <code>u32</code> word, so 1 GB at 1000 TFs and a million cells. The driver checks that against the adapter’s per-binding limit up front. If you hit it, hand in fewer cells via <code>cells_to_take</code> or trim the TF list.</p>
+<p><code>wave_byte_budget</code> is the knob for the middle ground. It caps VRAM for the per-wave tensors. Shrink it on an 8 GB adapter you’re sharing with a display; raise it on 16 GB+ to let the scheduler pick a wider wave.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

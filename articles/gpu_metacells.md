@@ -8,7 +8,7 @@ cells by kernel archetypal analysis. The expensive part is the pair of
 inner Frank-Wolfe loops: the `B` update scans a gradient over all cells
 for every archetype and takes an argmin, and the `A` update solves a
 column per cell. Both now run on the GPU in
-[`generate_seacells_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_seacells_gpu_sc.md).
+[`generate_seacells_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_seacells_gpu_sc.md).
 
 The rest stays on the CPU: the kNN graph, the kernel matrix, the
 archetype initialisation, the `K²B` bookkeeping, the RSS evaluation and
@@ -26,21 +26,15 @@ dense `n x k` buffer: `B`, `K²B` and the transposed `A` all stay sparse,
 which is what makes million-cell runs fit at all.
 
 If you have not seen the CPU version, read the [bixverse meta cell
-vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_meta_cells.html)
+vignette](https://bixverse.github.io/bixverse/articles/meta_cells.html)
 first. The params, the result class and everything downstream are
 identical here.
 
 ``` r
 
 library(bixverse)
-#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
-#> 
-#> Attaching package: 'data.table'
-#> The following object is masked from 'package:base':
-#> 
-#>     %notin%
 library(magrittr)
 ```
 
@@ -102,7 +96,7 @@ knn_object <- get_knn_obj(x = sc_object)
 ## Running it
 
 One call, and the params are the same
-[`params_sc_seacells()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.html)
+[`params_sc_seacells()`](https://bixverse.github.io/bixverse/reference/params_sc_seacells.html)
 the CPU version takes. We will go with the same parameters as for the
 other vignette.
 
@@ -204,8 +198,8 @@ data.table(
 )[, speed_up := round(seconds[1] / seconds, 2)][]
 #>    version seconds speed_up
 #>     <char>   <num>    <num>
-#> 1:     CPU    6.32     1.00
-#> 2:     GPU    3.59     1.76
+#> 1:     CPU    6.09     1.00
+#> 2:     GPU    3.18     1.92
 ```
 
 On small data sets the CPU versions are not necessarily faster. The
@@ -261,7 +255,7 @@ scenic_res <- scenic_grn_sc_gpu(
 ```
 
 See the [GPU SCENIC
-vignette](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scenic.md)
+vignette](https://bixverse.github.io/bixverse.gpu/articles/gpu_scenic.md)
 for the full workflow.
 
 ## What is next

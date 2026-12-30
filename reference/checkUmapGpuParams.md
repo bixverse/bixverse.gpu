@@ -1,7 +1,7 @@
 # Check GPU UMAP params
 
 Checkmate extension for the output of
-[`params_umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_umap_gpu.md).
+[`params_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_umap_gpu.md).
 
 ## Usage
 

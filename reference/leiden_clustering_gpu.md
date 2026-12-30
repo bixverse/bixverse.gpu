@@ -1,7 +1,7 @@
 # GPU-accelerated Leiden or Louvain community detection
 
 GPU counterpart of
-[`bixverse::leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.html).
+[`bixverse::leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.html).
 The level-0 local moving runs on the GPU; the coarser levels, the Leiden
 refinement and the aggregation stay on the CPU. Graphs below 50,000
 nodes, or with a node of degree above 512, run fully on the CPU with
@@ -34,7 +34,7 @@ leiden_clustering_gpu(
   `SingleCellConnectivity` or undirected igraph. For an igraph, the edge
   attribute `weight` is used if present, otherwise all edges get
   weight 1. An igraph is converted with
-  [`bixverse::as_sc_connectivity()`](https://gregorlueg.github.io/bixverse/reference/as_sc_connectivity.html)
+  [`bixverse::as_sc_connectivity()`](https://bixverse.github.io/bixverse/reference/as_sc_connectivity.html)
   first.
 
 - resolution:
@@ -66,7 +66,7 @@ leiden_clustering_gpu(
 
   Optional string. One of `c("queue", "coloured")`. Applies to the
   coarser levels only; level 0 always runs the coloured moves on the
-  GPU. `NULL` is `"queue"` for Leiden and `"coloured"` for Louvain.
+  GPU. `NULL` is `"coloured"`.
 
 - node_order:
 

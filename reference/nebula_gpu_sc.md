@@ -1,14 +1,14 @@
 # Run NEBULA on single cells on the GPU
 
 GPU counterpart of
-[`bixverse::nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.html).
+[`bixverse::nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.html).
 Stage two of NEBULA, the per-gene penalised fits, runs on the WGPU
 backend in `f32` and is finished on the host in `f64`. Cell ordering,
 gene batching, the dispersion shrinkage and the Wald test are the CPU
 code. Expect estimates close to the CPU ones, not identical to them.
 
 REML is not implemented on the device, so
-[`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md)
+[`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md)
 does not carry it. Everything else, the design handling, the result
 class and the downstream code, is identical to the CPU version.
 
@@ -76,7 +76,7 @@ nebula_gpu_sc(
 - nebula_params:
 
   A list, see
-  [`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md).
+  [`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md).
   The list has the following parameters:
 
   - nebula_method - String. One of `c("ln", "hl")`.

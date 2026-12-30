@@ -1,7 +1,7 @@
 # Run BBKNN on the GPU
 
 GPU counterpart of
-[`bixverse::bbknn_sc()`](https://gregorlueg.github.io/bixverse/reference/bbknn_sc.html),
+[`bixverse::bbknn_sc()`](https://bixverse.github.io/bixverse/reference/bbknn_sc.html),
 implementing the batch-balanced k-nearest neighbour algorithm from
 Polański, et al. One nearest neighbour index is built per batch and
 queried by every cell, so each cell gets `neighbours_within_batch`
@@ -53,7 +53,7 @@ bbknn_gpu_sc(
 - bbknn_params:
 
   List. Output of
-  [`params_sc_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
+  [`params_sc_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
 
 - seed:
 

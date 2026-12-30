@@ -1,7 +1,7 @@
 # Assert that a device backend is usable
 
 The `backend` counterpart of
-[`assert_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/assert_gpu.md):
+[`assert_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/assert_gpu.md):
 `"wgpu"` needs a WGPU adapter, `"mlx"` needs a build with the MLX
 backend.
 

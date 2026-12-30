@@ -3,7 +3,7 @@
 ## Intro
 
 `bixverse.gpu` provides a PHATE wrapper via
-[`phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu.md).
+[`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md).
 PHATE is the one to reach for when the data has continuous structure
 (trajectories, branching, differentiation) rather than discrete
 clusters.
@@ -11,15 +11,16 @@ clusters.
 If you want the algorithm background (alpha-decay kernel, diffusion
 time, potential distances, when PHATE is the wrong tool), read the
 [manifoldsR PHATE
-vignette](https://gregorlueg.github.io/manifoldsR/articles/phate.html).
+vignette](https://bixverse.github.io/manifoldsR/articles/phate.html).
 This vignette only covers what’s different here.
 
 Current split of work:
 
-- **kNN graph construction**: GPU. Three backends (`"ivf"`,
-  `"exhaustive"`, `"nndescent"`). The search runs `6 * k + 5` wide, 35
-  neighbours at the default `k = 5L`: neighbours past `k` stay in the
-  kernel while their affinity clears `thresh`.
+- **kNN graph construction**: GPU. Four backends (`"ivf"`,
+  `"exhaustive"`, `"nndescent"`, `"pipnn"`; PiPNN builds its graph on
+  the CPU). The search runs `6 * k + 5` wide, 35 neighbours at the
+  default `k = 5L`: neighbours past `k` stay in the kernel while their
+  affinity clears `thresh`.
 - **Landmark selection**: GPU for the default `"spectral"` method
   (randomised SVD plus k-means on the device). `"random"` and
   `"density"` are cheap and stay on the CPU.
@@ -96,8 +97,8 @@ plot_phate(phate_default, "phate_gpu, default (IVF + spectral)")
 
 ## Choosing a kNN backend
 
-Same three GPU backends as for UMAP and t-SNE, and the same knobs in
-[`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md):
+Same four GPU backends as for UMAP and t-SNE, and the same knobs in
+[`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md):
 
 - **`"ivf"`**: inverted file index over Voronoi cells. The default,
   matching manifolds-rs: PHATE searches far wider than UMAP does, and
@@ -106,6 +107,8 @@ Same three GPU backends as for UMAP and t-SNE, and the same knobs in
   search. Check the timings below before reaching for it.
 - **`"exhaustive"`**: exact brute force. Small data or ground-truth
   checks.
+- **`"pipnn"`**: a PiPNN graph, built on the CPU and beam searched on
+  the GPU. `pipnn_r` sets its maximum out-degree.
 
 ``` r
 
@@ -127,7 +130,7 @@ Same data, only the kNN backend changes.
 
 ``` r
 
-timings <- rbindlist(lapply(c("nndescent", "ivf", "exhaustive"), \(method) {
+timings <- rbindlist(lapply(c("nndescent", "ivf", "exhaustive", "pipnn"), \(method) {
   secs <- system.time(
     phate_gpu(
       data = trajectory_data$data,
@@ -142,9 +145,10 @@ timings <- rbindlist(lapply(c("nndescent", "ivf", "exhaustive"), \(method) {
 timings
 #>    knn_method seconds
 #>        <char>   <num>
-#> 1:  nndescent    2.44
-#> 2:        ivf    2.32
-#> 3: exhaustive    2.94
+#> 1:  nndescent    2.29
+#> 2:        ivf    2.10
+#> 3: exhaustive    2.75
+#> 4:      pipnn    2.41
 ```
 
 ## Landmarks
@@ -153,7 +157,7 @@ The full PHATE operator is N x N, which gets painful fast. By default
 PHATE compresses it onto `n_landmarks = 2048L` landmarks and
 interpolates back to every sample at the end. `n_landmarks = NULL` (or
 anything at least the number of samples) runs the full operator;
-[`phate_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu.md)
+[`phate_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu.md)
 warns when you ask for that on 10k samples or more.
 
 Three ways to pick the landmarks via `landmark_method`:
@@ -227,7 +231,7 @@ automatic knee usually lands somewhere sensible, but it’s worth a look.
 ## MLX on Apple Silicon
 
 With a build that has the MLX backend (see
-[`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)),
+[`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)),
 `backend = "mlx"` moves the kNN search and the spectral landmark
 selection to MLX. Everything that runs on the CPU stays there.
 
@@ -247,9 +251,9 @@ plot_phate(phate_mlx, "phate_gpu, MLX backend")
 
 Same knobs and same caveats as the CPU PHATE in manifoldsR (it is the
 wrong tool for discrete clusters, see the [manifoldsR
-vignette](https://gregorlueg.github.io/manifoldsR/articles/phate.html)).
+vignette](https://bixverse.github.io/manifoldsR/articles/phate.html)).
 The GPU takes the kNN search and the spectral landmark selection; the
 diffusion and MDS are still CPU work. For single cell data,
-[`phate_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
+[`phate_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
 wraps all of this for `SingleCells`, see the [single cell
-vignette](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.md).
+vignette](https://bixverse.github.io/bixverse.gpu/articles/gpu_single_cell.md).

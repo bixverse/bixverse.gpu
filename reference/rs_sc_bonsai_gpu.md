@@ -1,7 +1,7 @@
 # GPU: Bonsai tree from single cell counts
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_sc_bonsai`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.html).
+[`bixverse::rs_sc_bonsai`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.html).
 Sanity runs on the WGPU backend, streamed over chunks of genes and
 keeping only the ones that pass Bonsai's ingest filters. The tree search
 and the layout run on the CPU.
@@ -41,7 +41,7 @@ rs_sc_bonsai_gpu(
 - bonsai_params:
 
   List. Parameter list, see
-  [`bixverse::params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.html).
+  [`bixverse::params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.html).
 
 - verbose:
 
@@ -51,7 +51,7 @@ rs_sc_bonsai_gpu(
 ## Value
 
 The same list as
-[`bixverse::rs_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.html):
+[`bixverse::rs_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.html):
 `parent` (0-indexed, `-1` for the root), `branch`, `x`, `y`, `n_leaves`,
 `loglik`, `steps`, `timings` and `genes_used` (0-indexed).
 

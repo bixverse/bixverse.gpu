@@ -1,7 +1,7 @@
 # Run GPU Scrublet on a set of cells
 
 GPU sibling of `bixverse:::.scrublet_run()`. Resolves streaming, calls
-[`rs_sc_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_sc_scrublet_gpu.md)
+[`rs_sc_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_sc_scrublet_gpu.md)
 and stamps the result with the `ScrubletRes` class plus the
 `cell_indices` attribute that every downstream method reads.
 
@@ -33,7 +33,7 @@ and stamps the result with the `ScrubletRes` class plus the
 - scrublet_params:
 
   List. Output of
-  [`params_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_scrublet_gpu.md).
+  [`params_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_scrublet_gpu.md).
 
 - seed:
 

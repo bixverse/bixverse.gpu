@@ -40,7 +40,7 @@ rs_phate_gpu(embd, n_dim, k, phate_params, seed, backend = "wgpu", verbose)
   String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and the
   spectral landmark selection on MLX (Apple Silicon, needs a build with
   the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

@@ -5,7 +5,7 @@ UMAP. Leverages GPU acceleration in the kNN search and also in the
 optimisation."><meta property="og:description" content="
 This is the wrapper function into the Rust interface for GPU-accelerated
 UMAP. Leverages GPU acceleration in the kNN search and also in the
-optimisation."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+optimisation."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ optimisation."><meta property="og:image" content="https://gregorlueg.github.io/b
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ optimisation."><meta property="og:image" content="https://gregorlueg.github.io/b
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -54,7 +54,7 @@ optimisation."><meta property="og:image" content="https://gregorlueg.github.io/b
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>UMAP implementation</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/extendr-wrappers.R" class="external-link"><code>R/extendr-wrappers.R</code></a></small>
       <div class="d-none name"><code>rs_umap_gpu.Rd</code></div>
     </div>
 
@@ -116,7 +116,7 @@ for the UMAP generation.</p></dd>
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>String. <code>"wgpu"</code> or <code>"mlx"</code>. <code>"mlx"</code> runs the kNN search and
-the <code>"adam_gpu"</code> optimiser on MLX (Apple Silicon, needs a build with the MLX
+the <code>_gpu</code> optimisers on MLX (Apple Silicon, needs a build with the MLX
 backend, see <code><a href="mlx_available.html">mlx_available()</a></code>); CPU optimisers stay on the CPU.</p></dd>
 
 

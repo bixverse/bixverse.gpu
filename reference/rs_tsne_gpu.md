@@ -1,8 +1,9 @@
 # tSNE implementation
 
 **\[experimental\]** Wraps the tSNE implementation in manifolds-rs. The
-kNN search runs on the GPU. `"fft_3k_gpu"` runs the optimiser on the GPU
-as well; `"bh"`, `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on the CPU.
+kNN search runs on the GPU. `"fft_3k_gpu"` and `"fft_spline_gpu"` run
+the optimiser on the GPU as well; the other approximations keep it on
+the CPU.
 
 ## Usage
 
@@ -37,7 +38,8 @@ rs_tsne_gpu(
 
 - approx_type:
 
-  String. One of `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`.
+  String. One of
+  `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k", "fft_spline")`.
   Which repulsive-force approximation to use; `"bh_qd"` is the
   depth-capped quick-and-dirty Barnes-Hut.
 
@@ -53,9 +55,9 @@ rs_tsne_gpu(
 - backend:
 
   String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and the
-  `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
-  MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md));
+  `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+  backend, see
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md));
   CPU optimisers stay on the CPU.
 
 - verbose:

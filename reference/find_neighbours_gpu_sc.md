@@ -3,10 +3,10 @@
 This function generates kNN data using GPU-accelerated algorithms via
 the `bixverse.gpu` package, then turns it into a
 `SingleCellConnectivity` for downstream clustering. See
-[`generate_gpu_knn_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_gpu_knn_sc.md)
-for the three searches on offer. This function lives in a separate
-package from the CPU-based
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.html)
+[`generate_gpu_knn_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_gpu_knn_sc.md)
+for the searches on offer. This function lives in a separate package
+from the CPU-based
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.html)
 so that users without GPU hardware do not need to install the GPU
 dependencies.
 
@@ -18,7 +18,7 @@ find_neighbours_gpu_sc(
   embd_to_use = "pca",
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac"),
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   k = 15L,
   graph_params = bixverse::params_knn_graph_defaults(),
@@ -36,7 +36,8 @@ find_neighbours_gpu_sc(
 
 - object:
 
-  `SingleCells` (or `SingleCellsMultiModal`) class.
+  `SingleCells` (or `SingleCellsMultiModal`), `SingleCellsSubset` or
+  `MetaCells` class.
 
 - embd_to_use:
 
@@ -55,12 +56,13 @@ find_neighbours_gpu_sc(
 
 - knn_method:
 
-  String. One of `c("nndescent", "cagra", "exhaustive", "ivf")`.
+  String. One of
+  `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 
 - nn_params:
 
   List. Output of
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - k:
 
@@ -69,7 +71,7 @@ find_neighbours_gpu_sc(
 - graph_params:
 
   List. Output of
-  [`bixverse::params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.html).
+  [`bixverse::params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.html).
   Controls how the kNN is turned into the connectivities graph.
 
 - seed:
@@ -96,7 +98,7 @@ find_neighbours_gpu_sc(
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the search on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 

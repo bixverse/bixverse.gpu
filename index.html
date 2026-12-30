@@ -18,7 +18,8 @@
 <meta property="og:title" content="bixverse.gpu">
 <meta name="description" content="GPU-accelerated methods for bixverse. This includes for now quite a few methods that make single cell analysis even faster, plus, some standard ML and statistical methods.">
 <meta property="og:description" content="GPU-accelerated methods for bixverse. This includes for now quite a few methods that make single cell analysis even faster, plus, some standard ML and statistical methods.">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -82,13 +83,13 @@
 <em>bixverse.gpu package</em> <a class="anchor" aria-label="anchor" href="#bixversegpu-package-"></a>
 </h1>
 </div>
-<p><a href="https://github.com/GregorLueg/bixverse.gpu/blob/main/DESCRIPTION" class="external-link"><img src="https://img.shields.io/github/r-package/v/GregorLueg/bixverse.gpu?label=R_package&amp;color=orange" alt="r_package"></a> <a href="https://gregorlueg.r-universe.dev/bixverse.gpu" class="external-link"><img src="https://gregorlueg.r-universe.dev/bixverse.gpu/badges/version" alt="bixverse status badge"></a> <a href="https://github.com/GregorLueg/bixverse.gpu/actions/workflows/R-cmd-check.yml" class="external-link"><img src="https://github.com/GregorLueg/bixverse.gpu/actions/workflows/R-cmd-check.yml/badge.svg" alt="CI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://gregorlueg.github.io/bixverse.gpu/"><img src="https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github" alt="pkgdown"></a> <a href="https://extendr.github.io/extendr/extendr_api/" class="external-link"><img src="https://img.shields.io/badge/extendr-%5E0.9.0-276DC2" alt="extendr"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></p>
+<p><a href="https://github.com/bixverse/bixverse.gpu/blob/main/DESCRIPTION" class="external-link"><img src="https://img.shields.io/github/r-package/v/bixverse/bixverse.gpu?label=R_package&amp;color=orange" alt="r_package"></a> <a href="https://bixverse.r-universe.dev/bixverse.gpu" class="external-link"><img src="https://bixverse.r-universe.dev/bixverse.gpu/badges/version" alt="bixverse status badge"></a> <a href="https://github.com/bixverse/bixverse.gpu/actions/workflows/R-cmd-check.yml" class="external-link"><img src="https://github.com/bixverse/bixverse.gpu/actions/workflows/R-cmd-check.yml/badge.svg" alt="CI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://bixverse.github.io/bixverse.gpu/"><img src="https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github" alt="pkgdown"></a> <a href="https://extendr.github.io/extendr/extendr_api/" class="external-link"><img src="https://img.shields.io/badge/extendr-%5E0.9.0-276DC2" alt="extendr"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></p>
 <div class="section level2">
 <h2 id="what-this-is">What this is<a class="anchor" aria-label="anchor" href="#what-this-is"></a>
 </h2>
-<p>GPU-accelerated methods for <a href="https://github.com/GregorLueg/bixverse" class="external-link">bixverse</a> and <a href="https://github.com/GregorLueg/manifoldsR" class="external-link">manifoldsR</a>, written in Rust on <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl</a>/<a href="https://burn.dev" class="external-link">Burn</a> with the WGPU backend. All you need is a GPU that WGPU can talk to: Metal on macOS, Vulkan on Linux, DX12 or Vulkan on Windows. No CUDA, no vendor lock-in, no separate GPU toolchain to install.</p>
+<p>GPU-accelerated methods for <a href="https://github.com/bixverse/bixverse" class="external-link">bixverse</a> and <a href="https://github.com/bixverse/manifoldsR" class="external-link">manifoldsR</a>, written in Rust on <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl</a>/<a href="https://burn.dev" class="external-link">Burn</a> with the WGPU backend. All you need is a GPU that WGPU can talk to: Metal on macOS, Vulkan on Linux, DX12 or Vulkan on Windows. No CUDA, no vendor lock-in, no separate GPU toolchain to install.</p>
 <p>Check with <code><a href="reference/gpu_available.html">gpu_available()</a></code> after installing. If that returns <code>TRUE</code>, you’re good to go. If it returns <code>FALSE</code>, your drivers are the problem, and the <a href="https://burn.dev/books/cubecl/getting-started/installation.html" class="external-link">cubecl book</a> covers the set up per platform.</p>
-<p>This is <strong>not</strong> a stand-alone package. Most functions take a <code>bixverse</code> <code>SingleCells</code> or <code>MetaCells</code> object and slot into the same workflow as their CPU counterparts. If you only want the GPU kNN searches or a parametric UMAP, the <code>rs_</code> functions and <code><a href="reference/parametric_umap.html">parametric_umap()</a></code> work on plain matrices.</p>
+<p>This is <strong>not</strong> a stand-alone package. Most functions take a <code>bixverse</code> <code>SingleCells</code> or <code>MetaCells</code> object and slot into the same workflow as their CPU counterparts. Only have a plain matrix? The kNN searches (<code><a href="reference/generate_knn_graph_gpu.html">generate_knn_graph_gpu()</a></code>), k-means (<code><a href="reference/k_means_cluster_gpu.html">k_means_cluster_gpu()</a></code>) and all of the embeddings (<code><a href="reference/umap_gpu.html">umap_gpu()</a></code>, <code><a href="reference/tsne_gpu.html">tsne_gpu()</a></code>, <code><a href="reference/phate_gpu.html">phate_gpu()</a></code> and friends) take one.</p>
 <p>Heads up: the R-facing API can still shift between versions. <code>lifecycle: experimental</code> covers the whole surface and means it.</p>
 </div>
 <div class="section level2">
@@ -108,30 +109,30 @@
 <tbody>
 <tr>
 <td>Single cell core</td>
-<td>Sparse PCA (exact Lanczos or randomised), kNN graphs (NN-descent, CAGRA, IVF, exhaustive), Harmony, fastMNN, BBKNN, fast clustering</td>
-<td><a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html">single cell</a></td>
+<td>Sparse PCA (exact Lanczos or randomised), kNN graphs (NN-descent, CAGRA, IVF, exhaustive, PiPNN), Harmony, fastMNN, BBKNN, fast clustering</td>
+<td><a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_single_cell.html">single cell</a></td>
 </tr>
 <tr>
 <td>Meta cells</td>
 <td>SEACells, both Frank-Wolfe solves on the GPU</td>
-<td><a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_metacells.html">SEACells</a></td>
+<td><a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_metacells.html">SEACells</a></td>
 </tr>
 <tr>
 <td>Regulons</td>
 <td>SCENIC with ExtraTrees and random forest learners on the GPU. grnboost2 stays on the CPU, it does not gain much</td>
-<td><a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scenic.html">SCENIC</a></td>
+<td><a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_scenic.html">SCENIC</a></td>
 </tr>
 <tr>
 <td>QC and DGE</td>
 <td>Scrublet doublet detection, NEBULA mixed models</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scrublet.html">Scrublet</a>, <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_nebula.html">NEBULA</a>
+<a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_scrublet.html">Scrublet</a>, <a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_nebula.html">NEBULA</a>
 </td>
 </tr>
 <tr>
 <td>Factorisation</td>
 <td>NMF, stabilised and consensus NMF, k sweeps</td>
-<td><a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_nmf.html">NMF</a></td>
+<td><a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_nmf.html">NMF</a></td>
 </tr>
 <tr>
 <td>Trees</td>
@@ -140,15 +141,15 @@
 </tr>
 <tr>
 <td>Embeddings</td>
-<td>UMAP, tSNE (Barnes-Hut and FFT), PHATE, parametric UMAP with GPU and CPU backends</td>
+<td>UMAP (Adam or ibUMAP optimisers), densMAP, tSNE (Barnes-Hut, FFT and spline FFT), anchor UMAP and anchor tSNE for the global structure, PHATE, parametric UMAP with GPU and CPU backends</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_umap.html">UMAP</a>, <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_tsne.html">tSNE</a>, <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_phate.html">PHATE</a>, <a href="https://gregorlueg.github.io/bixverse.gpu/articles/parametric_umap.html">parametric UMAP</a>
+<a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_umap.html">UMAP</a>, <a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_tsne.html">tSNE</a>, <a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.html">PHATE</a>, <a href="https://bixverse.github.io/bixverse.gpu/articles/parametric_umap.html">parametric UMAP</a>
 </td>
 </tr>
 <tr>
 <td>General</td>
 <td>k-means, Pearson and Spearman correlations, covariance</td>
-<td><a href="https://gregorlueg.github.io/bixverse.gpu/articles/other_gpu.html">other methods</a></td>
+<td><a href="https://bixverse.github.io/bixverse.gpu/articles/other_gpu.html">other methods</a></td>
 </tr>
 </tbody>
 </table>
@@ -158,22 +159,23 @@
 </h2>
 <ul>
 <li>
-<a href="https://github.com/GregorLueg/bixverse" class="external-link">bixverse</a> is the parent package. Single cell, bulk, gene set enrichment, ontologies, graphs. Everything here plugs into its classes.</li>
+<a href="https://github.com/bixverse/bixverse" class="external-link">bixverse</a> is the parent package. Single cell, bulk, gene set enrichment, ontologies, graphs. Everything here plugs into its classes.</li>
 <li>
-<a href="https://github.com/GregorLueg/bixverse.plots" class="external-link">bixverse.plots</a> for plotting, with a large number of single cell helpers.</li>
+<a href="https://github.com/GregorLueg/bixverse.plots" class="external-link">bixverse.plots</a> for plotting, with a large number of single cell helpers. Optional, and for now still on <code>https://gregorlueg.r-universe.dev</code>.</li>
 <li>
-<a href="https://github.com/GregorLueg/manifoldsR" class="external-link">manifoldsR</a> for manifold learning. The GPU UMAP, tSNE, PHATE and parametric UMAP here sit next to its CPU versions.</li>
+<a href="https://github.com/bixverse/manifoldsR" class="external-link">manifoldsR</a> for manifold learning. The GPU UMAP, densMAP, tSNE, anchor methods, PHATE and parametric UMAP here sit next to its CPU versions.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>You need <code>bixverse</code> &gt;= 0.11.0 and <code>manifoldsR</code> &gt;= 0.8.0. The latter is on <a href="https://CRAN.R-project.org/package=manifoldsR" class="external-link">CRAN</a>, <code>bixverse</code> comes from r-universe.</p>
 <p>On the GPU side there is nothing extra to install beyond working drivers; whatever your OS ships is what WGPU picks up. The CPU path of the neural net methods used to go through ndarray with OpenBLAS (Linux) or Accelerate (Mac). It now runs on Burn’s <a href="https://github.com/tracel-ai/burn/pull/4761" class="external-link">flex</a> backend, so no BLAS set up either.</p>
 <p>The easy route is r-universe. You get a pre-built binary, so no Rust toolchain and no compile:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"bixverse.gpu"</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://gregorlueg.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://bixverse.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="from-source">From source<a class="anchor" aria-label="anchor" href="#from-source"></a>
@@ -189,17 +191,17 @@
 </ol>
 <pre><code><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rextendr"</span><span class="op">)</span></span></code></pre>
 <ol start="3" style="list-style-type: decimal">
-<li>Install bixverse.gpu. Keep the r-universe repo in the list: <code>bixverse</code> and <code>manifoldsR</code> live there, not on CRAN.</li>
+<li>Install bixverse.gpu. Keep the r-universe repo in the list: <code>bixverse</code> is not on CRAN.</li>
 </ol>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://gregorlueg.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"https://github.com/GregorLueg/bixverse.gpu"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://bixverse.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"https://github.com/bixverse/bixverse.gpu"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="windows">Windows<a class="anchor" aria-label="anchor" href="#windows"></a>
 </h3>
 <p>Windows builds and installs, but the GPU side only partly works there for now. On the DX12 backend wgpu compiles shaders with Microsoft’s FXC, which is stricter about barriers in branching code than Metal or Vulkan. A handful of kernels fail to compile, so k-means, IVF kNN, tSNE, NMF, Scrublet, SCENIC, SEACells and parts of the single-cell suite error out. UMAP, parametric UMAP, fastMNN and exhaustive / NNDescent kNN run fine. Forcing Vulkan with <code>Sys.setenv(WGPU_BACKEND = "vulkan")</code> before the first GPU call should sidestep FXC, but that’s untested. The tests for the affected methods are skipped on Windows until the kernels are fixed upstream. PHATE is untested there: its default spectral landmarks run the same GPU k-means, so expect it to hit the same wall; <code>landmark_method = "random"</code> or <code>"density"</code> avoids it.</p>
-<p>The FFT-accelerated tSNE used to be the one thing missing on Windows, since FFTW did not come along for the ride. It now runs on the pure-Rust rustfft, so <code>approx_type = "fft"</code> and <code>"fft_3k"</code> work everywhere.</p>
+<p>The FFT-accelerated tSNE used to be the one thing missing on Windows, since FFTW did not come along for the ride. It now runs on the pure-Rust rustfft, so <code>approx_type = "fft"</code>, <code>"fft_3k"</code> and <code>"fft_spline"</code> work everywhere.</p>
 </div>
 <div class="section level3">
 <h3 id="mlx-on-apple-silicon">MLX on Apple Silicon<a class="anchor" aria-label="anchor" href="#mlx-on-apple-silicon"></a>
@@ -209,19 +211,19 @@
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>BIXVERSE_GPU_MLX <span class="op">=</span> <span class="st">"true"</span><span class="op">)</span></span>
 <span><span class="co"># MLX_C_PREFIX if mlx-c is not under /opt/homebrew</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"https://github.com/GregorLueg/bixverse.gpu"</span><span class="op">)</span></span></code></pre></div>
-<p>This needs a source build, the r-universe binaries are WGPU only. Check with <code><a href="reference/mlx_available.html">mlx_available()</a></code>. Functions with an MLX path then take <code>backend = "mlx"</code>: PCA, kNN graphs, Harmony, SEACells, NMF, UMAP, tSNE, PHATE and the correlations. MLX runs in fp32 only. Everything else stays on WGPU.</p>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"https://github.com/bixverse/bixverse.gpu"</span><span class="op">)</span></span></code></pre></div>
+<p>This needs a source build, the r-universe binaries are WGPU only. Check with <code><a href="reference/mlx_available.html">mlx_available()</a></code>. Functions with an MLX path then take <code>backend = "mlx"</code>: PCA, kNN graphs, fast clustering, Harmony, SEACells, NMF, UMAP, densMAP, tSNE, anchor UMAP and tSNE, PHATE and the correlations. MLX runs in fp32 only. Everything else stays on WGPU.</p>
 </div>
 <div class="section level3">
 <h3 id="older-intel-macs">Older Intel Macs<a class="anchor" aria-label="anchor" href="#older-intel-macs"></a>
 </h3>
-<p>Likely not a good time. A Mac without a native GPU that Metal can drive properly, such as a macOS VM with a paravirtualised GPU, may advertise subgroup (plane) operations and then silently drop every kernel that uses them. The macos-15-intel GitHub runners do exactly that. NEBULA and Bonsai check for this and refuse to run; other methods pass CI on those runners, but treat results on such a machine with suspicion and compare against the CPU version in <code>bixverse</code>.</p>
+<p>Likely not a good time. A Mac without a native GPU that Metal can drive properly, such as a macOS VM with a paravirtualised GPU, may advertise subgroup (plane) operations and then silently drop every kernel that uses them. The macos-15-intel GitHub runners do exactly that. NEBULA, Bonsai and the GPU Leiden and Louvain check for this and refuse to run; other methods pass CI on those runners, but treat results on such a machine with suspicion and compare against the CPU version in <code>bixverse</code>.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="where-to-start">Where to start<a class="anchor" aria-label="anchor" href="#where-to-start"></a>
 </h2>
-<p>The <a href="https://gregorlueg.github.io/bixverse.gpu/">package website</a> is the main entry point. The <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html">single cell article</a> is the obvious first stop: it runs the standard workflow with the GPU versions swapped in. What changed in each release: <a href="https://gregorlueg.github.io/bixverse.gpu/news/index.html">the changelog</a>.</p>
+<p>The <a href="https://bixverse.github.io/bixverse.gpu/">package website</a> is the main entry point. The <a href="https://bixverse.github.io/bixverse.gpu/articles/gpu_single_cell.html">single cell article</a> is the obvious first stop: it runs the standard workflow with the GPU versions swapped in. What changed in each release: <a href="https://bixverse.github.io/bixverse.gpu/news/index.html">the changelog</a>.</p>
 <p>Working with an LLM coding agent? <code><a href="reference/install_agent_skill_gpu.html">install_agent_skill_gpu()</a></code> drops a skill into your agent set up so it stops guessing at the API.</p>
 </div>
 <div class="section level2">
@@ -234,7 +236,8 @@
 <li><label><input type="checkbox" checked>Sparse SVD for single cells (exact block Lanczos and randomised)</label></li>
 <li><label><input type="checkbox" checked>GPU-accelerated Harmony, fastMNN and BBKNN batch correction (single cells)</label></li>
 <li><label><input type="checkbox" checked>GPU-accelerated correlations (Spearman and Pearson)</label></li>
-<li><label><input type="checkbox" checked>GPU-accelerated UMAP, tSNE and PHATE embedding generation</label></li>
+<li><label><input type="checkbox" checked>GPU-accelerated UMAP, densMAP, tSNE and PHATE embedding generation</label></li>
+<li><label><input type="checkbox" checked>Anchor UMAP and anchor tSNE on the GPU</label></li>
 <li><label><input type="checkbox" checked>SCENIC with GPU-accelerated ExtraTrees and random forest learners</label></li>
 <li><label><input type="checkbox" checked>GPU-accelerated SEACells meta cell generation</label></li>
 <li><label><input type="checkbox" checked>Scrublet with GPU acceleration</label></li>
@@ -247,10 +250,22 @@
 <li><label><input type="checkbox" checked><del>More vignettes on some of the implemented functions.</del> Got a bit better.</label></li>
 </ul>
 <p>If you have some other ideas, please feel free to open an issue.</p>
-<p><em>Last update to the read-me: 09.11.2026</em></p>
+<p><em>Last update to the read-me: 30.12.2026</em></p>
+<hr>
+<p align="center">
+<a href="https://github.com/bixverse" class="external-link"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png"><img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240"></picture></a>
+</p>
 </div>
 </div>
-  </main><aside class="col-md-3"><div class="license">
+  </main><aside class="col-md-3"><div class="links">
+<h2 data-toc-skip>Links</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/bixverse/bixverse.gpu/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/bixverse/bixverse.gpu/issues" class="external-link">Report a bug</a></li>
+</ul>
+</div>
+
+<div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li><a href="LICENSE.html">Full license</a></li>

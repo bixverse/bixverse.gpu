@@ -54,12 +54,12 @@ parametric_umap(
 - nn_params:
 
   Named list. Nearest neighbour parameters, see
-  [`params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - parametric_umap_params:
 
   Named list. Parametric UMAP parameters, see
-  [`params_parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_parametric_umap.md).
+  [`params_parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/params_parametric_umap.md).
 
 - use_gpu:
 

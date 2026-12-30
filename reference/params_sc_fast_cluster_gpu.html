@@ -9,7 +9,7 @@ clustering coarsens the cells with k-means, builds a graph over the centroids
 and runs Louvain or Leiden on it. The community of each centroid is handed
 back to its cells. Only the k-means (and the cell-mediated top-m search) run
 on the GPU. The mini-batch k-means knobs are gone: the GPU k-means is e-means
-or full-batch Lloyd's."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+or full-batch Lloyd's."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +17,7 @@ or full-batch Lloyd's."><meta property="og:image" content="https://gregorlueg.gi
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,7 @@ or full-batch Lloyd's."><meta property="og:image" content="https://gregorlueg.gi
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -58,12 +58,12 @@ or full-batch Lloyd's."><meta property="og:image" content="https://gregorlueg.gi
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Default parameters for GPU fast clustering</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/params-generated.R" class="external-link"><code>R/params-generated.R</code></a></small>
       <div class="d-none name"><code>params_sc_fast_cluster_gpu.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart to <code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.html" class="external-link">bixverse::params_sc_fast_cluster()</a></code>. Fast
+    <p>GPU counterpart to <code><a href="https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.html" class="external-link">bixverse::params_sc_fast_cluster()</a></code>. Fast
 clustering coarsens the cells with k-means, builds a graph over the centroids
 and runs Louvain or Leiden on it. The community of each centroid is handed
 back to its cells. Only the k-means (and the cell-mediated top-m search) run
@@ -167,8 +167,9 @@ Only used if <code>cell_mediated = FALSE</code>. Defaults to <code>15L</code>.</
 
 <dt id="arg-centroid-graph">centroid_graph<a class="anchor" aria-label="anchor" href="#arg-centroid-graph"></a></dt>
 <dd><p>List. Optional overrides for how the centroid kNN is
-turned into a graph. See <code><a href="https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.html" class="external-link">bixverse::params_knn_graph_defaults()</a></code>. Only used
-if <code>cell_mediated = FALSE</code>. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+turned into a graph. See <code><a href="https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.html" class="external-link">bixverse::params_knn_graph_defaults()</a></code>. Only used
+if <code>cell_mediated = FALSE</code>. Unknown elements are an error. Defaults to
+<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
@@ -195,8 +196,8 @@ iteration gains no more than this in modularity. Defaults to <code>0.0</code>.</
 <dt id="arg-local-moving">local_moving<a class="anchor" aria-label="anchor" href="#arg-local-moving"></a></dt>
 <dd><p>String or <code>NULL</code>. <code>"queue"</code> is Traag's sequential queue.
 <code>"coloured"</code> moves the nodes of one colour class in parallel, which only
-kicks in on larger levels of the graph. <code>NULL</code> is <code>"queue"</code> for Leiden and
-<code>"coloured"</code> for Louvain. Defaults to <code>NULL</code>.</p></dd>
+kicks in on larger levels of the graph. <code>NULL</code> is <code>"coloured"</code>. Defaults to
+<code>NULL</code>.</p></dd>
 
 
 <dt id="arg-node-order">node_order<a class="anchor" aria-label="anchor" href="#arg-node-order"></a></dt>
@@ -261,8 +262,8 @@ Defaults to <code>0.01</code>.</p></li>
 iteration gains no more than this in modularity. Defaults to <code>0.0</code>.</p></li>
 <li><p>local_moving - String or <code>NULL</code>. <code>"queue"</code> is Traag's sequential
 queue. <code>"coloured"</code> moves the nodes of one colour class in parallel, which
-only kicks in on larger levels of the graph. <code>NULL</code> is <code>"queue"</code> for Leiden
-and <code>"coloured"</code> for Louvain. Defaults to <code>NULL</code>.</p></li>
+only kicks in on larger levels of the graph. <code>NULL</code> is <code>"coloured"</code>.
+Defaults to <code>NULL</code>.</p></li>
 <li><p>node_order - String or <code>NULL</code>. Visit order of the queue, <code>"bfs"</code>
 (sweep in BFS order from a random start) or <code>"shuffle"</code> (as igraph). <code>NULL</code>
 is <code>"bfs"</code> for Leiden and <code>"shuffle"</code> for Louvain. Defaults to <code>NULL</code>.</p></li>

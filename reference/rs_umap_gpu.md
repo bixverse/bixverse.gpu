@@ -55,9 +55,9 @@ rs_umap_gpu(
 - backend:
 
   String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and the
-  `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
-  MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md));
+  `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+  backend, see
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md));
   CPU optimisers stay on the CPU.
 
 - verbose:

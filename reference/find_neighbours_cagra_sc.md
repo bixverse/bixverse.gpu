@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 CAGRA now sits behind
-[`find_neighbours_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md)
+[`find_neighbours_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md)
 as `knn_method = "cagra"`, the graph without the beam search as
 `knn_method = "nndescent"`.
 
@@ -44,9 +44,9 @@ find_neighbours_cagra_sc(
 - cagra_params:
 
   List. Output of the deprecated
-  [`params_sc_cagra()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_cagra.md),
+  [`params_sc_cagra()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_cagra.md),
   or
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - extract_knn:
 
@@ -56,7 +56,7 @@ find_neighbours_cagra_sc(
 - graph_params:
 
   List. Output of
-  [`bixverse::params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.html).
+  [`bixverse::params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.html).
 
 - seed:
 

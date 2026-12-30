@@ -1,9 +1,9 @@
 # GPU NEBULA implementation
 
 Shared body of the
-[`nebula_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/nebula_gpu_sc.md)
+[`nebula_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/nebula_gpu_sc.md)
 methods. Mirrors the CPU
-[`bixverse::nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.html)
+[`bixverse::nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.html)
 method step for step and only swaps the Rust call.
 
 ## Usage
@@ -70,7 +70,7 @@ method step for step and only swaps the Rust call.
 - nebula_params:
 
   A list, see
-  [`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md).
+  [`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md).
   The list has the following parameters:
 
   - nebula_method - String. One of `c("ln", "hl")`.

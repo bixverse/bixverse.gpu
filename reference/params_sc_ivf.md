@@ -4,7 +4,7 @@
 
 The CAGRA, IVF and exhaustive GPU searches share one parameter wrapper
 now, see
-[`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+[`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 ## Usage
 
@@ -54,4 +54,4 @@ params_sc_ivf(
 ## Value
 
 A list with the parameters, as returned by
-[`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+[`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).

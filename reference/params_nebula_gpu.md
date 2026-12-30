@@ -1,7 +1,7 @@
 # Wrapper function for parameters for GPU NEBULA
 
 GPU counterpart to
-[`bixverse::params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.html).
+[`bixverse::params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.html).
 Same knobs and defaults, minus `reml`: the device fit does not implement
 it. Stage two of NEBULA, the per-gene penalised fits, runs in `f32` on
 the device and is finished on the host in `f64`, so the estimates sit

@@ -21,12 +21,12 @@ Those operate on a `(k * n_runs) x dim` matrix with `k * n_runs` in the
 hundreds, so they are nowhere near the solve in cost and porting them
 would buy nothing.
 
-So where does the GPU actually help? Not too much in a single fit. It
-helps when the same matrix serves many solves, because `V` uploads once
-and every restart and every rank reuses it. On the CPU each of those
-solves pays full memory traffic over `V` again. The k sweep is
-`length(k_range) * n_runs` solves over one matrix, which is exactly that
-shape.
+So where does the GPU actually help? Not on a data set this small. The
+CPU solver shares its passes over the sparse matrix between random
+restarts, and on the 7k cells below it beats the GPU, k sweep included.
+The GPU uploads `V` once and every restart and every rank reuses it, but
+the solves still run one after the other. Time both on your own data
+before you commit to one.
 
 One limit to know up front: the kernels tier their workgroup width by
 rank and stop at 128. Ask for more and you get an error pointing you at
@@ -35,20 +35,14 @@ the CPU version, not a silent fallback.
 The params, the result classes and everything downstream are identical
 to the CPU versions. If you have not seen those, read the [bixverse
 bag-of-genes
-vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html)
+vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html)
 first.
 
 ``` r
 
 library(bixverse)
-#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
-#> 
-#> Attaching package: 'data.table'
-#> The following object is masked from 'package:base':
-#> 
-#>     %notin%
 library(ggplot2)
 library(magrittr)
 ```
@@ -115,7 +109,7 @@ at a guessed rank tells you very little. Consensus NMF ([Kotliar et al.,
 the fit many times from different random starts and asking which
 programmes keep coming back.
 
-[`nmf_k_sweep_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/nmf_k_sweep_gpu_sc.md)
+[`nmf_k_sweep_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/nmf_k_sweep_gpu_sc.md)
 does that across a range of ranks and reports stability (mean silhouette
 of the consensus clusters) against reconstruction error. It keeps no
 factors, so a wide range stays cheap in memory.
@@ -140,17 +134,17 @@ k_sweep
 #> 
 #>         k stability best_error median_error consensus_failed n_dropped
 #>     <int>     <num>      <num>        <num>           <lgcl>     <int>
-#>  1:     2 0.9999074  0.3695180    0.3695298            FALSE         0
-#>  2:     3 0.9997739  0.3529084    0.3529181            FALSE         0
-#>  3:     4 0.9981308  0.3429480    0.3429649            FALSE         0
-#>  4:     5 0.8105257  0.3362942    0.3364994            FALSE         0
-#>  5:     6 0.9433474  0.3297758    0.3298199            FALSE         0
-#>  6:     7 0.9679049  0.3257549    0.3258371            FALSE         0
-#>  7:     8 0.7929394  0.3229806    0.3230735            FALSE         0
-#>  8:     9 0.7706479  0.3205608    0.3211990            FALSE         0
-#>  9:    10 0.7968426  0.3183015    0.3190761            FALSE         0
-#> 10:    11 0.7590671  0.3166317    0.3168206            FALSE         0
-#> 11:    12 0.7575822  0.3143749    0.3149247            FALSE         0
+#>  1:     2 0.9999020  0.3695226    0.3695333            FALSE         0
+#>  2:     3 0.9998209  0.3529078    0.3529104            FALSE         0
+#>  3:     4 0.9985985  0.3429554    0.3429623            FALSE         0
+#>  4:     5 0.8979502  0.3362686    0.3365021            FALSE         0
+#>  5:     6 0.9954528  0.3297760    0.3298237            FALSE         0
+#>  6:     7 0.9577386  0.3257433    0.3258173            FALSE         0
+#>  7:     8 0.7974864  0.3229410    0.3231158            FALSE         0
+#>  8:     9 0.8605245  0.3205568    0.3206073            FALSE         0
+#>  9:    10 0.7848963  0.3182429    0.3190728            FALSE         0
+#> 10:    11 0.6931589  0.3162440    0.3169038            FALSE         0
+#> 11:    12 0.8460070  0.3143484    0.3146916            FALSE         0
 #>     n_empty_clusters n_converged
 #>                <int>       <int>
 #>  1:                0          10
@@ -217,7 +211,7 @@ nmf_res
 #>   Preprocessing:    none
 ```
 
-[`get_stability()`](https://gregorlueg.github.io/bixverse/reference/get_stability.html)
+[`get_stability()`](https://bixverse.github.io/bixverse/reference/get_stability.html)
 gives you the diagnostics behind the fit: the mean silhouette, the
 relative reconstruction errors, and a row per pooled component recording
 where it landed.
@@ -232,13 +226,13 @@ nmf_diag$stability
 nmf_diag$cluster_sizes
 #>    cluster     n
 #>      <int> <int>
-#> 1:       1    21
+#> 1:       1    17
 #> 2:       2    20
-#> 3:       3    22
-#> 4:       4    20
+#> 3:       3    20
+#> 4:       4    21
 #> 5:       5    20
-#> 6:       6    17
-#> 7:       7    20
+#> 6:       6    20
+#> 7:       7    22
 ```
 
 With 20 restarts, a cluster of 20 is a programme every run found. A thin
@@ -258,16 +252,16 @@ names(top_genes) <- colnames(w_mat)
 
 top_genes[1:3]
 #> $comp_01
-#>  [1] "EEF1A1" "RPL13"  "RPL13A" "RPS23"  "RPS3"   "RPS24"  "RPS6"   "RPL19" 
-#>  [9] "RPL28"  "RPS19" 
+#>  [1] "NEGR1"      "MED13L"     "TCF4"       "AFF3"       "MIR181A1HG"
+#>  [6] "PLCB1"      "FCHSD2"     "IGLL1"      "GAB2"       "SDK2"      
 #> 
 #> $comp_02
-#>  [1] "NKAIN2"  "MEIS1"   "EEF1A1"  "RPL13"   "PLXDC2"  "ZNF385D" "INPP4B" 
-#>  [8] "RPL13A"  "CALN1"   "RPS23"  
+#>  [1] "MIR924HG"  "TUBA1B"    "DIAPH3"    "TUBB"      "ATAD2"     "CENPP"    
+#>  [7] "H2AFZ"     "BRIP1"     "HMGB2"     "LINC01572"
 #> 
 #> $comp_03
-#>  [1] "EEF1A1"  "RPL13A"  "RPL13"   "ZNF385D" "RPS23"   "RPS6"    "RPS3"   
-#>  [8] "PTMA"    "RPL19"   "RPS3A"
+#>  [1] "MPO"    "LRMDA"  "ATP8B4" "FNDC3B" "KCNQ5"  "ZEB2"   "PLCB1"  "AZU1"  
+#>  [9] "FHIT"   "DIAPH2"
 ```
 
 `H` is `k x cells`, so the activations drop straight onto an embedding
@@ -282,21 +276,21 @@ dim(h_mat)
 
 round(h_mat[1:3, 1:4], 3)
 #>         cd34_multiome_rep1#AAACAGCCACTCGCTC-1
-#> comp_01                                20.415
-#> comp_02                                 2.704
-#> comp_03                                 3.808
+#> comp_01                                 0.307
+#> comp_02                                 8.563
+#> comp_03                                 5.210
 #>         cd34_multiome_rep1#AAACAGCCACTGACCG-1
-#> comp_01                                 0.000
-#> comp_02                                 3.723
-#> comp_03                                 0.000
+#> comp_01                                 7.769
+#> comp_02                                 3.437
+#> comp_03                                15.971
 #>         cd34_multiome_rep1#AAACAGCCATAATCAC-1
-#> comp_01                                10.005
-#> comp_02                                15.651
-#> comp_03                                 2.624
+#> comp_01                                 0.000
+#> comp_02                                 1.223
+#> comp_03                                 1.356
 #>         cd34_multiome_rep1#AAACATGCAAATTCGT-1
-#> comp_01                                 7.716
-#> comp_02                                15.219
-#> comp_03                                 0.000
+#> comp_01                                 3.230
+#> comp_02                                 0.000
+#> comp_03                                 1.062
 ```
 
 ## CPU versus GPU
@@ -335,8 +329,8 @@ data.table(
 )[, speed_up := round(seconds[1] / seconds, 2)][]
 #>    version seconds speed_up
 #>     <char>   <num>    <num>
-#> 1:     CPU   16.93     1.00
-#> 2:     GPU    5.60     3.02
+#> 1:     CPU    1.17     1.00
+#> 2:     GPU    5.59     0.21
 ```
 
 Do the two agree? Not bit for bit, and they cannot: f32 GEMM on the
@@ -357,12 +351,11 @@ data.table(
 #> 2:     GPU   0.32578    0.9023
 ```
 
-One thing to keep in mind about the restarts: on the CPU they run across
-cores, on the GPU they run one after the other on a single device. So
-the GPU is giving up the easiest parallelism there is and still has to
-win on the solve itself. That is also why the k sweep flatters it more
-than a single consensus fit does: more solves over the same resident
-matrix, and no extra upload for any of them.
+The CPU wins here, and clearly. Its restarts run across cores and share
+their passes over the counts; on the GPU they run one after the other on
+a single device. The k sweep doesn’t rescue it either: on these cells
+the CPU is faster there as well. We haven’t measured where, or if,
+larger data flips this.
 
 ## Meta cells
 
@@ -370,7 +363,7 @@ Everything above dispatches on `MetaCells` too, with the same generics.
 Meta cells are the path where consensus NMF is genuinely affordable,
 since a few thousand aggregates instead of a few hundred thousand cells
 makes `n_runs = 50` unremarkable. See the [SEACells
-vignette](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_metacells.md)
+vignette](https://bixverse.github.io/bixverse.gpu/articles/gpu_metacells.md)
 for getting there.
 
 ``` r
@@ -390,12 +383,12 @@ mc_nmf <- consensus_nmf_gpu_sc(
 
 ## What is next
 
-The consensus step is now the floor on how fast this can get. Once the
-solves move to the device, the pooling and the k-means start showing up
-in the profile at large `n_runs`, and clustering in cell space
-(`consensus_target = "w"`) is the pathological case: it pools a dense
-`(k * n_runs) x n_cells` matrix and runs an exhaustive cosine search
-over it. That one is worth porting.
+Sharing passes between restarts on the device, as the CPU solver does,
+is the obvious gap. After that comes the consensus step: the pooling and
+the k-means start showing up in the profile at large `n_runs`, and
+clustering in cell space (`consensus_target = "w"`) is the pathological
+case: it pools a dense `(k * n_runs) x n_cells` matrix and runs an
+exhaustive cosine search over it. That one is worth porting.
 
 The rank cap at 128 is a workgroup-tiering limit rather than anything
 fundamental. It has not bitten in practice, since a 128-programme

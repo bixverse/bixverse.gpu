@@ -7,7 +7,7 @@ knn_backend."><meta property="og:description" content="GPU counterpart to bixver
 differences from the CPU list. The pca sub-list is gone: the GPU SVD is
 always randomised, so svd_solver has nothing to switch and no_pcs is a
 plain argument. And the kNN block is backend dependent, see
-knn_backend."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+knn_backend."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ knn_backend."><meta property="og:image" content="https://gregorlueg.github.io/bi
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@ knn_backend."><meta property="og:image" content="https://gregorlueg.github.io/bi
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -56,12 +56,12 @@ knn_backend."><meta property="og:image" content="https://gregorlueg.github.io/bi
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Wrapper function for GPU Scrublet doublet detection parameters</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/param_constructors.R" class="external-link"><code>R/param_constructors.R</code></a></small>
       <div class="d-none name"><code>params_scrublet_gpu.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart to <code><a href="https://gregorlueg.github.io/bixverse/reference/params_scrublet.html" class="external-link">bixverse::params_scrublet()</a></code>. Two
+    <p>GPU counterpart to <code><a href="https://bixverse.github.io/bixverse/reference/params_scrublet.html" class="external-link">bixverse::params_scrublet()</a></code>. Two
 differences from the CPU list. The <code>pca</code> sub-list is gone: the GPU SVD is
 always randomised, so <code>svd_solver</code> has nothing to switch and <code>no_pcs</code> is a
 plain argument. And the kNN block is backend dependent, see
@@ -119,12 +119,12 @@ search. Defaults to <code>100L</code>.</p></dd>
 
 <dt id="arg-normalisation">normalisation<a class="anchor" aria-label="anchor" href="#arg-normalisation"></a></dt>
 <dd><p>List. Optional overrides. See
-<code><a href="https://gregorlueg.github.io/bixverse/reference/params_norm_doublets_defaults.html" class="external-link">bixverse::params_norm_doublets_defaults()</a></code> for the available parameters:
+<code><a href="https://bixverse.github.io/bixverse/reference/params_norm_doublets_defaults.html" class="external-link">bixverse::params_norm_doublets_defaults()</a></code> for the available parameters:
 <code>log_transform</code>, <code>mean_center</code>, <code>normalise_variance</code>, <code>target_size</code>.</p></dd>
 
 
 <dt id="arg-hvg">hvg<a class="anchor" aria-label="anchor" href="#arg-hvg"></a></dt>
-<dd><p>List. Optional overrides. See <code><a href="https://gregorlueg.github.io/bixverse/reference/params_hvg_defaults.html" class="external-link">bixverse::params_hvg_defaults()</a></code>
+<dd><p>List. Optional overrides. See <code><a href="https://bixverse.github.io/bixverse/reference/params_hvg_defaults.html" class="external-link">bixverse::params_hvg_defaults()</a></code>
 for the available parameters: <code>min_gene_var_pctl</code>, <code>hvg_method</code>,
 <code>loess_span</code>, <code>clip_max</code>, <code>n_bins</code>, <code>binning_strategy</code>.</p></dd>
 
@@ -140,7 +140,7 @@ that is <code>(1 + sim_doublet_ratio) * n_cells</code> rows tall.</p></dd>
 <dt id="arg-knn">knn<a class="anchor" aria-label="anchor" href="#arg-knn"></a></dt>
 <dd><p>List. Optional overrides for the kNN block. Validated against
 <code><a href="params_knn_gpu_defaults.html">params_knn_gpu_defaults()</a></code> when <code>knn_backend = "gpu"</code> and against
-<code><a href="https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.html" class="external-link">bixverse::params_knn_defaults()</a></code> when <code>knn_backend = "cpu"</code>. Unknown keys
+<code><a href="https://bixverse.github.io/bixverse/reference/params_knn_defaults.html" class="external-link">bixverse::params_knn_defaults()</a></code> when <code>knn_backend = "cpu"</code>. Unknown keys
 are an error, not a silent pass-through. Defaults to <code>list(k = 0L)</code>, which
 asks Rust to pick <code>k</code>.</p></dd>
 

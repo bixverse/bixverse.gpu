@@ -1,7 +1,7 @@
 # Wrapper function for GPU Scrublet doublet detection parameters
 
 GPU counterpart to
-[`bixverse::params_scrublet()`](https://gregorlueg.github.io/bixverse/reference/params_scrublet.html).
+[`bixverse::params_scrublet()`](https://bixverse.github.io/bixverse/reference/params_scrublet.html).
 Two differences from the CPU list. The `pca` sub-list is gone: the GPU
 SVD is always randomised, so `svd_solver` has nothing to switch and
 `no_pcs` is a plain argument. And the kNN block is backend dependent,
@@ -58,14 +58,14 @@ params_scrublet_gpu(
 - normalisation:
 
   List. Optional overrides. See
-  [`bixverse::params_norm_doublets_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_norm_doublets_defaults.html)
+  [`bixverse::params_norm_doublets_defaults()`](https://bixverse.github.io/bixverse/reference/params_norm_doublets_defaults.html)
   for the available parameters: `log_transform`, `mean_center`,
   `normalise_variance`, `target_size`.
 
 - hvg:
 
   List. Optional overrides. See
-  [`bixverse::params_hvg_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_defaults.html)
+  [`bixverse::params_hvg_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_defaults.html)
   for the available parameters: `min_gene_var_pctl`, `hvg_method`,
   `loess_span`, `clip_max`, `n_bins`, `binning_strategy`.
 
@@ -80,9 +80,9 @@ params_scrublet_gpu(
 - knn:
 
   List. Optional overrides for the kNN block. Validated against
-  [`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
+  [`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
   when `knn_backend = "gpu"` and against
-  [`bixverse::params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.html)
+  [`bixverse::params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.html)
   when `knn_backend = "cpu"`. Unknown keys are an error, not a silent
   pass-through. Defaults to `list(k = 0L)`, which asks Rust to pick `k`.
 

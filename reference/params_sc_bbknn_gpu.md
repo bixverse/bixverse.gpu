@@ -1,9 +1,9 @@
 # Wrapper function for the GPU BBKNN parameters
 
 GPU counterpart to
-[`bixverse::params_sc_bbknn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bbknn.html).
+[`bixverse::params_sc_bbknn()`](https://bixverse.github.io/bixverse/reference/params_sc_bbknn.html).
 Same BBKNN knobs, but the kNN block is the GPU one, see
-[`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md).
+[`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md).
 
 ## Usage
 
@@ -45,7 +45,7 @@ params_sc_bbknn_gpu(
 - knn:
 
   List. Optional overrides for the kNN block. See
-  [`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
+  [`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
   for the available elements. Without `k`. Unknown elements are an
   error. Defaults to [`list()`](https://rdrr.io/r/base/list.html).
 
@@ -70,7 +70,7 @@ A named list with the following elements:
   implementation. Defaults to `NULL`.
 
 - The elements of
-  [`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md),
+  [`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md),
   overridden by `knn`, spliced in at this position.
 
 ## Details

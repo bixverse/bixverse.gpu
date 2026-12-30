@@ -12,7 +12,8 @@ Pull an embedding out of a single cell object for a GPU kNN search
 
 - object:
 
-  `SingleCells` (or `SingleCellsMultiModal`) class.
+  `SingleCells`, `SingleCellsSubset`, `MetaCells` or
+  `SingleCellsMultiModal` class.
 
 - embd_to_use:
 

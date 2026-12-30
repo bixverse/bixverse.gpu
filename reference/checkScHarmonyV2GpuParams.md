@@ -1,7 +1,7 @@
 # Check Harmony v2 GPU params
 
 Checkmate extension for the output of
-[`params_sc_harmony_v2_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_harmony_v2_gpu.md).
+[`params_sc_harmony_v2_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_harmony_v2_gpu.md).
 
 ## Usage
 

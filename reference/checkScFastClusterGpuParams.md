@@ -1,7 +1,7 @@
 # Check GPU fast clustering params
 
 Checkmate extension for the output of
-[`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
+[`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
 
 ## Usage
 

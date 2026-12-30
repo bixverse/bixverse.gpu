@@ -2,7 +2,7 @@
 
 **\[experimental\]** Wraps the GPU PHATE in manifolds-rs. This version
 takes a pre-computed kNN graph, please see
-[`new_nearest_neighbour()`](https://gregorlueg.github.io/manifoldsR/reference/new_nearest_neighbour.html).
+[`new_nearest_neighbour()`](https://bixverse.github.io/manifoldsR/reference/new_nearest_neighbour.html).
 Neighbours past `k` join the kernel while their affinity clears
 `thresh`, so the graph should be `6 * k + 5` wide. Spectral landmark
 selection still runs on the GPU.
@@ -55,7 +55,7 @@ rs_phate_from_knn_gpu(
   String. `"wgpu"` or `"mlx"`. `"mlx"` runs the spectral landmark
   selection on MLX (Apple Silicon, needs a build with the MLX backend,
   see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
 
 - verbose:
 

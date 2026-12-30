@@ -1,7 +1,7 @@
 # Run fastMNN on the GPU
 
 GPU counterpart of
-[`bixverse::fast_mnn_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html),
+[`bixverse::fast_mnn_sc()`](https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html),
 implementing the fast mutual nearest neighbour correction from
 Haghverdi, et al. Batches are merged one after the other: MNN pairs
 between the merged block and the next batch give correction vectors,
@@ -39,7 +39,7 @@ fast_mnn_gpu_sc(
 - fastmnn_params:
 
   List. Output of
-  [`params_sc_fastmnn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md).
+  [`params_sc_fastmnn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fastmnn_gpu.md).
 
 - seed:
 
@@ -65,9 +65,9 @@ are shared with the CPU implementation.
 
 The PCA stored in the object is corrected as is. If you want the PCA on
 batch-aware HVGs, as
-[`bixverse::fast_mnn_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html)
+[`bixverse::fast_mnn_sc()`](https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html)
 can recompute it, run
-[`bixverse::find_hvg_batch_aware_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html)
+[`bixverse::find_hvg_batch_aware_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html)
 and the PCA first.
 
 Results match the CPU path with `knn_method = "exhaustive"` on both

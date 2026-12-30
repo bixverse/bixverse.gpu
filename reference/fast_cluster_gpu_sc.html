@@ -8,7 +8,8 @@ Only the k-means coarsening (and the cell-mediated top-m search) run on the
 GPU. The centroid graph and the community detection stay on the CPU, so the
 speedup tracks how much of the run k-means owns. That share grows with the
 cell count and with n_centroids. There is no km_type argument: the GPU
-k-means is full-batch Lloyd's and has no mini-batch path."><meta property="og:description" content="GPU counterpart of bixverse::fast_cluster_sc(). Coarsens the cells with
+k-means is e-means (mini-batch EMA updates, the default) or full-batch
+Lloyd's, see k_means_algorithm in params_sc_fast_cluster_gpu()."><meta property="og:description" content="GPU counterpart of bixverse::fast_cluster_sc(). Coarsens the cells with
 k-means on the chosen embedding, builds a graph over the centroids (a kNN
 graph or the cell-mediated graph), runs Louvain or Leiden on it and
 propagates the communities back to the cells. With n_seeds &amp;gt; 1 every
@@ -17,7 +18,8 @@ Only the k-means coarsening (and the cell-mediated top-m search) run on the
 GPU. The centroid graph and the community detection stay on the CPU, so the
 speedup tracks how much of the run k-means owns. That share grows with the
 cell count and with n_centroids. There is no km_type argument: the GPU
-k-means is full-batch Lloyd's and has no mini-batch path."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+k-means is e-means (mini-batch EMA updates, the default) or full-batch
+Lloyd's, see k_means_algorithm in params_sc_fast_cluster_gpu()."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -25,7 +27,7 @@ k-means is full-batch Lloyd's and has no mini-batch path."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +59,7 @@ k-means is full-batch Lloyd's and has no mini-batch path."><meta property="og:im
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -66,12 +68,12 @@ k-means is full-batch Lloyd's and has no mini-batch path."><meta property="og:im
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run fast clustering on a SingleCells object (GPU)</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_processing.R" class="external-link"><code>R/methods_sc_processing.R</code></a></small>
       <div class="d-none name"><code>fast_cluster_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.html" class="external-link">bixverse::fast_cluster_sc()</a></code>. Coarsens the cells with
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/fast_cluster_sc.html" class="external-link">bixverse::fast_cluster_sc()</a></code>. Coarsens the cells with
 k-means on the chosen embedding, builds a graph over the centroids (a kNN
 graph or the cell-mediated graph), runs Louvain or Leiden on it and
 propagates the communities back to the cells. With <code>n_seeds &gt; 1</code> every
@@ -80,7 +82,8 @@ resolution is run once per seed and stability statistics are returned.</p>
 GPU. The centroid graph and the community detection stay on the CPU, so the
 speedup tracks how much of the run k-means owns. That share grows with the
 cell count and with <code>n_centroids</code>. There is no <code>km_type</code> argument: the GPU
-k-means is full-batch Lloyd's and has no mini-batch path.</p>
+k-means is e-means (mini-batch EMA updates, the default) or full-batch
+Lloyd's, see <code>k_means_algorithm</code> in <code><a href="params_sc_fast_cluster_gpu.html">params_sc_fast_cluster_gpu()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -157,7 +160,8 @@ on Apple Silicon via MLX and needs a build with the MLX backend, see
 
 
 <dt id="arg-grid-search">grid_search<a class="anchor" aria-label="anchor" href="#arg-grid-search"></a></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_seeds</code>.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_seeds</code>, which
+wins if both are set.</p></dd>
 
 
 <dt id="arg-no-seeds">no_seeds<a class="anchor" aria-label="anchor" href="#arg-no-seeds"></a></dt>

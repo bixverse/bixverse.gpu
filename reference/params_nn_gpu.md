@@ -14,6 +14,7 @@ params_nn_gpu(
   n_tree = NULL,
   delta = 0.001,
   rho = NULL,
+  pipnn_r = NULL,
   beam_width = NULL,
   max_beam_iters = NULL,
   n_entry_points = NULL
@@ -64,23 +65,29 @@ params_nn_gpu(
   Numeric or `NULL`. NNDescent and CAGRA GPU: Sample rate for the
   descent. Defaults to `NULL`.
 
+- pipnn_r:
+
+  Integer or `NULL`. PiPNN: Maximum out-degree of the graph, which is
+  built on the CPU. If `NULL`, defaults to `32` on the Rust side.
+  Defaults to `NULL`.
+
 - beam_width:
 
-  Integer or `NULL`. CAGRA GPU: Beam width for beam search. If not
-  provided will be set to `max(c(k, node_degree_final, 16L)) * 2`.
-  Ignored by UMAP, tSNE and PHATE. Defaults to `NULL`.
+  Integer or `NULL`. CAGRA GPU and PiPNN: Beam width for beam search.
+  Picked on the Rust side from `k` and the graph degree if `NULL`.
+  Defaults to `NULL`.
 
 - max_beam_iters:
 
-  Integer or `NULL`. CAGRA GPU: Maximum number of beam search
+  Integer or `NULL`. CAGRA GPU and PiPNN: Maximum number of beam search
   iterations. If not provided, defaults to `3 * beam_width`. Ignored by
   UMAP, tSNE and PHATE. Defaults to `NULL`.
 
 - n_entry_points:
 
-  Integer or `NULL`. CAGRA GPU: Number of entry points for beam search.
-  If not provided, defaults to `8L`. Ignored by UMAP, tSNE and PHATE.
-  Defaults to `NULL`.
+  Integer or `NULL`. CAGRA GPU and PiPNN: Number of entry points for
+  beam search. If not provided, defaults to `8L`. Ignored by UMAP, tSNE
+  and PHATE. Defaults to `NULL`.
 
 ## Value
 
@@ -113,15 +120,18 @@ A named list with the following elements:
 - rho - Numeric or `NULL`. NNDescent and CAGRA GPU: Sample rate for the
   descent. Defaults to `NULL`.
 
-- beam_width - Integer or `NULL`. CAGRA GPU: Beam width for beam search.
-  If not provided will be set to
-  `max(c(k, node_degree_final, 16L)) * 2`. Ignored by UMAP, tSNE and
-  PHATE. Defaults to `NULL`.
+- pipnn_r - Integer or `NULL`. PiPNN: Maximum out-degree of the graph,
+  which is built on the CPU. If `NULL`, defaults to `32` on the Rust
+  side. Defaults to `NULL`.
 
-- max_beam_iters - Integer or `NULL`. CAGRA GPU: Maximum number of beam
-  search iterations. If not provided, defaults to `3 * beam_width`.
+- beam_width - Integer or `NULL`. CAGRA GPU and PiPNN: Beam width for
+  beam search. Picked on the Rust side from `k` and the graph degree if
+  `NULL`. Defaults to `NULL`.
+
+- max_beam_iters - Integer or `NULL`. CAGRA GPU and PiPNN: Maximum
+  number of beam search iterations. If not provided, defaults to
+  `3 * beam_width`. Ignored by UMAP, tSNE and PHATE. Defaults to `NULL`.
+
+- n_entry_points - Integer or `NULL`. CAGRA GPU and PiPNN: Number of
+  entry points for beam search. If not provided, defaults to `8L`.
   Ignored by UMAP, tSNE and PHATE. Defaults to `NULL`.
-
-- n_entry_points - Integer or `NULL`. CAGRA GPU: Number of entry points
-  for beam search. If not provided, defaults to `8L`. Ignored by UMAP,
-  tSNE and PHATE. Defaults to `NULL`.

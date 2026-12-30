@@ -7,7 +7,7 @@
 The [parametric UMAP](https://arxiv.org/abs/2009.12981) is an extension
 of the [UMAP](https://arxiv.org/abs/1802.03426) algorithm. Rust-based
 implementations with interface to R are available in
-[manifoldsR](https://gregorlueg.github.io/manifoldsR/articles/umap.html)
+[manifoldsR](https://bixverse.github.io/manifoldsR/articles/umap.html)
 for standard UMAP. This version here is the parametric UMAP and we will
 go into more detail what is different here compared to the “normal”
 version below.
@@ -78,7 +78,7 @@ test_labels <- cluster_data$membership[-train_idx]
 
 ### Fitting the model
 
-[`parametric_umap()`](https://gregorlueg.github.io/bixverse.gpu/reference/parametric_umap.md)
+[`parametric_umap()`](https://bixverse.github.io/bixverse.gpu/reference/parametric_umap.md)
 returns a `ParametricUmapModel` object that holds both the training
 embedding and the trained encoder (to note: the data is stored in the
 Rust kernel and handed around via a pointer). As this is small data, we

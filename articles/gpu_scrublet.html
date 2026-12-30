@@ -18,7 +18,8 @@
 <link href="gpu_scrublet_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="GPU-accelerated Scrublet">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +69,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -80,9 +81,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated Scrublet</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-30</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/vignettes/gpu_scrublet.qmd" class="external-link"><code>vignettes/gpu_scrublet.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -96,18 +97,12 @@
 <p>Scrublet (<a href="https://www.sciencedirect.com/science/article/pii/S2405471218304745" class="external-link">Wolock et al., 2019</a>) detects doublets by simulating them. It combines random pairs of observed cells into artificial doublets, projects observed and simulated cells into a shared PC space, builds a kNN graph over the lot, and scores each observed cell by how many of its neighbours are simulated doublets. Otsu’s method then cuts the score distribution into singlets and doublets.</p>
 <p>Three stages move to the GPU in <code><a href="../reference/scrublet_gpu_sc.html">scrublet_gpu_sc()</a></code>: the randomised sparse SVD of the observed cells, the projection of the simulated doublets into that PC space, and the kNN over the combined embedding. HVG selection, the doublet simulation itself, the kNN classifier and the Otsu threshold stay on the CPU.</p>
 <p>So the win is bounded by how much of the run those three own, and that share grows with cell count. The combined embedding is <code>(1 + sim_doublet_ratio) * n_cells</code> rows tall, and an exhaustive kNN over it is quadratic. At 5k cells the setup cost dominates and you will not see much. At 100k it gets painful on the CPU and the GPU starts to matter.</p>
-<p>If you have not seen the CPU version, read the <a href="https://gregorlueg.github.io/bixverse/articles/doublet_detection.html" class="external-link">bixverse doublet detection vignette</a> first. The result class and everything downstream of it are identical here.</p>
+<p>If you have not seen the CPU version, read the <a href="https://bixverse.github.io/bixverse/articles/doublet_detection.html" class="external-link">bixverse doublet detection vignette</a> first. The result class and everything downstream of it are identical here.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
-<span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     %notin%</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -122,19 +117,19 @@
 <p>PBMCs with demuxlet ground truth calls. Each barcode is classified as a singlet (<code>SNG</code>) or a doublet (<code>DBL</code>), so there is something real to score against.</p>
 <div class="cell">
 <details class="code-fold"><summary>Load the demuxlet PBMCs (click to expand)</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">doublet_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/download_demuxlet_pbmc.html" class="external-link">download_demuxlet_pbmc</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">doublet_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/download_demuxlet_pbmc.html" class="external-link">download_demuxlet_pbmc</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tempdir_doublet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"demuxlet_bixverse_gpu"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">tempdir_doublet</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">demuxlet_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fread.html" class="external-link">fread</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">doublet_path</span>, <span class="st">"demuxlet_calls.tsv"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_doublet</span><span class="op">)</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/SingleCells.html" class="external-link">SingleCells</a></span><span class="op">(</span>dir_data <span class="op">=</span> <span class="va">tempdir_doublet</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">mtx_io_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cell_ranger_params.html" class="external-link">get_cell_ranger_params</a></span><span class="op">(</span><span class="va">doublet_path</span><span class="op">)</span></span>
+<span><span class="va">mtx_io_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cell_ranger_params.html" class="external-link">get_cell_ranger_params</a></span><span class="op">(</span><span class="va">doublet_path</span><span class="op">)</span></span>
 <span><span class="va">mtx_io_params</span><span class="op">$</span><span class="va">cells_as_rows</span> <span class="op">&lt;-</span> <span class="cn">TRUE</span></span>
 <span></span>
-<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/load_mtx.html" class="external-link">load_mtx</a></span><span class="op">(</span></span>
+<span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/load_mtx.html" class="external-link">load_mtx</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  sc_mtx_io_param <span class="op">=</span> <span class="va">mtx_io_params</span></span>
 <span><span class="op">)</span></span>
@@ -206,11 +201,11 @@
 </div>
 </div>
 </div>
-<p>The result is bixverse’s <code>ScrubletRes</code>, not a GPU-specific class, so <code><a href="https://gregorlueg.github.io/bixverse/reference/get_data.html" class="external-link">get_data()</a></code>, <code><a href="https://gregorlueg.github.io/bixverse/reference/call_doublets_manual.html" class="external-link">call_doublets_manual()</a></code> and <code><a href="https://gregorlueg.github.io/bixverse/reference/add_sc_new_obs.html" class="external-link">add_sc_new_obs()</a></code> all work exactly as they do on the CPU path.</p>
+<p>The result is bixverse’s <code>ScrubletRes</code>, not a GPU-specific class, so <code><a href="https://bixverse.github.io/bixverse/reference/get_data.html" class="external-link">get_data()</a></code>, <code><a href="https://bixverse.github.io/bixverse/reference/call_doublets_manual.html" class="external-link">call_doublets_manual()</a></code> and <code><a href="https://bixverse.github.io/bixverse/reference/add_sc_new_obs.html" class="external-link">add_sc_new_obs()</a></code> all work exactly as they do on the CPU path.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">gpu_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">scrublet_gpu</span><span class="op">)</span></span>
-<span><span class="va">gpu_dt</span><span class="op">[</span>, <span class="va">Barcode</span> <span class="op">:=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cell_names.html" class="external-link">get_cell_names</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">gpu_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">scrublet_gpu</span><span class="op">)</span></span>
+<span><span class="va">gpu_dt</span><span class="op">[</span>, <span class="va">Barcode</span> <span class="op">:=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cell_names.html" class="external-link">get_cell_names</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">gpu_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">gpu_dt</span>, <span class="va">demuxlet_data</span>, by <span class="op">=</span> <span class="st">"Barcode"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">doublet_metrics</span><span class="op">(</span>predicted <span class="op">=</span> <span class="va">gpu_dt</span><span class="op">$</span><span class="va">doublet</span>, actual <span class="op">=</span> <span class="va">gpu_dt</span><span class="op">$</span><span class="va">Call</span><span class="op">)</span></span>
@@ -226,7 +221,7 @@
 </section><section class="level2"><h2 id="picking-a-knn-backend">Picking a kNN backend<a class="anchor" aria-label="anchor" href="#picking-a-knn-backend"></a>
 </h2>
 <p>The kNN over the combined embedding is the one stage where you get a real choice, and <code><a href="../reference/params_scrublet_gpu.html">params_scrublet_gpu()</a></code> exposes it through <code>knn_backend</code>.</p>
-<p><code>"gpu"</code> with <code>knn_method = "exhaustive"</code> is the default. It is exact, has no tuning knobs, and is the right answer here. <code>"ivf"</code> is approximate and was the quickest of the three in our sweep. <code>"nndescent"</code> is also on offer and you should mostly ignore it, for reasons below. Recall loss matters more here than it does elsewhere, because the doublet score is a neighbour count: drop neighbours and you bias every score downwards.</p>
+<p><code>"gpu"</code> with <code>knn_method = "exhaustive"</code> is the default. It is exact, has no tuning knobs, and is the right answer here. <code>"ivf"</code> is approximate and was the quickest of the three in our sweep. <code>"nndescent"</code> is also on offer and you should mostly ignore it, for reasons below. <code>"cagra"</code> and <code>"pipnn"</code> are accepted too, neither was part of the sweep below. Recall loss matters more here than it does elsewhere, because the doublet score is a neighbour count: drop neighbours and you bias every score downwards.</p>
 <p>The thing to understand is that Scrublet searches at a much higher <code>k</code> than you might expect. The embedding is <code>(1 + sim_doublet_ratio) * n_cells</code> rows tall, and <code>k = 0L</code> scales <code>k</code> by that same factor, so a 20k-cell run ends up searching at <code>k</code> around 175. That is the regime the backends disagree in. Timings at 20k cells and 30 PCs, whole Scrublet run:</p>
 <table class="table caption-top">
 <thead><tr class="header">
@@ -283,26 +278,26 @@
 <span>  knn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>knn_method <span class="op">=</span> <span class="st">"hnsw"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p><code>knn_backend = "cpu"</code> keeps the CPU indices (kmknn, HNSW, Annoy, NN-descent) while the SVD and the projection stay on the device. It costs a host round trip on a matrix that is <code>(1 + sim_doublet_ratio) * n_cells</code> rows tall, so it is there for reproducing a CPU run, not for speed.</p>
+<p><code>knn_backend = "cpu"</code> keeps the CPU indices (kmknn, HNSW, Annoy, NN-descent, PiPNN) while the SVD and the projection stay on the device. It costs a host round trip on a matrix that is <code>(1 + sim_doublet_ratio) * n_cells</code> rows tall, so it is there for reproducing a CPU run, not for speed.</p>
 <p>The two backends take different keys. <code>knn</code> is validated against whichever backend you named, and a key that belongs to the other one errors rather than being silently ignored:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/params_scrublet_gpu.html">params_scrublet_gpu</a></span><span class="op">(</span>knn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>m <span class="op">=</span> <span class="fl">32L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error in `params_scrublet_gpu()`:</span></span>
-<span><span class="co">#&gt; ! Unknown kNN parameter(s) for backend 'gpu': m. Allowed: k, knn_method, ann_dist, n_list, n_probe, graph_k, k_build, n_tree, delta, rho, refine_knn, beam_width, max_beam_iters, n_entry_points.</span></span></code></pre></div>
+<span><span class="co">#&gt; ! Unknown kNN parameter(s) for backend 'gpu': m. Allowed: k, knn_method, ann_dist, n_list, n_probe, graph_k, k_build, n_tree, delta, rho, refine_knn, pipnn_r, beam_width, max_beam_iters, n_entry_points.</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="cpu-versus-gpu">CPU versus GPU<a class="anchor" aria-label="anchor" href="#cpu-versus-gpu"></a>
 </h2>
 <p>Same object, same parameters, same seed.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cpu_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_scrublet.html" class="external-link">params_scrublet</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">cpu_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_scrublet.html" class="external-link">params_scrublet</a></span><span class="op">(</span></span>
 <span>  expected_doublet_rate <span class="op">=</span> <span class="fl">0.12</span>,</span>
 <span>  pca <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>no_pcs <span class="op">=</span> <span class="va">gpu_params</span><span class="op">$</span><span class="va">no_pcs</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cpu_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>  <span class="va">scrublet_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/scrublet_sc.html" class="external-link">scrublet_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">scrublet_cpu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/scrublet_sc.html" class="external-link">scrublet_sc</a></span><span class="op">(</span></span>
 <span>    object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>    scrublet_params <span class="op">=</span> <span class="va">cpu_params</span></span>
 <span>  <span class="op">)</span></span>
@@ -314,15 +309,15 @@
 <span><span class="op">)</span><span class="op">[</span>, <span class="va">speed_up</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">seconds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">seconds</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    version seconds speed_up</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;    &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU    0.64     1.00</span></span>
-<span><span class="co">#&gt; 2:     GPU    1.15     0.56</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU    0.56     1.00</span></span>
+<span><span class="co">#&gt; 2:     GPU    0.89     0.63</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="do-the-calls-agree">Do the calls agree?<a class="anchor" aria-label="anchor" href="#do-the-calls-agree"></a>
 </h2>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cpu_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">scrublet_cpu</span><span class="op">)</span></span>
-<span><span class="va">cpu_dt</span><span class="op">[</span>, <span class="va">Barcode</span> <span class="op">:=</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_cell_names.html" class="external-link">get_cell_names</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">cpu_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">scrublet_cpu</span><span class="op">)</span></span>
+<span><span class="va">cpu_dt</span><span class="op">[</span>, <span class="va">Barcode</span> <span class="op">:=</span> <span class="fu"><a href="https://bixverse.github.io/bixverse/reference/get_cell_names.html" class="external-link">get_cell_names</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">cpu_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">cpu_dt</span>, <span class="va">demuxlet_data</span>, by <span class="op">=</span> <span class="st">"Barcode"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cpu_metrics</span> <span class="op">&lt;-</span> <span class="fu">doublet_metrics</span><span class="op">(</span><span class="va">cpu_dt</span><span class="op">$</span><span class="va">doublet</span>, <span class="va">cpu_dt</span><span class="op">$</span><span class="va">Call</span><span class="op">)</span></span>

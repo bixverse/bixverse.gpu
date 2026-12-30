@@ -13,7 +13,7 @@ the combined embedding. HVG selection, doublet simulation, the kNN
 classifier and the Otsu threshold stay on the CPU, so the speedup tracks how
 much of the run the SVD and the kNN own. That share grows with cell count:
 the combined embedding is (1 + sim_doublet_ratio) * n_cells rows tall and
-an exhaustive kNN over it is quadratic."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+an exhaustive kNN over it is quadratic."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +21,7 @@ an exhaustive kNN over it is quadratic."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@ an exhaustive kNN over it is quadratic."><meta property="og:image" content="http
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -62,12 +62,12 @@ an exhaustive kNN over it is quadratic."><meta property="og:image" content="http
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Doublet detection with Scrublet on the GPU</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_processing.R" class="external-link"><code>R/methods_sc_processing.R</code></a></small>
       <div class="d-none name"><code>scrublet_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/scrublet_sc.html" class="external-link">bixverse::scrublet_sc()</a></code>. Three stages run
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/scrublet_sc.html" class="external-link">bixverse::scrublet_sc()</a></code>. Three stages run
 on the WGPU backend: the randomised sparse SVD of the observed cells, the
 projection of the simulated doublets into that PC space, and the kNN over
 the combined embedding. HVG selection, doublet simulation, the kNN

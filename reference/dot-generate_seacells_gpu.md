@@ -1,12 +1,12 @@
 # Shared implementation of the GPU SEACells generation
 
 Body behind both
-[`generate_seacells_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/generate_seacells_gpu_sc.md)
+[`generate_seacells_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/generate_seacells_gpu_sc.md)
 methods. Pulls the embedding and the cached kNN graph off the object,
 hands them to
-[`rs_seacells_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_seacells_gpu.md)
+[`rs_seacells_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_seacells_gpu.md)
 and wraps the result into a
-[`bixverse::MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.html).
+[`bixverse::MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.html).
 
 ## Usage
 
@@ -34,7 +34,7 @@ and wraps the result into a
 - seacell_params:
 
   List. Output of
-  [`bixverse::params_sc_seacells()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.html).
+  [`bixverse::params_sc_seacells()`](https://bixverse.github.io/bixverse/reference/params_sc_seacells.html).
   A list with the following items:
 
   - n_sea_cells - Number of SEA cells to detect.
@@ -64,7 +64,7 @@ and wraps the result into a
     archetype initialisation.
 
   - knn - List of kNN parameters. See
-    [`bixverse::params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.html)
+    [`bixverse::params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.html)
     for available parameters and their defaults.
 
 - embd_to_use:
@@ -98,7 +98,7 @@ and wraps the result into a
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the fit on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - .verbose:
 
@@ -109,4 +109,4 @@ and wraps the result into a
 ## Value
 
 A
-[`bixverse::MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.html).
+[`bixverse::MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.html).

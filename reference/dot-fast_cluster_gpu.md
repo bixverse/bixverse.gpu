@@ -1,12 +1,12 @@
 # Shared implementation of the GPU fast clustering
 
 Body behind both
-[`fast_cluster_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md)
+[`fast_cluster_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md)
 methods. Pulls the embedding off the object, resolves the `NULL`
 defaults of
-[`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md),
+[`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md),
 hands it to
-[`rs_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_fast_cluster_gpu.md)
+[`rs_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_fast_cluster_gpu.md)
 and wraps the result into a `SingleCellFastClusters` S3 object.
 
 ## Usage
@@ -51,7 +51,7 @@ and wraps the result into a `SingleCellFastClusters` S3 object.
 - fc_params:
 
   List. Output of
-  [`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
+  [`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
 
 - n_seeds:
 
@@ -70,7 +70,7 @@ and wraps the result into a `SingleCellFastClusters` S3 object.
 
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the k-means on Apple
   Silicon via MLX and needs a build with the MLX backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md).
 
 - n_centroids:
 
@@ -83,7 +83,7 @@ and wraps the result into a `SingleCellFastClusters` S3 object.
 
 - grid_search:
 
-  **\[deprecated\]** Use `n_seeds`.
+  **\[deprecated\]** Use `n_seeds`, which wins if both are set.
 
 - no_seeds:
 

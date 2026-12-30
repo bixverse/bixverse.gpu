@@ -1,10 +1,10 @@
 # Wrapper function for the GPU fastMNN parameters
 
 GPU counterpart to
-[`bixverse::params_sc_fastmnn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fastmnn.html).
+[`bixverse::params_sc_fastmnn()`](https://bixverse.github.io/bixverse/reference/params_sc_fastmnn.html).
 Same fastMNN knobs minus the PCA ones, since the GPU path corrects the
 PCA already stored in the object. The kNN block is the GPU one, see
-[`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md),
+[`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md),
 with `k` and `ann_dist` defaulting to the CPU values.
 
 ## Usage
@@ -28,7 +28,7 @@ params_sc_fastmnn_gpu(ndist = 3, cos_norm = TRUE, knn = list())
 - knn:
 
   List. Optional overrides for the kNN block. See
-  [`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
+  [`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md)
   for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
@@ -43,7 +43,7 @@ A named list with the following elements:
   distances. Defaults to `TRUE`.
 
 - The elements of
-  [`params_knn_gpu_defaults()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md),
+  [`params_knn_gpu_defaults()`](https://bixverse.github.io/bixverse.gpu/reference/params_knn_gpu_defaults.md),
   overridden by `knn`, spliced in at this position.
 
 ## Details

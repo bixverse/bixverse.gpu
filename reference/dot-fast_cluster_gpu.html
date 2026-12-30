@@ -5,7 +5,7 @@ it to rs_fast_cluster_gpu() and wraps the result into a
 SingleCellFastClusters S3 object."><meta property="og:description" content="Body behind both fast_cluster_gpu_sc() methods. Pulls the embedding off the
 object, resolves the NULL defaults of params_sc_fast_cluster_gpu(), hands
 it to rs_fast_cluster_gpu() and wraps the result into a
-SingleCellFastClusters S3 object."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+SingleCellFastClusters S3 object."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ SingleCellFastClusters S3 object."><meta property="og:image" content="https://gr
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ SingleCellFastClusters S3 object."><meta property="og:image" content="https://gr
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -54,7 +54,7 @@ SingleCellFastClusters S3 object."><meta property="og:image" content="https://gr
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Shared implementation of the GPU fast clustering</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_processing.R" class="external-link"><code>R/methods_sc_processing.R</code></a></small>
       <div class="d-none name"><code>dot-fast_cluster_gpu.Rd</code></div>
     </div>
 
@@ -139,7 +139,8 @@ on Apple Silicon via MLX and needs a build with the MLX backend, see
 
 
 <dt id="arg-grid-search">grid_search<a class="anchor" aria-label="anchor" href="#arg-grid-search"></a></dt>
-<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_seeds</code>.</p></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> Use <code>n_seeds</code>, which
+wins if both are set.</p></dd>
 
 
 <dt id="arg-no-seeds">no_seeds<a class="anchor" aria-label="anchor" href="#arg-no-seeds"></a></dt>

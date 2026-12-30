@@ -1,7 +1,7 @@
 # Check GPU t-SNE params
 
 Checkmate extension for the output of
-[`params_tsne_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_tsne_gpu.md).
+[`params_tsne_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_tsne_gpu.md).
 
 ## Usage
 

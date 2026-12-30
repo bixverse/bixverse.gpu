@@ -1,7 +1,7 @@
 # Check GPU NEBULA params
 
 Checkmate extension for the output of
-[`params_nebula_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nebula_gpu.md).
+[`params_nebula_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nebula_gpu.md).
 
 ## Usage
 

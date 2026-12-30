@@ -1,7 +1,7 @@
 # GPU: Scrublet doublet detection
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_sc_scrublet`](https://gregorlueg.github.io/bixverse/reference/rs_sc_scrublet.html).
+[`bixverse::rs_sc_scrublet`](https://bixverse.github.io/bixverse/reference/rs_sc_scrublet.html).
 The PCA of the observed cells, the projection of the simulated doublets
 and the kNN over the combined embedding run on the WGPU backend. HVG
 selection, doublet simulation, scoring and the Otsu threshold stay on
@@ -42,7 +42,7 @@ rs_sc_scrublet_gpu(
 - scrublet_params:
 
   List. Parameter list, see
-  [`params_scrublet_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_scrublet_gpu.md).
+  [`params_scrublet_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_scrublet_gpu.md).
 
 - seed:
 

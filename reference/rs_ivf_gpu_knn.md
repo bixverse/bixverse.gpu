@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 The three GPU kNN searches went behind one wrapper, see
-[`rs_gpu_knn()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_gpu_knn.md).
+[`rs_gpu_knn()`](https://bixverse.github.io/bixverse.gpu/reference/rs_gpu_knn.md).
 Note that Euclidean distances now come back as true L2 rather than
 squared.
 
@@ -22,7 +22,7 @@ rs_ivf_gpu_knn(embd, ivf_params, seed, verbose)
 - ivf_params:
 
   Named list, see
-  [`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+  [`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 - seed:
 

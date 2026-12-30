@@ -13,8 +13,8 @@ params_umap_gpu(
   n_epochs = NULL,
   neg_sample_rate = 5L,
   gamma = 1,
-  optimiser = c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd",
-    "sgd_parallel", "adam"),
+  optimiser = c("adam_gpu", "adam_v06_gpu", "ibumap_gpu", "adam_parallel", "adam_v06",
+    "ibumap", "ibumap_moments", "sgd", "sgd_parallel", "adam"),
   init = c("spectral", "pca", "random", "recursive"),
   randomised = FALSE
 )
@@ -43,7 +43,8 @@ params_umap_gpu(
 
 - n_epochs:
 
-  Integer or `NULL`. Number of optimisation epochs. Defaults to `NULL`.
+  Integer or `NULL`. Number of optimisation epochs. `NULL` gives 500 up
+  to 10,000 samples and 200 above. Defaults to `NULL`.
 
 - neg_sample_rate:
 
@@ -59,8 +60,11 @@ params_umap_gpu(
   String. The optimiser for the embedding. `"sgd_parallel"` is lock-free
   (Hogwild!) and not reproducible run to run with more than one thread.
   `"adam_v06_gpu"` (GPU) and `"adam_v06"` (CPU) are the Adam of
-  umap-learn 0.6, meant to pair with `init = "recursive"`. One of
-  `c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd", "sgd_parallel", "adam")`.
+  umap-learn 0.6, meant to pair with `init = "recursive"`.
+  `"ibumap_gpu"` (GPU) and `"ibumap"` (CPU) replace the negative
+  sampling by a repulsive field on an FFT grid, `"ibumap_moments"` (CPU)
+  uses the form of the field from the ibUMAP paper. 2D only. One of
+  `c("adam_gpu", "adam_v06_gpu", "ibumap_gpu", "adam_parallel", "adam_v06", "ibumap", "ibumap_moments", "sgd", "sgd_parallel", "adam")`.
   Defaults to `"adam_gpu"`.
 
 - init:
@@ -90,8 +94,8 @@ A named list with the following elements:
 
 - lr - Numeric. Learning rate. Defaults to `1.0`.
 
-- n_epochs - Integer or `NULL`. Number of optimisation epochs. Defaults
-  to `NULL`.
+- n_epochs - Integer or `NULL`. Number of optimisation epochs. `NULL`
+  gives 500 up to 10,000 samples and 200 above. Defaults to `NULL`.
 
 - neg_sample_rate - Integer. Number of negative samples per positive
   sample. Defaults to `5L`.
@@ -101,8 +105,11 @@ A named list with the following elements:
 - optimiser - String. The optimiser for the embedding. `"sgd_parallel"`
   is lock-free (Hogwild!) and not reproducible run to run with more than
   one thread. `"adam_v06_gpu"` (GPU) and `"adam_v06"` (CPU) are the Adam
-  of umap-learn 0.6, meant to pair with `init = "recursive"`. One of
-  `c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd", "sgd_parallel", "adam")`.
+  of umap-learn 0.6, meant to pair with `init = "recursive"`.
+  `"ibumap_gpu"` (GPU) and `"ibumap"` (CPU) replace the negative
+  sampling by a repulsive field on an FFT grid, `"ibumap_moments"` (CPU)
+  uses the form of the field from the ibUMAP paper. 2D only. One of
+  `c("adam_gpu", "adam_v06_gpu", "ibumap_gpu", "adam_parallel", "adam_v06", "ibumap", "ibumap_moments", "sgd", "sgd_parallel", "adam")`.
   Defaults to `"adam_gpu"`.
 
 - init - String. Embedding initialisation method. `"recursive"` is the

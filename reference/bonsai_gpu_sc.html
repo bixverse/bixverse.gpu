@@ -15,7 +15,7 @@ kept. The tree search and the layout run on the CPU, as they do in
 bixverse.
 The device computes in f32, so the posteriors match the CPU run to within
 the resolution of Sanity's variance grid rather than bit for bit, and a gene
-sitting right at the signal-to-noise threshold can end up on the other side."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+sitting right at the signal-to-noise threshold can end up on the other side."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +23,7 @@ sitting right at the signal-to-noise threshold can end up on the other side."><m
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ sitting right at the signal-to-noise threshold can end up on the other side."><m
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -64,12 +64,12 @@ sitting right at the signal-to-noise threshold can end up on the other side."><m
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Build a Bonsai tree over the cells, Sanity on the GPU</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/methods_sc_embeddings.R" class="external-link"><code>R/methods_sc_embeddings.R</code></a></small>
       <div class="d-none name"><code>bonsai_gpu_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/bonsai_sc.html" class="external-link">bixverse::bonsai_sc()</a></code>. Sanity, which turns
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/bonsai_sc.html" class="external-link">bixverse::bonsai_sc()</a></code>. Sanity, which turns
 the raw counts into posterior log fold changes with error bars and is most of
 the runtime on the CPU, runs on the WGPU backend. Genes are streamed through
 it in chunks and only the ones passing Bonsai's signal-to-noise filter are
@@ -85,7 +85,7 @@ sitting right at the signal-to-noise threshold can end up on the other side.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">bonsai_gpu_sc</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  hvg <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  bonsai_params <span class="op">=</span> <span class="fu">bixverse</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.html" class="external-link">params_sc_bonsai</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  bonsai_params <span class="op">=</span> <span class="fu">bixverse</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/bixverse/reference/params_sc_bonsai.html" class="external-link">params_sc_bonsai</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -105,7 +105,7 @@ candidate.</p></dd>
 
 
 <dt id="arg-bonsai-params">bonsai_params<a class="anchor" aria-label="anchor" href="#arg-bonsai-params"></a></dt>
-<dd><p>List. See <code><a href="https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.html" class="external-link">bixverse::params_sc_bonsai()</a></code>.</p></dd>
+<dd><p>List. See <code><a href="https://bixverse.github.io/bixverse/reference/params_sc_bonsai.html" class="external-link">bixverse::params_sc_bonsai()</a></code>.</p></dd>
 
 
 <dt id="arg--verbose">.verbose<a class="anchor" aria-label="anchor" href="#arg--verbose"></a></dt>
@@ -116,7 +116,7 @@ verbosity.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>BonsaiTree</code> S3 object, see <code><a href="https://gregorlueg.github.io/bixverse/reference/bonsai_sc.html" class="external-link">bixverse::bonsai_sc()</a></code>.</p>
+    <p>A <code>BonsaiTree</code> S3 object, see <code><a href="https://bixverse.github.io/bixverse/reference/bonsai_sc.html" class="external-link">bixverse::bonsai_sc()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -1,11 +1,11 @@
 # Shared implementation of the GPU BBKNN
 
 Body behind both
-[`bbknn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md)
+[`bbknn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md)
 methods. Mirrors
-[`bixverse::bbknn_sc()`](https://gregorlueg.github.io/bixverse/reference/bbknn_sc.html)
+[`bixverse::bbknn_sc()`](https://bixverse.github.io/bixverse/reference/bbknn_sc.html)
 step for step, with
-[`rs_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/rs_bbknn_gpu.md)
+[`rs_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/rs_bbknn_gpu.md)
 in place of the CPU search.
 
 ## Usage
@@ -52,7 +52,7 @@ in place of the CPU search.
 - bbknn_params:
 
   List. Output of
-  [`params_sc_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
+  [`params_sc_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
 
 - seed:
 

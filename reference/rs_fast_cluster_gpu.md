@@ -1,7 +1,7 @@
 # GPU: fast clustering on the data
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_fast_cluster_sc`](https://gregorlueg.github.io/bixverse/reference/rs_fast_cluster_sc.html).
+[`bixverse::rs_fast_cluster_sc`](https://bixverse.github.io/bixverse/reference/rs_fast_cluster_sc.html).
 Coarsens the cells with k-means on the GPU, builds a graph over the
 centroids (a kNN graph with one of the symmetrisations, or the
 cell-mediated graph) and runs Louvain or Leiden on it. The community of
@@ -37,7 +37,7 @@ rs_fast_cluster_gpu(
 - fc_params:
 
   Named list. See
-  [`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
+  [`params_sc_fast_cluster_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
   Carries the GPU k-means keys (`k_means_algorithm`, `e_means_epochs`,
   `k_means_iter`, `k_means_init`, `fixed`, `quantise`) alongside the
   fast clustering ones.
@@ -60,7 +60,7 @@ rs_fast_cluster_gpu(
 
   String. `"wgpu"` or `"mlx"` (Apple Silicon, needs a build with the MLX
   backend, see
-  [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
+  [`mlx_available()`](https://bixverse.github.io/bixverse.gpu/reference/mlx_available.md)).
   MLX ignores `fixed` and `quantise`.
 
 ## Value

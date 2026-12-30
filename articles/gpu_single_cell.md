@@ -5,7 +5,7 @@
 This vignette walks through a GPU-accelerated single cell workflow on
 the two-batch PBMC data set (pbmc3k + pbmc4k) used in the [batch
 correction
-vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_batch_correction.html).
+vignette](https://bixverse.github.io/bixverse/articles/single_cell_batch_corrections.html).
 The point is to demonstrate how `bixverse.gpu` can drop into the heavier
 steps of a standard pipeline: PCA, batch correction (Harmony v2,
 fastMNN, BBKNN), and the kNN search. Two batches give us a natural
@@ -13,7 +13,7 @@ reason to run all three in sequence: PCA generates the embedding,
 Harmony corrects it, and the kNN methods build the neighbour graph for
 downstream clustering. If none of this single cell stuff makes sense in
 the `bixverse` framework, please read
-[this](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+[this](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
 first.
 
 The core idea behind `bixverse.gpu` is hardware-agnostic GPU code, hence
@@ -26,14 +26,14 @@ have sufficient VRAM/unified memory that is…).
 `bixverse.gpu` currently provides:
 
 - **GPU PCA** via
-  [`calculate_pca_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md):
+  [`calculate_pca_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md):
   a sparse SVD where the large matrix multiplications run on GPU, exact
   via block Lanczos by default or randomised via
   `svd_solver = "randomised"`. Scaling (if desired) is applied without
   ever materialising the dense matrix. Also, option for the PFLogPF
   normalisation.
 - **GPU Harmony v2** via
-  [`harmony_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/harmony_gpu_sc.md):
+  [`harmony_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/harmony_gpu_sc.md):
   a GPU implementation of Harmony v2 ([Patikas et al.,
   2026](https://www.biorxiv.org/content/10.64898/2026.03.16.711825v1))
   with the Arrowhead matrix inversion. Single batch covariate only on
@@ -42,38 +42,45 @@ have sufficient VRAM/unified memory that is…).
   similar rather than bit-identical. GPU floating point reduction
   ordering adds small further deviations.
 - **GPU kNN** via
-  [`find_neighbours_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md):
-  **exhaustive** (exact brute force), **IVF** (inverted file index,
-  approximate) and **nndescent**, which prunes an NNDescent graph into a
-  CAGRA index and supports either direct kNN extraction or beam search.
+  [`find_neighbours_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md):
+  **exhaustive** (exact brute force), **IVF** (inverted file index),
+  **NN-descent** (the graph itself), **CAGRA** (that graph pruned and
+  beam searched) and **PiPNN** (graph built on the CPU, beam searched on
+  the GPU). All but the first are approximate.
 - **GPU fast clustering** via
-  [`fast_cluster_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md):
-  k-means coarsening on the GPU, then centroid kNN, optional sNN and
-  Louvain over a resolution grid on the CPU. Only stage one is on the
+  [`fast_cluster_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md):
+  k-means coarsening on the GPU, then a centroid graph and Louvain or
+  Leiden over a resolution grid on the CPU. Only stage one is on the
   device, so the payoff scales with cell count.
 - **GPU BBKNN** via
-  [`bbknn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md):
+  [`bbknn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md):
   batch-balanced kNN, one index per batch queried by every cell on the
   device. Corrects the graph rather than the embedding, and the win
   grows with the number of batches.
 - **GPU fastMNN** via
-  [`fast_mnn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md):
+  [`fast_mnn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md):
   mutual nearest neighbour correction with the neighbour searches on the
   device. Unlike the CPU version it does not recompute the PCA; it
   corrects the one already in the object.
 
+[`find_neighbours_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_neighbours_gpu_sc.md),
+[`find_clusters_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/find_clusters_gpu_sc.md)
+and the
+[`umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu_sc.md),
+[`densmap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/densmap_gpu_sc.md),
+[`tsne_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)
+and
+[`phate_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
+embeddings accept `SingleCells`, `SingleCellsSubset` and `MetaCells`.
+[`harmony_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/harmony_gpu_sc.md)
+also accepts `SingleCellsSubset`.
+
 ``` r
 
 library(bixverse)
-#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(bixverse.plots)
 library(data.table)
-#> 
-#> Attaching package: 'data.table'
-#> The following object is masked from 'package:base':
-#> 
-#>     %notin%
 library(ggplot2)
 ```
 
@@ -208,7 +215,7 @@ cpu_s <- get_pca_singular_val(sc_object)
 
 The GPU version looks very similar. There are two solvers behind it,
 picked via `svd_solver` in
-[`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.html).
+[`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.html).
 `"randomised"` runs a randomised SVD: quick, but approximate in the
 trailing PCs. Everything else (the default `"auto"`, `"exact"` and
 `"covariance"`) runs an exact block Lanczos. There is no GPU covariance
@@ -306,7 +313,7 @@ only care about the leading components and want the speed.
 ## GPU-accelerated Harmony v2
 
 With two batches we need batch correction.
-[`harmony_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/harmony_gpu_sc.md)
+[`harmony_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/harmony_gpu_sc.md)
 runs Harmony v2 with the Arrowhead inversion on GPU and writes the
 corrected embedding to the object as `"harmony_gpu"`.
 
@@ -339,7 +346,7 @@ neighbourhood structure to begin with. Which is a convenient segue.
 
 ## GPU-accelerated kNN
 
-Four methods, each with different speed/precision trade-offs. Below we
+Five methods, each with different speed/precision trade-offs. Below we
 run them against the GPU Harmony embedding to show the API. In practice,
 pick one based on data size and how exact you need the neighbours to be.
 
@@ -368,7 +375,7 @@ sc_object <- find_neighbours_gpu_sc(
 Inverted file index. Partitions the embedding space into Voronoi cells
 and probes only a subset at query time. Worthwhile on larger data sets.
 The key knobs (`n_list` and `n_probes`) live in
-[`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md);
+[`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md);
 defaults are fine here.
 
 ``` r
@@ -409,23 +416,43 @@ sc_object <- find_neighbours_gpu_sc(
 #> Generating the snn graph.
 ```
 
+### PiPNN
+
+`knn_method = "pipnn"` builds a PiPNN graph on the CPU and beam searches
+it on the GPU. `pipnn_r` in
+[`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md)
+sets the maximum out-degree of the graph (`NULL` gives 32) and the
+`beam_*` knobs apply as for CAGRA.
+
+``` r
+
+sc_object <- find_neighbours_gpu_sc(
+  object = sc_object,
+  embd_to_use = "harmony_gpu",
+  knn_method = "pipnn",
+  .verbose = TRUE
+)
+#> Generating GPU kNN data with pipnn method.
+#> Generating the snn graph.
+```
+
 From here downstream methods, clustering, UMAP/tSNE, marker detection,
 work without modification, exactly as after a
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.html)
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.html)
 call.
 
 ## GPU-accelerated fast clustering
 
 Clustering every cell directly gets painful fast.
-[`fast_cluster_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md)
-coarsens instead: k-means over the embedding, a kNN (optionally sNN)
-graph on the centroids, Louvain over a set of resolutions on that much
-smaller graph, then the memberships projected back down to the cells.
-Only the k-means runs on the device, so the win tracks how much of the
-run k-means owns. On a few thousand PBMCs that share is small; on
-millions of cells it is most of it.
+[`fast_cluster_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_cluster_gpu_sc.md)
+coarsens instead: k-means over the embedding, a graph over the centroids
+(kNN based, or cell-mediated), Louvain or Leiden over a set of
+resolutions on that much smaller graph, then the memberships projected
+back down to the cells. Only the k-means runs on the device, so the win
+tracks how much of the run k-means owns. On a few thousand PBMCs that
+share is small; on millions of cells it is most of it.
 
-`grid_search = TRUE` repeats the Louvain step across several seeds per
+`n_seeds > 1` repeats the community detection across several seeds per
 resolution and hands back stability numbers, which is how you pick a
 resolution without eyeballing a UMAP.
 
@@ -436,14 +463,8 @@ fast_cluster_res <- fast_cluster_gpu_sc(
   embd_to_use = "harmony_gpu",
   resolutions = c(2, 1.5, 1, 0.5),
   return_kmeans = TRUE,
-  grid_search = TRUE,
   n_seeds = 25L
 )
-#> Warning: The `grid_search` argument of `fast_cluster_gpu_sc()` is deprecated as of
-#> bixverse.gpu 0.6.0.
-#> ℹ Please use the `n_seeds` argument instead.
-#> ℹ The deprecated feature was likely used in the bixverse.gpu package.
-#>   Please report the issue to the authors.
 
 fast_cluster_res
 #> SingleCellFastClusters: 6626 cells, 4 resolutions
@@ -460,11 +481,11 @@ head(get_data(fast_cluster_res))
 #>    cell_idx res_2 res_1.5 res_1 res_0.5
 #>       <int> <int>   <int> <int>   <int>
 #> 1:        1     5       5     0       0
-#> 2:        2     4       4     4       4
-#> 3:        3     3       3     3       3
-#> 4:        4     1       1     1       1
+#> 2:        2     4       4     4       3
+#> 3:        3     2       2     2       0
+#> 4:        4     0       0     1       1
 #> 5:        5     6       6     5       2
-#> 6:        6     3       3     3       3
+#> 6:        6     2       2     2       0
 ```
 
 The grid stats are the interesting bit. `mean_ari` is how stable the
@@ -475,18 +496,18 @@ up with.
 ``` r
 
 fast_cluster_res$stats
-#>    resolution mean_ari median_ari mean_conductance median_conductance
-#>         <num>    <num>      <num>            <num>              <num>
-#> 1:        2.0 0.948915  0.9131219       0.16997483         0.14583199
-#> 2:        1.5 0.984607  0.9711381       0.13017541         0.12612660
-#> 3:        1.0 1.000000  1.0000000       0.08855522         0.10851608
-#> 4:        0.5 1.000000  1.0000000       0.04937065         0.03889338
+#>    resolution  mean_ari median_ari mean_conductance median_conductance
+#>         <num>     <num>      <num>            <num>              <num>
+#> 1:        2.0 0.9975260          1       0.13374299         0.13486581
+#> 2:        1.5 0.9933077          1       0.13319091         0.13521580
+#> 3:        1.0 0.9897197          1       0.09502316         0.08204828
+#> 4:        0.5 0.9683360          1       0.05417819         0.03212619
 #>    mean_n_comms
 #>           <num>
-#> 1:          8.6
-#> 2:          8.0
-#> 3:          7.0
-#> 4:          5.0
+#> 1:         8.00
+#> 2:         8.00
+#> 3:         6.92
+#> 4:         4.96
 ```
 
 The k-means centroids and per-cell assignments are there too, if you
@@ -498,7 +519,7 @@ dim(get_centroids_sc(fast_cluster_res))
 #> [1] 325  32
 
 head(get_kmeans_clusters(fast_cluster_res))
-#> [1] 149  78 130 297 312 248
+#> [1] 220 268 101 314 312  65
 ```
 
 Push the memberships onto the object and they behave like any other obs
@@ -539,11 +560,11 @@ head(sc_object)
 #>    res_2 res_1.5 res_1 res_0.5
 #>    <int>   <int> <int>   <int>
 #> 1:     5       5     0       0
-#> 2:     4       4     4       4
-#> 3:     3       3     3       3
-#> 4:     1       1     1       1
+#> 2:     4       4     4       3
+#> 3:     2       2     2       0
+#> 4:     0       0     1       1
 #> 5:     6       6     5       2
-#> 6:     3       3     3       3
+#> 6:     2       2     2       0
 ```
 
 ## Comparing GPU vs CPU Harmony
@@ -569,18 +590,18 @@ lisi_gpu <- calculate_lisi_sc(
 kbet_gpu
 #> kBET Scores
 #>   Cells: 6626 | Batches: 2 | Threshold: 0.050
-#>   Rejection rate:      0.2015 (1335 / 6626)
-#>   Mean Chi-Square:     2.3755 (expected under H0: 1)
+#>   Rejection rate:      0.2018 (1337 / 6626)
+#>   Mean Chi-Square:     2.3667 (expected under H0: 1)
 #>   Median Chi-Square:   1.6227
 asw_gpu
 #> Batch Silhouette Width
 #>   Cells: 5000 | Batches: 2
 #>   Mean ASW:    0.0094 (-1 = strong intermixing, 0 = mixed, 1 = separated)
-#>   Median ASW:  0.0111
+#>   Median ASW:  0.0109
 lisi_gpu
 #> iLISI (batch)
 #>   Cells: 6626 | Labels: 2
-#>   Mean LISI:    1.5748
+#>   Mean LISI:    1.5754
 #>   Median LISI:  1.6423
 #>   Normalised:   0.6423 (0 = worst, 1 = best)
 ```
@@ -613,18 +634,18 @@ lisi_cpu <- calculate_lisi_sc(
 kbet_cpu
 #> kBET Scores
 #>   Cells: 6626 | Batches: 2 | Threshold: 0.050
-#>   Rejection rate:      0.2012 (1333 / 6626)
-#>   Mean Chi-Square:     2.3741 (expected under H0: 1)
+#>   Rejection rate:      0.2007 (1330 / 6626)
+#>   Mean Chi-Square:     2.3634 (expected under H0: 1)
 #>   Median Chi-Square:   1.6227
 asw_cpu
 #> Batch Silhouette Width
 #>   Cells: 5000 | Batches: 2
-#>   Mean ASW:    0.0088 (-1 = strong intermixing, 0 = mixed, 1 = separated)
-#>   Median ASW:  0.0109
+#>   Mean ASW:    0.0099 (-1 = strong intermixing, 0 = mixed, 1 = separated)
+#>   Median ASW:  0.0107
 lisi_cpu
 #> iLISI (batch)
 #>   Cells: 6626 | Labels: 2
-#>   Mean LISI:    1.5751
+#>   Mean LISI:    1.5757
 #>   Median LISI:  1.6423
 #>   Normalised:   0.6423 (0 = worst, 1 = best)
 ```
@@ -638,10 +659,10 @@ ballpark across the metrics.
 Everyone loves visuals, even if you should not over-interpret them
 ([Chari et al.,
 2023](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1011288)).
-[`umap_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu_sc.md)
+[`umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu_sc.md)
 runs the full GPU-accelerated UMAP path: GPU kNN plus a GPU Adam
 optimiser (`optimiser = "adam_gpu"` in
-[`params_umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_umap_gpu.md),
+[`params_umap_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_umap_gpu.md),
 the default). The comparison above replaced the kNN with one on the CPU
 Harmony embedding, so we rebuild the CAGRA kNN on the GPU one first and
 then plug it straight in with `use_knn = TRUE`.
@@ -664,7 +685,6 @@ sc_object <- umap_gpu_sc(
   use_knn = TRUE
 )
 #> Running GPU UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 #> Using provided kNN graph.
 ```
 
@@ -703,13 +723,48 @@ embedding_plot_sc(
 
 ![](gpu_single_cell_files/figure-html/umap%20plot%20batch-1.png)
 
+### densMAP on the GPU Harmony embedding
+
+[`densmap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/densmap_gpu_sc.md)
+is UMAP with a density-preserving term, so spread-out and tight
+populations stay that way. It reuses the cached kNN and writes a
+`"densmap"` embedding by default.
+
+``` r
+
+sc_object <- densmap_gpu_sc(
+  object = sc_object,
+  embd_to_use = "harmony_gpu",
+  slot_name = "densmap_harm_gpu"
+)
+#> Running GPU densMAP.
+#> Using provided kNN graph.
+```
+
+``` r
+
+embedding_plot_sc(
+  sc_object,
+  embedding = "densmap_harm_gpu",
+  colour_by = "res_1",
+  label_by = "res_1",
+  discrete = TRUE
+) +
+  labs(
+    title = "GPU Harmony v2 + GPU densMAP",
+    colour = "Fast cluster:"
+  )
+```
+
+![](gpu_single_cell_files/figure-html/densmap%20plot-1.png)
+
 ### tSNE on the GPU Harmony embedding
 
-[`tsne_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)
+[`tsne_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/tsne_gpu_sc.md)
 mirrors the shape of
-[`umap_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu_sc.md).
-The kNN runs on the GPU, and with the default
-`approx_type = "fft_3k_gpu"` so does the optimiser. Because t-SNE
+[`umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/umap_gpu_sc.md).
+The kNN runs on the GPU, and with `approx_type = "fft_3k_gpu"` (the
+default) or `"fft_spline_gpu"` so does the optimiser. Because t-SNE
 derives `k` from `3 * perplexity` on the Rust side, `use_knn` defaults
 to `FALSE` so that every call builds a fresh GPU kNN sized to the
 requested perplexity. Handy when sweeping perplexities.
@@ -742,17 +797,58 @@ embedding_plot_sc(
 
 ![](gpu_single_cell_files/figure-html/tsne%20plot-1.png)
 
+### Anchor t-SNE on the GPU Harmony embedding
+
+[`anchor_tsne_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/anchor_tsne_gpu_sc.md)
+and
+[`anchor_umap_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/anchor_umap_gpu_sc.md)
+add a term that keeps the order of large distances, so the distance
+between two clusters means something. Something, that is, about the
+embedding you hand in: use the batch-corrected one, or the batch effect
+ends up in the arrangement. Details in the [t-SNE
+vignette](https://bixverse.github.io/bixverse.gpu/articles/gpu_tsne.md)
+and the [UMAP
+vignette](https://bixverse.github.io/bixverse.gpu/articles/gpu_umap.md).
+
+``` r
+
+sc_object <- anchor_tsne_gpu_sc(
+  object = sc_object,
+  embd_to_use = "harmony_gpu",
+  slot_name = "anchor_tsne_harm_gpu",
+  perplexity = 30.0
+)
+#> Running GPU anchor t-SNE.
+```
+
+``` r
+
+embedding_plot_sc(
+  sc_object,
+  embedding = "anchor_tsne_harm_gpu",
+  colour_by = "res_1",
+  label_by = "res_1",
+  discrete = TRUE
+) +
+  labs(
+    title = "GPU Harmony v2 + GPU anchor t-SNE",
+    colour = "Fast cluster:"
+  )
+```
+
+![](gpu_single_cell_files/figure-html/anchor%20tsne%20plot-1.png)
+
 ### PHATE on the GPU Harmony embedding
 
 PHATE is the one for continuous structure, and PBMCs are mostly discrete
 cell types, so don’t expect it to shine here. It’s here to show the API.
-[`phate_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
+[`phate_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/phate_gpu_sc.md)
 runs the kNN search and the spectral landmark selection on the GPU, the
 diffusion and MDS on the CPU. PHATE searches `6 * k + 5` neighbours (35
 at the default `k = 5L`), far wider than the cached kNN, so `use_knn`
 defaults to `FALSE` and every call builds a fresh GPU kNN of the right
 width. See the [PHATE
-vignette](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_phate.md)
+vignette](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.md)
 for the knobs.
 
 ``` r
@@ -789,30 +885,30 @@ fastMNN ([Haghverdi et al.,
 after the other. Mutual nearest neighbours between the merged block and
 the next batch give correction vectors, those get smoothed with a
 tricube kernel and applied to every cell of that batch.
-[`fast_mnn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
+[`fast_mnn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
 moves the neighbour searches to the device: both MNN directions plus the
 tricube search, so three index builds per merge. Pairing and the
 correction itself are shared with the CPU code. On two batches and ~6k
-cells there is nothing to win: the GPU merge took 0.18s here against
-0.05s on the CPU. The payoff needs more cells and more batches.
+cells there is little to win. The payoff needs more cells and more
+batches.
 
 > **Important**
 >
-> [`fast_mnn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
+> [`fast_mnn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/fast_mnn_gpu_sc.md)
 > does **not** regenerate the PCA on batch-aware HVGs.
-> [`bixverse::fast_mnn_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.html)
+> [`bixverse::fast_mnn_sc()`](https://bixverse.github.io/bixverse/reference/fast_mnn_sc.html)
 > takes the batch-aware HVGs and recomputes the PCA inside the call. The
 > GPU version corrects whatever PCA sits in the object, as is. Want the
 > batch-aware flavour? Run
-> [`find_hvg_batch_aware_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html)
+> [`find_hvg_batch_aware_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html)
 > and
-> [`calculate_pca_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md)
+> [`calculate_pca_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md)
 > first, as below.
 
 Mind the indexing:
-[`find_hvg_batch_aware_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.html)
+[`find_hvg_batch_aware_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.html)
 hands back 0-indexed genes,
-[`calculate_pca_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md)
+[`calculate_pca_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/calculate_pca_gpu_sc.md)
 wants 1-indexed ones. This also replaces the PCA (and the HVGs) on the
 object. The Harmony embeddings above are already computed, so nothing
 breaks, but BBKNN below will run on the batch-aware PCA.
@@ -900,7 +996,7 @@ kbet_mnn
 #> kBET Scores
 #>   Cells: 6626 | Batches: 2 | Threshold: 0.050
 #>   Rejection rate:      0.3100 (2054 / 6626)
-#>   Mean Chi-Square:     3.1031 (expected under H0: 1)
+#>   Mean Chi-Square:     3.1001 (expected under H0: 1)
 #>   Median Chi-Square:   1.8718
 asw_mnn
 #> Batch Silhouette Width
@@ -927,7 +1023,7 @@ UMAP connectivity calculations over the union to drop spurious edges.
 Batch mixing falls out of the construction, because every cell is forced
 to have neighbours in every batch.
 
-[`bbknn_gpu_sc()`](https://gregorlueg.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md)
+[`bbknn_gpu_sc()`](https://bixverse.github.io/bixverse.gpu/reference/bbknn_gpu_sc.md)
 puts the per-batch searches on the device. That is the part that scales
 badly on CPU: the work grows as `n_cells * n_batches`, so two batches is
 barely worth it and thirty samples very much is.
@@ -991,17 +1087,17 @@ and will not, though they land in the same place.
 ## Conclusions
 
 The full GPU path (PCA, Harmony v2, fastMNN, BBKNN, kNN, fast
-clustering, UMAP with GPU Adam optimiser, t-SNE with GPU kNN) plugs into
-the existing `SingleCells` workflow without any glue code. The
-downstream object behaves identically to whatever you would get from the
-CPU equivalents.
+clustering, UMAP with GPU Adam optimiser, densMAP, t-SNE with GPU kNN)
+plugs into the existing `SingleCells` workflow without any glue code.
+The downstream object behaves identically to whatever you would get from
+the CPU equivalents.
 
 One caveat worth carrying forward on the kNN backends. NN-descent is a
 low-`k` method on the GPU: its build degree tracks `k`, so the descent
-does more work per node as `k` climbs, while the exhaustive scan barely
-notices `k` at all. Past `k` of roughly 30 the exact search wins, and by
-`k = 200` it wins by more than an order of magnitude. Reach for IVF
-instead when brute force gets slow. Watch this space.
+does more work per node as `k` climbs. On 20k to 50k clustered points in
+32D, IVF overtakes it from `k` of roughly 30 and the exact search from
+`k` of roughly 100. By `k = 200` the exact search is 6x to 9x faster.
+Reach for IVF when brute force gets slow. Watch this space.
 
 ## Clean up
 

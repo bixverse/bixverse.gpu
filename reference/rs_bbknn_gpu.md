@@ -1,7 +1,7 @@
 # GPU: BBKNN batch correction
 
 **\[experimental\]** GPU equivalent of
-[`bixverse::rs_bbknn`](https://gregorlueg.github.io/bixverse/reference/rs_bbknn.html),
+[`bixverse::rs_bbknn`](https://bixverse.github.io/bixverse/reference/rs_bbknn.html),
 implementing the BBKNN algorithm from Polański, et al. One nearest
 neighbour index is built per batch on the WGPU backend and queried by
 every cell, so each cell gets `neighbours_within_batch` neighbours from
@@ -29,7 +29,7 @@ rs_bbknn_gpu(embd, batch_labels, bbknn_params, seed, verbose)
 - bbknn_params:
 
   List. Parameter list, see
-  [`params_sc_bbknn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
+  [`params_sc_bbknn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_sc_bbknn_gpu.md).
 
 - seed:
 

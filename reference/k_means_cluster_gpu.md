@@ -29,7 +29,7 @@ k_means_cluster_gpu(
 - kmeans_params:
 
   Named list. GPU-accelerated k-mean parameters, see
-  [`params_kmeans_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_kmeans_gpu.md).
+  [`params_kmeans_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_kmeans_gpu.md).
 
 - seed:
 

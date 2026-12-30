@@ -1,7 +1,7 @@
 # Check GPU nearest neighbour params
 
 Checkmate extension for the output of
-[`params_nn_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_nn_gpu.md).
+[`params_nn_gpu()`](https://bixverse.github.io/bixverse.gpu/reference/params_nn_gpu.md).
 
 ## Usage
 

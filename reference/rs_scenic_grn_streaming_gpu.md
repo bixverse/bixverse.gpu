@@ -1,7 +1,7 @@
 # GPU: SCENIC GRN inference (streaming; bounded host memory)
 
 **\[experimental\]** Streaming GPU equivalent of
-[`bixverse::rs_scenic_grn_streaming`](https://gregorlueg.github.io/bixverse/reference/rs_scenic_grn_streaming.html).
+[`bixverse::rs_scenic_grn_streaming`](https://bixverse.github.io/bixverse/reference/rs_scenic_grn_streaming.html).
 Reads targets in I/O chunks and dispatches each in-chunk batch serially
 to the GPU. Peak host memory is bounded to one chunk of sparse columns.
 GBM is not supported on GPU; use the CPU version.
@@ -42,7 +42,7 @@ rs_scenic_grn_streaming_gpu(
 - scenic_params:
 
   Named list. See
-  [`bixverse::params_scenic()`](https://gregorlueg.github.io/bixverse/reference/params_scenic.html).
+  [`bixverse::params_scenic()`](https://bixverse.github.io/bixverse/reference/params_scenic.html).
 
 - wave_byte_budget:
 

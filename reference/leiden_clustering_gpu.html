@@ -13,7 +13,7 @@ degree above 512, run fully on the CPU with coloured local moving, as the
 kernel launches cost more than they save there. On one device the partition
 depends on seed only, but it is not identical to the CPU result: the GPU
 accepts moves with an order-free rule instead of the CPU's sequential
-re-check. Communities are numbered by size, 1 being the largest."><meta property="og:image" content="https://gregorlueg.github.io/bixverse.gpu/logo.png"></head><body>
+re-check. Communities are numbered by size, 1 being the largest."><meta property="og:image" content="https://bixverse.github.io/bixverse.gpu/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +21,7 @@ re-check. Communities are numbered by size, 1 being the largest."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@ re-check. Communities are numbered by size, 1 being the largest."><meta property
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse.gpu" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -62,12 +62,12 @@ re-check. Communities are numbered by size, 1 being the largest."><meta property
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated Leiden or Louvain community detection</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse.gpu/blob/main/R/functions_ml.R" class="external-link"><code>R/functions_ml.R</code></a></small>
       <div class="d-none name"><code>leiden_clustering_gpu.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>GPU counterpart of <code><a href="https://gregorlueg.github.io/bixverse/reference/leiden_clustering.html" class="external-link">bixverse::leiden_clustering()</a></code>. The level-0 local
+    <p>GPU counterpart of <code><a href="https://bixverse.github.io/bixverse/reference/leiden_clustering.html" class="external-link">bixverse::leiden_clustering()</a></code>. The level-0 local
 moving runs on the GPU; the coarser levels, the Leiden refinement and the
 aggregation stay on the CPU. Graphs below 50,000 nodes, or with a node of
 degree above 512, run fully on the CPU with coloured local moving, as the
@@ -99,7 +99,7 @@ re-check. Communities are numbered by size, <code>1</code> being the largest.</p
 <dl><dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
 <dd><p><code>SingleCellConnectivity</code> or undirected igraph. For an igraph,
 the edge attribute <code>weight</code> is used if present, otherwise all edges get
-weight 1. An igraph is converted with <code><a href="https://gregorlueg.github.io/bixverse/reference/as_sc_connectivity.html" class="external-link">bixverse::as_sc_connectivity()</a></code>
+weight 1. An igraph is converted with <code><a href="https://bixverse.github.io/bixverse/reference/as_sc_connectivity.html" class="external-link">bixverse::as_sc_connectivity()</a></code>
 first.</p></dd>
 
 
@@ -131,7 +131,7 @@ iteration gains no more than this in modularity.</p></dd>
 <dt id="arg-local-moving">local_moving<a class="anchor" aria-label="anchor" href="#arg-local-moving"></a></dt>
 <dd><p>Optional string. One of <code>c("queue", "coloured")</code>.
 Applies to the coarser levels only; level 0 always runs the coloured moves on
-the GPU. <code>NULL</code> is <code>"queue"</code> for Leiden and <code>"coloured"</code> for Louvain.</p></dd>
+the GPU. <code>NULL</code> is <code>"coloured"</code>.</p></dd>
 
 
 <dt id="arg-node-order">node_order<a class="anchor" aria-label="anchor" href="#arg-node-order"></a></dt>
