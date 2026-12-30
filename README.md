@@ -24,8 +24,9 @@ covers the set up per platform.
 
 This is **not** a stand-alone package. Most functions take a `bixverse`
 `SingleCells` or `MetaCells` object and slot into the same workflow as their
-CPU counterparts. If you only want the GPU kNN searches or a parametric UMAP,
-the `rs_` functions and `parametric_umap()` work on plain matrices.
+CPU counterparts. Only have a plain matrix? The kNN searches
+(`generate_knn_graph_gpu()`), k-means (`k_means_cluster_gpu()`) and all of the
+embeddings (`umap_gpu()`, `tsne_gpu()`, `phate_gpu()` and friends) take one.
 
 Heads up: the R-facing API can still shift between versions.
 `lifecycle: experimental` covers the whole surface and means it.
@@ -49,7 +50,8 @@ Heads up: the R-facing API can still shift between versions.
   Single cell, bulk, gene set enrichment, ontologies, graphs. Everything here
   plugs into its classes.
 - [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) for plotting,
-  with a large number of single cell helpers.
+  with a large number of single cell helpers. Optional, and for now still on
+  `https://gregorlueg.r-universe.dev`.
 - [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold learning.
   The GPU UMAP, densMAP, tSNE, anchor methods, PHATE and parametric UMAP here sit
   next to its CPU versions.
@@ -139,8 +141,8 @@ devtools::install_github("https://github.com/bixverse/bixverse.gpu")
 
 This needs a source build, the r-universe binaries are WGPU only. Check with
 `mlx_available()`. Functions with an MLX path then take `backend = "mlx"`:
-PCA, kNN graphs, Harmony, SEACells, NMF, UMAP, densMAP, tSNE, anchor UMAP and
-tSNE, PHATE and the correlations.
+PCA, kNN graphs, fast clustering, Harmony, SEACells, NMF, UMAP, densMAP, tSNE,
+anchor UMAP and tSNE, PHATE and the correlations.
 MLX runs in fp32 only. Everything else stays on WGPU.
 
 ### Older Intel Macs
@@ -189,7 +191,7 @@ your agent set up so it stops guessing at the API.
 
 If you have some other ideas, please feel free to open an issue.
 
-*Last update to the read-me: 29.12.2026*
+*Last update to the read-me: 30.12.2026*
 
 ---
 
