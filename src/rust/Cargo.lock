@@ -137,7 +137,7 @@ checksum = "e91771c3b9c458b19bf074b70967c42d5a49d9bff73e847916bedfa6aeff0c8e"
 dependencies = [
  "ann-search-simd",
  "cubecl",
- "cubecl-utils-rs 0.2.0",
+ "cubecl-utils-rs 0.2.1",
  "document-features",
  "faer",
  "faer-traits",
@@ -178,7 +178,7 @@ dependencies = [
  "ann-search-core",
  "ann-search-cpu",
  "cubecl",
- "cubecl-utils-rs 0.2.0",
+ "cubecl-utils-rs 0.2.1",
  "document-features",
  "faer",
  "half",
@@ -2437,9 +2437,9 @@ dependencies = [
 
 [[package]]
 name = "cubecl-utils-rs"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "abc1438e05cc10fa56239de4b50903672e35cd16f7cc9ed4190226f270383215"
+checksum = "48f05fa68c9aba94e64e5d446b224c624cc1a0dcdf9d9045844e8c59d7a18e68"
 dependencies = [
  "cubecl",
  "cubecl-runtime",
@@ -2950,7 +2950,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e7a8d2f9e3d6c10bd612391892703695afe0bfaac903b82fd6b3a6f958895979"
 dependencies = [
  "cubecl",
- "cubecl-utils-rs 0.2.0",
+ "cubecl-utils-rs 0.2.1",
  "faer",
  "faer-traits",
  "num-traits",
@@ -4540,7 +4540,7 @@ dependencies = [
  "bincode",
  "burn",
  "cubecl",
- "cubecl-utils-rs 0.2.0",
+ "cubecl-utils-rs 0.2.1",
  "faer",
  "faer-traits",
  "num-traits",
@@ -6311,7 +6311,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bdd811cdead403700bb0367de1ec21093407a092e6e7b2a5f79efed2faa11e8"
 dependencies = [
  "cubecl",
- "cubecl-utils-rs 0.2.0",
+ "cubecl-utils-rs 0.2.1",
  "num-traits",
  "rand 0.9.5",
  "rand_distr 0.5.1",
