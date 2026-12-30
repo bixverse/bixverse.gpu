@@ -150,10 +150,10 @@ MLX runs in fp32 only. Everything else stays on WGPU.
 Likely not a good time. A Mac without a native GPU that Metal can drive
 properly, such as a macOS VM with a paravirtualised GPU, may advertise
 subgroup (plane) operations and then silently drop every kernel that uses
-them. The macos-15-intel GitHub runners do exactly that. NEBULA and Bonsai
-check for this and refuse to run; other methods pass CI on those runners, but
-treat results on such a machine with suspicion and compare against the CPU
-version in `bixverse`.
+them. The macos-15-intel GitHub runners do exactly that. NEBULA, Bonsai and the
+GPU Leiden and Louvain check for this and refuse to run; other methods pass CI
+on those runners, but treat results on such a machine with suspicion and compare
+against the CPU version in `bixverse`.
 
 ## Where to start
 
