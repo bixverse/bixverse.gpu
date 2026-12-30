@@ -26,7 +26,7 @@ jobs:
     name: Windows build
     uses: r-universe-org/workflows/.github/workflows/build.yml@v3
     with:
-      # bixverse is published here until it moves to the bixverse universe
+      # has both bixverse and bixverse.plots, the bixverse universe only the first
       universe: gregorlueg
       # wasm cannot work: turso_core does not compile for it
       skip: 'linux macos wasm'

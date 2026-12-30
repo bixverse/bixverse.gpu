@@ -23,7 +23,7 @@ jobs:
       windows-arm: true
       macos-x86: true
       linux-runner: ubuntu-latest
-      # bixverse is published on the second until it moves to the first
+      # bixverse.plots is only published on the second
       extra-repositories: 'https://bixverse.r-universe.dev https://gregorlueg.r-universe.dev'
       # pak still resolves R 4.6 to Bioconductor 3.23, whose BiocParallel does
       # not compile against BH 1.93.
