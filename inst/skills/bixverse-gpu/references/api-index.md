@@ -35,24 +35,32 @@ Different GPU-accelerated methods specifically for the single cell applications.
 
 ## GPU-accelerated UMAP
 
-GPU-accelerated UMAP with pluggable kNN backends (IVF, NN-descent, exhaustive) and CPU/GPU optimisers. Also a version for the single cells analysis suite in bixverse.
+GPU-accelerated UMAP, densMAP and anchor UMAP with pluggable kNN backends (IVF, NN-descent, exhaustive, PiPNN) and CPU/GPU optimisers, ibUMAP included. Also versions for the single cells analysis suite in bixverse.
 
 - `umap_gpu`: Rust-based UMAP (GPU)
 - `umap_gpu_sc`: Run UMAP on a SingleCells object (GPU)
+- `densmap_gpu`: Rust-based densMAP (GPU)
+- `densmap_gpu_sc`: Run densMAP on a SingleCells object (GPU)
+- `anchor_umap_gpu`: Rust-based anchor UMAP (GPU)
+- `anchor_umap_gpu_sc`: Run anchor UMAP on a SingleCells object (GPU)
 - `params_umap_gpu`: Wrapper function to generate UMAP parameters (GPU version)
+- `params_anchor_umap_gpu`: Wrapper function to generate anchor UMAP parameters (GPU version)
 - `params_nn_gpu`: Wrapper function to generate GPU nearest neighbour parameters
 
 ## GPU-accelerated t-SNE
 
-t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive). Optimiser runs on the GPU by default (three-kernel FFT, `"fft_3k_gpu"`) or on the CPU via manifoldsR (BH, FFT, three-kernel FFT). Also a version for the single cells analysis suite in bixverse.
+t-SNE and anchor t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive, PiPNN). The optimiser runs on the GPU by default (three-kernel or spline FFT) or on the CPU (Barnes-Hut, FFT). Also versions for the single cells analysis suite in bixverse.
 
 - `tsne_gpu`: Rust-based t-SNE (GPU)
 - `tsne_gpu_sc`: Run t-SNE on a SingleCells object (GPU)
+- `anchor_tsne_gpu`: Rust-based anchor t-SNE (GPU)
+- `anchor_tsne_gpu_sc`: Run anchor t-SNE on a SingleCells object (GPU)
 - `params_tsne_gpu`: Wrapper function to generate t-SNE parameters (GPU version)
+- `params_anchor_tsne_gpu`: Wrapper function to generate anchor t-SNE parameters (GPU version)
 
 ## GPU-accelerated PHATE
 
-PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive) and spectral landmark selection on the GPU. Diffusion and MDS run on the CPU. Also a version for the single cells analysis suite in bixverse.
+PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive, PiPNN) and spectral landmark selection on the GPU. Diffusion and MDS run on the CPU. Also a version for the single cells analysis suite in bixverse.
 
 - `phate_gpu`: Rust-based PHATE (GPU)
 - `phate_gpu_sc`: Run PHATE on a SingleCells object (GPU)
@@ -63,6 +71,7 @@ PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive) and spectr
 Want to train a neural net to do your UMAP embeddings? Want to train flexibly on CPU or GPU? Here's what you need.
 
 - `parametric_umap`: Parametric UMAP
+- `predict.ParametricUmapModel`: Predict embeddings for new data using a trained parametric UMAP model
 - `params_parametric_umap`: Wrapper function to generate parametric UMAP parameters
 - `load_parametric_umap`: Load a parametric UMAP as a qs2 file
 - `save_parametric_umap`: Save a parametric UMAP as a qs2 file
@@ -88,7 +97,7 @@ Teach your coding agent how to use the package.
 
 Everything rusty - only use this if you know what you are doing... Maybe useful for your own package? Use with care and read the documentation!
 
-32 `rs_*` functions are exposed here. They are the raw extendr bindings with no input validation. Use the R wrapper instead; only reach for these if you are building on top of bixverse.gpu and know exactly what you are doing.
+38 `rs_*` functions are exposed here. They are the raw extendr bindings with no input validation. Use the R wrapper instead; only reach for these if you are building on top of bixverse.gpu and know exactly what you are doing.
 
 Except these, which have no R wrapper and are meant to be called:
 
@@ -114,6 +123,4 @@ Exported but absent from `_pkgdown.yml`. Mostly internal constructors and `rs_*`
 - `.prepare_phate_params_gpu`: Internal helper to prepare the PHATE parameters (GPU version)
 - `.prepare_tsne_params_gpu`: Internal helper to prepare the t-SNE parameters (GPU version)
 - `.prepare_umap_params_gpu`: Internal helper to prepare the UMAP parameters (GPU version)
-- `rs_mc_bonsai_gpu`: GPU: Bonsai tree from metacell counts
-- `rs_sc_bonsai_gpu`: GPU: Bonsai tree from single cell counts
 

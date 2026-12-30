@@ -7,7 +7,7 @@ use manifolds_rs::*;
 use rand_distr::{Distribution, StandardNormal};
 use rustc_hash::FxHashMap;
 
-use crate::embeddings::utils::{get_params_nn_ann_gpu, knn_method_for_backend};
+use crate::embeddings::utils::{get_params_nn_ann_gpu, knn_method_for_backend, robj_to_f64};
 use crate::Backend;
 
 ////////////
@@ -35,19 +35,19 @@ where
 
     let mix_weight: T = graph_params
         .get("mix_weight")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap())
         .unwrap_or(T::from_f64(1.0).unwrap());
 
     let local_connectivity: T = graph_params
         .get("local_connectivity")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap())
         .unwrap_or(T::from_f64(1.0).unwrap());
 
     let bandwidth = graph_params
         .get("bandwidth")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap())
         .unwrap_or(T::from_f64(1e-5).unwrap());
 
@@ -87,7 +87,7 @@ where
 
     let lr = optim_params
         .get("lr")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap());
 
     let n_epochs = optim_params
@@ -102,7 +102,7 @@ where
 
     let gamma = optim_params
         .get("gamma")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from(v).unwrap());
 
     Ok(UmapOptimParams::from_min_dist_spread(
@@ -117,6 +117,48 @@ where
         None,
         None,
     ))
+}
+
+/////////////
+// densMAP //
+/////////////
+
+/// Helper function to generate the density-preservation parameters
+///
+/// ### Params
+///
+/// * `r_list` - The list that has `lambda`, `frac` and `var_shift`.
+///
+/// ### Returns
+///
+/// The `DensParams` with the densMAP defaults if not found in the list.
+pub fn get_params_dens<T>(r_list: List) -> DensParams<T>
+where
+    T: ManifoldsFloat,
+{
+    let dens_params: FxHashMap<&str, Robj> = r_list.iter().collect();
+    let real = |key: &str| {
+        dens_params
+            .get(key)
+            .and_then(robj_to_f64)
+            .map(|v| T::from_f64(v).unwrap())
+    };
+
+    DensParams::new(real("lambda"), real("frac"), real("var_shift"))
+}
+
+/////////////
+// Variant //
+/////////////
+
+/// Which member of the UMAP family to run
+pub enum UmapVariant<T> {
+    /// Plain UMAP
+    Plain,
+    /// densMAP, which takes neither the 0.6 Adam nor the ibUMAP optimisers
+    Dens(DensParams<T>),
+    /// Anchor UMAP, 2D only. Takes the ibUMAP and `"adam_parallel"` optimisers
+    Anchor(LmcParams<T>),
 }
 
 /////////////////////
@@ -144,7 +186,8 @@ pub struct InternalUmapParamsGpu<T> {
     pub randomised: bool,
     /// Which of the possible optimisers to use. One of `"sgd"`,
     /// `"sgd_parallel"`, `"adam"`, `"adam_parallel"`, `"adam_v06"`,
-    /// `"adam_gpu"` or `"adam_v06_gpu"`.
+    /// `"ibumap"`, `"ibumap_moments"`, `"adam_gpu"`, `"adam_v06_gpu"` or
+    /// `"ibumap_gpu"`.
     pub optimiser: String,
     /// The UMAP optimisation parameters.
     pub param_optimiser: UmapOptimParams<T>,
@@ -233,10 +276,10 @@ where
 /// * `min_dist` - Minimum distance parameter
 /// * `spread` - Spread parameter
 /// * `umap_list` - Named R list that has all of the various UMAP parameters.
+/// * `variant` - Plain UMAP, densMAP or anchor UMAP
 /// * `seed` - For reproducibility
-/// * `backend` - Device backend. `Mlx` moves the kNN search and the
-///   `"adam_gpu"` optimiser to MLX; `"adam_v06_gpu"` stays on WGPU, CPU
-///   optimisers stay on the CPU.
+/// * `backend` - Device backend. `Mlx` moves the kNN search and the `_gpu`
+///   optimisers to MLX; CPU optimisers stay on the CPU.
 /// * `verbose` - If `0` -> silent or `1` for normal verbosity, `2` for detailed
 ///   verbosity.
 ///
@@ -252,6 +295,7 @@ pub fn umap_manifold_gpu<T>(
     min_dist: f64,
     spread: f64,
     umap_params: extendr_api::List,
+    variant: UmapVariant<T>,
     seed: usize,
     backend: Backend,
     verbose: usize,
@@ -264,8 +308,10 @@ where
 
     let mut internal = InternalUmapParamsGpu::from_r_list(umap_params, min_dist, spread)?;
     internal.knn_method = knn_method_for_backend(&internal.knn_method, backend);
-    if backend == Backend::Mlx && internal.optimiser == "adam_gpu" {
-        internal.optimiser = "adam_mlx".to_string();
+    if backend == Backend::Mlx {
+        if let Some(optimiser) = internal.optimiser.strip_suffix("_gpu") {
+            internal.optimiser = format!("{optimiser}_mlx");
+        }
     }
 
     let init_range = if internal.init == "pca" {
@@ -287,14 +333,32 @@ where
         internal.randomised,
     );
 
-    let res = umap_gpu::<T>(
-        data,
-        pre_computed_knn,
-        &umap_params,
-        device.clone().into(),
-        seed,
-        verbose,
-    )
+    let res = match variant {
+        UmapVariant::Plain => umap_gpu::<T>(
+            data,
+            pre_computed_knn,
+            &umap_params,
+            device.clone().into(),
+            seed,
+            verbose,
+        ),
+        UmapVariant::Dens(dens_params) => densmap_gpu::<T>(
+            data,
+            pre_computed_knn,
+            &DensmapParamsGpu::new(umap_params, dens_params),
+            device.clone().into(),
+            seed,
+            verbose,
+        ),
+        UmapVariant::Anchor(lmc_params) => anchor_umap_gpu::<T>(
+            data,
+            pre_computed_knn,
+            &AnchorUmapParamsGpu::new(umap_params, lmc_params),
+            device.clone().into(),
+            seed,
+            verbose,
+        ),
+    }
     .to_extendr()?;
 
     let ncol = res.len();

@@ -1,3 +1,66 @@
+# bixverse.gpu 0.9.0
+
+## Features
+
+* `knn_method = "pipnn"` for every GPU kNN: kNN graphs, neighbours, BBKNN,
+  fastMNN, Scrublet, UMAP, densMAP, tSNE and PHATE. The graph is built on the
+  CPU and searched on the GPU; `pipnn_r` sets its out-degree.
+* `densmap_gpu()` and `densmap_gpu_sc()`: densMAP on the GPU, with the density
+  parameters from `manifoldsR::params_densmap()`.
+* `params_umap_gpu(optimiser = )` takes `"ibumap_gpu"` (GPU), `"ibumap"` and
+  `"ibumap_moments"` (CPU). 2D only.
+* `anchor_umap_gpu()`, `anchor_tsne_gpu()` and their `_gpu_sc()` versions: UMAP
+  and tSNE with the global term of AnchorMap, set via
+  `params_anchor_umap_gpu()` and `params_anchor_tsne_gpu()`. 2D only.
+* `tsne_gpu()` and `tsne_gpu_sc()` take `approx_type = "fft_spline_gpu"` (GPU)
+  and `"fft_spline"` (CPU).
+* `backend = "mlx"` runs `"adam_v06_gpu"` and `"ibumap_gpu"` on MLX.
+* `find_neighbours_gpu_sc()`, `umap_gpu_sc()`, `tsne_gpu_sc()` and
+  `phate_gpu_sc()` take `SingleCellsSubset` and `MetaCells`,
+  `find_clusters_gpu_sc()` takes `MetaCells` and `harmony_gpu_sc()` takes
+  `SingleCellsSubset`.
+
+## Breaking changes
+
+* `n_epochs = NULL` in `params_umap_gpu()` gives 500 epochs up to 10,000
+  samples and 200 above for every optimiser. Adam ran 500 throughout before.
+  Results differ above 10,000 samples.
+* UMAP with the Adam optimisers or `init = "spectral"` differs at the same
+  seed, following manifolds-rs 0.13.0.
+* tSNE with `approx_type` `"bh"`, `"fft"`, `"fft_3k"` or `"fft_3k_gpu"` differs at
+  the same seed, following manifolds-rs 0.14.0.
+* IVF and k-means with up to 200 centroids, and CAGRA, can differ at the same
+  seed, following ann-search-rs 0.15.0.
+* `local_moving = NULL` in `leiden_clustering_gpu()` and
+  `params_sc_fast_cluster_gpu()` is `"coloured"` for Leiden too, following
+  bixverse-r 0.15.0. Leiden results differ at the same seed; `"queue"` gives
+  the old ones.
+* Meta cell SCENIC with `correlated` batching keeps each batch within a gene
+  cluster. Importances differ at the same seed.
+* SCENIC importances differ at the same seed, following bixverse-r 0.16.0. A TF
+  no longer predicts itself.
+* `params_sc_fast_cluster_gpu()` errors on unknown names in `centroid_graph`.
+* `nmf_k_sweep_gpu_sc()` seeds each rank's restarts from the rank. Results
+  differ at the same seed.
+* `install_agent_skill_gpu()` installs `SKILL.md` for every agent, takes
+  `scope` and loses `agent = "generic"`; use `dest`. Codex skills go to
+  `.agents/skills`.
+
+## Fixes
+
+* Whole numbers such as `gamma = 2L` in the UMAP, tSNE, PHATE and kNN parameters
+  are no longer ignored in favour of the default. Results differ for those
+  calls.
+* `params_scrublet_gpu(knn_backend = "cpu")` works with the kNN parameters of
+  bixverse 0.11.0.
+* `fast_cluster_gpu_sc()` no longer ignores `n_seeds` when the deprecated
+  `grid_search = TRUE` is set. Results differ for those calls.
+
+## Dependencies
+
+* ann-search-rs 0.15.1, manifolds-rs 0.14.0, bixverse-r 0.16.1.
+* bixverse >= 0.11.0, manifoldsR >= 0.8.0.
+
 # bixverse.gpu 0.8.0
 
 ## Features
@@ -68,7 +131,7 @@
   `k = 5L`, a `6 * k + 5` wide search on `knn_method = "ivf"`, 2048 spectral
   landmarks. `phate_gpu_sc()` builds a fresh kNN by default, since the cached one is
   usually far narrower than PHATE wants. New vignette:
-  [GPU-accelerated PHATE](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_phate.html).
+  [GPU-accelerated PHATE](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.html).
 * `params_umap_gpu(optimiser = "sgd_parallel")`: lock-free (Hogwild!) SGD on
   the CPU for `umap_gpu()` and `umap_gpu_sc()`. Not reproducible run to run
   with more than one thread.

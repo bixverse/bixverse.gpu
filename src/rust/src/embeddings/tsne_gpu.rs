@@ -7,7 +7,7 @@ use manifolds_rs::*;
 use rand_distr::{Distribution, StandardNormal};
 use rustc_hash::FxHashMap;
 
-use crate::embeddings::utils::{get_params_nn_ann_gpu, knn_method_for_backend};
+use crate::embeddings::utils::{get_params_nn_ann_gpu, knn_method_for_backend, robj_to_f64};
 use crate::Backend;
 
 use manifolds_rs::utils::fft::FftFloat;
@@ -39,12 +39,12 @@ where
 
     let lr = optim_params
         .get("lr")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap());
 
     let late_exag_factor = optim_params
         .get("late_exag_factor")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap());
 
     let n_epochs = optim_params
@@ -59,13 +59,13 @@ where
 
     let early_exag_factor = optim_params
         .get("early_exag_factor")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap())
         .unwrap_or(T::from_f64(12.0).unwrap());
 
     let theta = optim_params
         .get("theta")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from_f64(v).unwrap())
         .unwrap_or(T::from_f64(0.5).unwrap());
 
@@ -171,7 +171,7 @@ where
 ///
 /// This function wraps around the `manifolds-rs` function and exposes it to
 /// R via another function. The kNN search always runs on the GPU; with
-/// `"fft_3k_gpu"` the optimiser does too.
+/// `"fft_3k_gpu"` and `"fft_spline_gpu"` the optimiser does too.
 ///
 /// ### Params
 ///
@@ -179,11 +179,14 @@ where
 /// * `pre_computed_knn` - Optional pre-computed kNN to be used.
 /// * `n_dim` - Number of dimensions to reduce to (typically 2)
 /// * `approx_type` - String. `"bh"` for Barnes-Hut, `"fft"` for FFT
-///   interpolation, `"fft_3k"` for its three-kernel variant,
-///   `"fft_3k_gpu"` for the three-kernel optimiser on the GPU or
-///   `"fft_3k_mlx"` for it on MLX (MLX builds only).
+///   interpolation, `"fft_3k"` for its three-kernel variant, `"fft_spline"`
+///   for the cubic B-spline mesh. `"fft_3k"` and `"fft_spline"` take a `_gpu`
+///   suffix for the optimiser on the GPU or `_mlx` for it on MLX (MLX builds
+///   only).
 /// * `perplexity` - Perplexity parameter (typical: 5-50)
 /// * `tsne_params` - Named R list with all t-SNE parameters
+/// * `lmc_params` - Distance-correlation parameters. `Some` runs anchor t-SNE,
+///   which takes the FFT approximations only.
 /// * `seed` - Random seed for reproducibility
 /// * `backend` - Device backend. `Mlx` moves the kNN search to MLX; the
 ///   optimiser string is already resolved by the caller.
@@ -201,6 +204,7 @@ pub fn tsne_manifold_gpu<T>(
     approx_type: &str,
     perplexity: T,
     tsne_params: List,
+    lmc_params: Option<LmcParams<T>>,
     seed: usize,
     backend: Backend,
     verbose: usize,
@@ -231,15 +235,26 @@ where
         init_range: Some(T::from_f64(1e-2).unwrap()),
     };
 
-    let res = tsne_gpu::<T>(
-        data,
-        pre_computed_knn,
-        &tsne_params,
-        approx_type,
-        device.clone().into(),
-        seed,
-        verbose,
-    )
+    let res = match lmc_params {
+        None => tsne_gpu::<T>(
+            data,
+            pre_computed_knn,
+            &tsne_params,
+            approx_type,
+            device.clone().into(),
+            seed,
+            verbose,
+        ),
+        Some(lmc_params) => anchor_tsne_gpu::<T>(
+            data,
+            pre_computed_knn,
+            &AnchorTsneParamsGpu::new(tsne_params, lmc_params),
+            approx_type,
+            device.clone().into(),
+            seed,
+            verbose,
+        ),
+    }
     .to_extendr()?;
 
     // force VRAM memory clean up to avoid memory leaks

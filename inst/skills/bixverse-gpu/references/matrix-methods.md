@@ -12,7 +12,7 @@ emb <- umap_gpu(
   data = mat,
   k = 15L,
   min_dist = 0.5,
-  knn_method = "nndescent",          # or "ivf", "exhaustive"
+  knn_method = "nndescent",          # or "ivf", "exhaustive", "pipnn"
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),   # optimiser = "adam_gpu" by default
   seed = 42L
@@ -31,9 +31,15 @@ fuzzy simplicial set and initialisation on the CPU.
 - `"sgd"`: the original UMAP SGD. Pairs with a lower `min_dist`.
 - `"sgd_parallel"`: lock-free (Hogwild!) SGD over all threads. Not
   reproducible run to run with more than one thread.
+- `"ibumap_gpu"` (GPU), `"ibumap"` and `"ibumap_moments"` (CPU): ibUMAP, a
+  repulsive field on an FFT grid instead of negative sampling. 2D only.
+- `"adam_v06_gpu"` (GPU) and `"adam_v06"` (CPU): the umap-learn 0.6 Adam, meant
+  to pair with `init = "recursive"`.
 
-With `n_epochs = NULL`, the SGD optimisers drop to 200 epochs above 10k
-points; the Adam optimisers always get 500.
+With `n_epochs = NULL`, every optimiser gets 500 epochs up to 10,000 points and
+200 above.
+
+`backend = "mlx"` runs the kNN and all `_gpu` optimisers on MLX.
 
 Sweeping `min_dist` or `spread`: build the kNN once with
 `generate_knn_graph_gpu()` and pass it as `knn =`. The kNN is the expensive
@@ -42,13 +48,27 @@ part.
 Below about 10k points `manifoldsR::umap()` on the CPU is competitive or
 faster. The GPU pulls ahead from tens of thousands up.
 
+## densMAP
+
+```r
+emb <- densmap_gpu(
+  data = mat,
+  k = 15L,
+  dens_params = manifoldsR::params_densmap()  # lambda = 2, frac = 0.3
+)
+```
+
+UMAP plus a density-preserving term, so diffuse populations stay diffuse. Same
+arguments as `umap_gpu()` otherwise. `lambda = 0` gives plain UMAP. The
+`adam_v06*` and `ibumap*` optimisers are not available.
+
 ## t-SNE
 
 ```r
 emb <- tsne_gpu(
   data = mat,
   perplexity = 30,
-  approx_type = "fft_3k_gpu",        # default; or "bh", "bh_qd", "fft", "fft_3k"
+  approx_type = "fft_3k_gpu",        # default, see below
   knn_method = "exhaustive",
   tsne_params = params_tsne_gpu()
 )
@@ -57,8 +77,10 @@ emb <- tsne_gpu(
 `approx_type`:
 
 - `"fft_3k_gpu"`: default, three-kernel FFT optimiser on the device.
-- `"bh"`, `"bh_qd"`, `"fft"`, `"fft_3k"`: the `manifoldsR` CPU optimisers
-  with a GPU kNN. The win is the kNN share of the run.
+- `"fft_spline_gpu"`: FFT on a cubic B-spline mesh, on the device. Closer to
+  the exact forces.
+- `"bh"`, `"bh_qd"`, `"fft"`, `"fft_3k"`, `"fft_spline"`: CPU optimisers with a
+  GPU kNN. The win is the kNN share of the run.
 
 - `k` is derived as roughly `3 * perplexity`. A pre-computed `knn =` needs at
   least that many neighbours.
@@ -69,13 +91,31 @@ emb <- tsne_gpu(
 - UMAP, t-SNE and PHATE always run in fp32; manifolds-rs does the steps prone
   to catastrophic cancellation in fp64 internally.
 
+## Anchor UMAP and anchor t-SNE
+
+```r
+emb <- anchor_umap_gpu(data = mat, k = 15L)
+emb <- anchor_tsne_gpu(data = mat, perplexity = 30)
+```
+
+UMAP and t-SNE plus a term that keeps the order of large distances. Use them
+when the distances between clusters should mean something. 2D only.
+
+- Knobs in `params_anchor_umap_gpu()` and `params_anchor_tsne_gpu()`. `weight`
+  sets the strength and is on a different scale in each. `0` gives the plain
+  method.
+- Anchor UMAP takes `"ibumap_gpu"` (its default), `"ibumap"`,
+  `"ibumap_moments"` and `"adam_parallel"`; anchor t-SNE takes the FFT
+  approximations, `"fft_spline_gpu"` by default. Anything else errors.
+- The distances are those of the input: correct batch effects first.
+
 ## PHATE
 
 ```r
 emb <- phate_gpu(
   data = mat,
   k = 5L,
-  knn_method = "ivf",                # default; or "exhaustive", "nndescent"
+  knn_method = "ivf",                # default; or "exhaustive", "nndescent", "pipnn"
   phate_params = params_phate_gpu()  # 2048 spectral landmarks by default
 )
 ```
@@ -99,7 +139,7 @@ not discrete clusters.
 knn <- generate_knn_graph_gpu(
   data = mat,
   k = 15L,
-  knn_method = "nndescent",          # or "cagra", "ivf", "exhaustive"
+  knn_method = "nndescent",          # or "cagra", "ivf", "exhaustive", "pipnn"
   nn_params = params_nn_gpu()
 )
 ```
@@ -108,8 +148,10 @@ Returns a `manifoldsR` nearest neighbours object: **1-indexed** indices and
 true (not squared) Euclidean distances. Feeds `umap_gpu(knn = )`,
 `tsne_gpu(knn = )` and `phate_gpu(knn = )`. `umap_gpu()` cuts a graph wider
 than `k` down to `k`. `"nndescent"` reads the kNN straight off the descent
-graph; `"cagra"` adds the CAGRA prune and a beam search. `umap_gpu()`,
-`tsne_gpu()` and `phate_gpu()` have no `"cagra"`. The `extract_knn` argument is deprecated in favour of
+graph; `"cagra"` adds the CAGRA prune and a beam search; `"pipnn"` builds its
+graph on the CPU and beam searches it on the device (`pipnn_r` sets the maximum
+out-degree). `umap_gpu()`, `densmap_gpu()`, `tsne_gpu()` and `phate_gpu()` have
+no `"cagra"`. The `extract_knn` argument is deprecated in favour of
 `knn_method`.
 
 ## Parametric UMAP
@@ -153,7 +195,9 @@ manifoldsR::membership(km)
 manifoldsR::get_centroids(km)
 ```
 
-Lloyd's on the device, returns a `KMeansClusterGPU`.
+Returns a `KMeansClusterGPU`. `k_means_algorithm = "emeans"` (the default) runs
+mini-batch EMA updates and ignores `k_means_iter` and `fixed`; `"lloyd"` is
+Lloyd's.
 
 - `k_means_init = NULL` picks `"random"` above 200 centroids and `"parallel"`
   (k-means||, also accepted as `"plusplus"`) otherwise.
@@ -170,8 +214,8 @@ cov_mat <- rs_cov_gpu(mat, verbose = FALSE)
 ```
 
 The two `rs_*` functions meant to be called directly; there is no R wrapper,
-so all three arguments are required and nothing is validated. Correlations are
-between columns. CPU equivalents are `bixverse::rs_cor()` and
+so nothing is validated. `verbose` has no default, neither has `spearman`.
+`backend` defaults to `"wgpu"`. Correlations are between columns. CPU equivalents are `bixverse::rs_cor()` and
 `bixverse::rs_covariance()`; differences are f32 rounding.
 
 The GPU wins on tall matrices (many samples). With modest sample counts the

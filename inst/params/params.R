@@ -203,20 +203,28 @@ spec_nn_gpu <- param_spec(
       null_ok = TRUE,
       doc = "NNDescent and CAGRA GPU: Sample rate for the descent."
     ),
+    pipnn_r = p_int(
+      NULL,
+      range = "[1,)",
+      null_ok = TRUE,
+      doc = paste(
+        "PiPNN: Maximum out-degree of the graph, which is built on the CPU.",
+        "If `NULL`, defaults to `32` on the Rust side."
+      )
+    ),
     beam_width = p_int(
       NULL,
       null_ok = TRUE,
       doc = paste(
-        "CAGRA GPU: Beam width for beam search. If not provided will",
-        "be set to `max(c(k, node_degree_final, 16L)) * 2`. Ignored by",
-        "UMAP, tSNE and PHATE."
+        "CAGRA GPU and PiPNN: Beam width for beam search. Picked on the Rust",
+        "side from `k` and the graph degree if `NULL`."
       )
     ),
     max_beam_iters = p_int(
       NULL,
       null_ok = TRUE,
       doc = paste(
-        "CAGRA GPU: Maximum number of beam search iterations. If not",
+        "CAGRA GPU and PiPNN: Maximum number of beam search iterations. If not",
         "provided, defaults to `3 * beam_width`. Ignored by UMAP, tSNE",
         "and PHATE."
       )
@@ -225,7 +233,7 @@ spec_nn_gpu <- param_spec(
       NULL,
       null_ok = TRUE,
       doc = paste(
-        "CAGRA GPU: Number of entry points for beam search. If not",
+        "CAGRA GPU and PiPNN: Number of entry points for beam search. If not",
         "provided, defaults to `8L`. Ignored by UMAP, tSNE and PHATE."
       )
     )
@@ -258,7 +266,10 @@ spec_umap_gpu <- param_spec(
       NULL,
       range = "[1,)",
       null_ok = TRUE,
-      doc = "Number of optimisation epochs."
+      doc = paste(
+        "Number of optimisation epochs. `NULL` gives 500 up to 10,000",
+        "samples and 200 above."
+      )
     ),
     neg_sample_rate = p_int(
       5L,
@@ -270,8 +281,11 @@ spec_umap_gpu <- param_spec(
       c(
         "adam_gpu",
         "adam_v06_gpu",
+        "ibumap_gpu",
         "adam_parallel",
         "adam_v06",
+        "ibumap",
+        "ibumap_moments",
         "sgd",
         "sgd_parallel",
         "adam"
@@ -280,7 +294,10 @@ spec_umap_gpu <- param_spec(
         "The optimiser for the embedding. `\"sgd_parallel\"` is lock-free",
         "(Hogwild!) and not reproducible run to run with more than one thread.",
         "`\"adam_v06_gpu\"` (GPU) and `\"adam_v06\"` (CPU) are the Adam of",
-        "umap-learn 0.6, meant to pair with `init = \"recursive\"`."
+        "umap-learn 0.6, meant to pair with `init = \"recursive\"`.",
+        "`\"ibumap_gpu\"` (GPU) and `\"ibumap\"` (CPU) replace the negative",
+        "sampling by a repulsive field on an FFT grid, `\"ibumap_moments\"`",
+        "(CPU) uses the form of the field from the ibUMAP paper. 2D only."
       )
     ),
     init = p_choice(
@@ -346,7 +363,8 @@ spec_tsne_gpu <- param_spec(
       range = "[1,)",
       doc = paste(
         "Number of interpolation points per grid cell for FFT",
-        "acceleration (`\"fft\"`, `\"fft_3k\"` and `\"fft_3k_gpu\"`)."
+        "acceleration (`\"fft\"`, `\"fft_3k\"` and `\"fft_3k_gpu\"`). No effect on",
+        "the spline approximations."
       )
     ),
     max_depth = p_int(
@@ -364,6 +382,97 @@ spec_tsne_gpu <- param_spec(
       doc = "Embedding initialisation method."
     ),
     randomised = p_lgl(TRUE, doc = "Use randomised SVD for PCA initialisation.")
+  )
+)
+
+spec_anchor_umap_gpu <- param_spec(
+  name = "anchor_umap_gpu",
+  title = "Wrapper function to generate anchor UMAP parameters (GPU version)",
+  references = "Gildenblat and Pahnke, AnchorMap, 2026",
+  checker = "AnchorUmapGpu",
+  label = "GPU anchor UMAP params",
+  fields = list(
+    weight = p_dbl(
+      0.2,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the distance term. `0` gives plain UMAP. Not on the same",
+        "scale as the weight in [params_anchor_tsne_gpu()]."
+      )
+    ),
+    end = p_dbl(
+      0.3,
+      range = "[0,1]",
+      doc = paste(
+        "Fraction of the run after which the term is off. The clusters need the",
+        "rest of the run to separate again."
+      )
+    ),
+    fade = p_dbl(
+      0.1,
+      range = "[0,1]",
+      doc = paste(
+        "Fraction of the run, up to `end`, over which the weight falls to",
+        "zero."
+      )
+    ),
+    n_landmarks = p_int(
+      64L,
+      range = "[1,)",
+      doc = paste(
+        "Number of random landmarks every point is compared to. Fewer are",
+        "cheaper, but noisier."
+      )
+    ),
+    refresh = p_int(
+      4L,
+      range = "[1,)",
+      doc = "Number of epochs a set of landmarks is kept."
+    )
+  )
+)
+
+spec_anchor_tsne_gpu <- param_spec(
+  name = "anchor_tsne_gpu",
+  title = "Wrapper function to generate anchor t-SNE parameters (GPU version)",
+  references = "Gildenblat and Pahnke, AnchorMap, 2026",
+  checker = "AnchorTsneGpu",
+  label = "GPU anchor t-SNE params",
+  fields = list(
+    weight = p_dbl(
+      0.01,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the distance term. Higher values buy global structure with",
+        "local structure. `0` gives plain t-SNE."
+      )
+    ),
+    end = p_dbl(
+      1,
+      range = "[0,1]",
+      doc = "Fraction of the run after which the term is off."
+    ),
+    fade = p_dbl(
+      0.2,
+      range = "[0,1]",
+      doc = paste(
+        "Fraction of the run, up to `end`, over which the weight falls to",
+        "zero."
+      )
+    ),
+    n_landmarks = p_int(
+      64L,
+      range = "[1,)",
+      doc = paste(
+        "Number of random landmarks every point is compared to. Fewer are",
+        "cheaper, but noisier."
+      )
+    ),
+    refresh = p_int(
+      4L,
+      range = "[1,)",
+      doc = "Number of epochs a set of landmarks is kept."
+    )
   )
 )
 
@@ -778,6 +887,7 @@ spec_sc_fast_cluster_gpu <- param_spec(
     ),
     centroid_graph = p_merge(
       quote(bixverse::params_knn_graph_defaults()),
+      strict = TRUE,
       doc = paste(
         "Optional overrides for how the centroid kNN is turned into a",
         "graph. See [bixverse::params_knn_graph_defaults()]. Only used if",
@@ -817,8 +927,7 @@ spec_sc_fast_cluster_gpu <- param_spec(
       doc = paste(
         "`\"queue\"` is Traag's sequential queue. `\"coloured\"` moves the",
         "nodes of one colour class in parallel, which only kicks in on",
-        "larger levels of the graph. `NULL` is `\"queue\"` for Leiden and",
-        "`\"coloured\"` for Louvain."
+        "larger levels of the graph. `NULL` is `\"coloured\"`."
       )
     ),
     node_order = p_chr(
@@ -851,7 +960,7 @@ spec_knn_gpu_defaults <- param_defaults(
   description = paste(
     "GPU sibling of [bixverse::params_knn_defaults()]. The GPU indices take",
     "a different knob set: there is no Annoy and no HNSW on the device, so",
-    "what survives is exhaustive, IVF and NN-descent."
+    "what survives is exhaustive, IVF, NN-descent and PiPNN."
   ),
   details = paste(
     "`\"nndescent\"` hands back the kNN graph the descent built, with no",
@@ -860,8 +969,8 @@ spec_knn_gpu_defaults <- param_defaults(
     "cells (BBKNN, fastMNN) it builds and beam searches a CAGRA graph",
     "instead. `\"cagra\"` always does the latter, self-queries included.",
     "The descent itself dominates either way, and its build degree tracks",
-    "`k`, so both are low-`k` tools on the GPU. Above `k` of roughly 30",
-    "exhaustive and IVF beat them."
+    "`k`, so both are low-`k` tools on the GPU. IVF overtakes them above",
+    "`k` of roughly 30, exhaustive from `k` of roughly 100."
   ),
   checker = NULL,
   fields = list(
@@ -875,7 +984,7 @@ spec_knn_gpu_defaults <- param_defaults(
     ),
     knn_method = p_choice(
       "exhaustive",
-      c("exhaustive", "ivf", "nndescent", "cagra"),
+      c("exhaustive", "ivf", "nndescent", "cagra", "pipnn"),
       doc = "The GPU index to use."
     ),
     ann_dist = p_choice(
@@ -937,13 +1046,22 @@ spec_knn_gpu_defaults <- param_defaults(
         "graph quality at a linear cost. `NULL` gives 0."
       )
     ),
+    pipnn_r = p_int(
+      NULL,
+      range = "[1,)",
+      null_ok = TRUE,
+      doc = paste(
+        "PiPNN only. Maximum out-degree of the graph, built on the CPU.",
+        "`NULL` gives 32."
+      )
+    ),
     beam_width = p_int(
       NULL,
       range = "[1,)",
       null_ok = TRUE,
       doc = paste(
-        "CAGRA only, which includes NN-descent on a cross-query. Beam",
-        "width when querying."
+        "PiPNN and CAGRA, the latter including NN-descent on a cross-query.",
+        "Beam width when querying."
       )
     ),
     max_beam_iters = p_int(
@@ -951,8 +1069,8 @@ spec_knn_gpu_defaults <- param_defaults(
       range = "[1,)",
       null_ok = TRUE,
       doc = paste(
-        "CAGRA only, which includes NN-descent on a cross-query. Beam",
-        "search iterations."
+        "PiPNN and CAGRA, the latter including NN-descent on a cross-query.",
+        "Beam search iterations."
       )
     ),
     n_entry_points = p_int(
@@ -960,8 +1078,8 @@ spec_knn_gpu_defaults <- param_defaults(
       range = "[1,)",
       null_ok = TRUE,
       doc = paste(
-        "CAGRA only, which includes NN-descent on a cross-query. Entry",
-        "points when querying."
+        "PiPNN and CAGRA, the latter including NN-descent on a cross-query.",
+        "Entry points when querying."
       )
     )
   )

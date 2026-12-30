@@ -50,18 +50,19 @@ rs_mlx_available <- function() .Call(wrap__rs_mlx_available)
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' Builds a kNN graph from an embedding matrix on the GPU. Four searches are
+#' Builds a kNN graph from an embedding matrix on the GPU. Five searches are
 #' available: an exact brute-force scan, an IVF index that probes a subset of
-#' Voronoi cells, the NN-descent kNN graph itself (no index, no search), and a
-#' CAGRA graph pruned from the NN-descent build and beam searched. Rows the
-#' descent left short are topped up with an exact search of only those rows.
+#' Voronoi cells, the NN-descent kNN graph itself (no index, no search), a
+#' CAGRA graph pruned from the NN-descent build and beam searched, and a PiPNN
+#' graph built on the CPU and beam searched on the GPU. Rows the descent left
+#' short are topped up with an exact search of only those rows.
 #'
 #' Euclidean distances come back as true L2, not squared.
 #'
 #' @param embd Numeric matrix of embeddings, cells x features.
 #' @param k Integer. Number of neighbours to return, self excluded.
 #' @param knn_method String. One of
-#' `c("nndescent", "cagra", "exhaustive", "ivf")`.
+#' `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 #' @param nn_params A named list with the parameters, see
 #' [bixverse.gpu::params_nn_gpu()]
 #' @param seed Integer. Random seed for reproducibility.
@@ -176,7 +177,7 @@ rs_deserialise_parametric_umap <- function(bytes) .Call(wrap__rs_deserialise_par
 #'
 #' @returns A list with
 #' \itemize{
-#'   \item centoids - The centroids matrix (centroids x features)
+#'   \item centroids - The centroids matrix (centroids x features)
 #'   \item assignments - The cluster assignments of the data. (1-indexed.)
 #' }
 #'
@@ -264,7 +265,7 @@ rs_cov_gpu <- function(x, backend = "wgpu", verbose) .Call(wrap__rs_cov_gpu, x, 
 #' for the UMAP generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 #' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -293,7 +294,7 @@ rs_umap_gpu <- function(embd, n_dim, min_dist, spread, k, umap_params, seed, bac
 #' for the UMAP generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 #' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -303,13 +304,136 @@ rs_umap_gpu <- function(embd, n_dim, min_dist, spread, k, umap_params, seed, bac
 #' @export
 rs_umap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, umap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_umap_from_knn_gpu, embd, knn_data, n_dim, min_dist, spread, k, umap_params, seed, backend, verbose)
 
+#' densMAP implementation
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for GPU-accelerated
+#' densMAP: UMAP plus a density-preserving term over the last epochs. GPU
+#' acceleration applies to the kNN search and the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param n_dim Integer. Number of densMAP dimensions to return.
+#' @param min_dist Numeric. Minimum distance to use.
+#' @param spread Numeric. Spread parameter to use.
+#' @param k Integer. Number of nearest neighbours to consider
+#' @param densmap_params Named list. List that contains all of the key parameters
+#' for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+#' [manifoldsR::params_densmap()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+#' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The densMAP embeddings.
+#'
+#' @export
+rs_densmap_gpu <- function(embd, n_dim, min_dist, spread, k, densmap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_densmap_gpu, embd, n_dim, min_dist, spread, k, densmap_params, seed, backend, verbose)
+
+#' densMAP implementation from a pre-computed kNN graph
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for densMAP and takes a
+#' pre-computed kNN graph, skipping the graph build. GPU acceleration applies
+#' to the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param knn_data `NearestNeighbours` class from R.
+#' @param n_dim Integer. Number of densMAP dimensions to return.
+#' @param min_dist Numeric. Minimum distance to use.
+#' @param spread Numeric. Spread parameter to use.
+#' @param k Integer. Number of nearest neighbours to consider
+#' @param densmap_params Named list. List that contains all of the key parameters
+#' for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+#' [manifoldsR::params_densmap()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+#' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The densMAP embeddings.
+#'
+#' @export
+rs_densmap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, densmap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_densmap_from_knn_gpu, embd, knn_data, n_dim, min_dist, spread, k, densmap_params, seed, backend, verbose)
+
+#' Anchor UMAP implementation
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for GPU-accelerated
+#' anchor UMAP: UMAP plus a term that keeps the order of large distances. GPU
+#' acceleration applies to the kNN search and the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param knn_data `NearestNeighbours` class from R, or `NULL` to build the kNN
+#' graph.
+#' @param min_dist Numeric. Minimum distance to use.
+#' @param spread Numeric. Spread parameter to use.
+#' @param k Integer. Number of nearest neighbours to consider
+#' @param umap_params Named list. List that contains all of the key parameters
+#' for the UMAP generation.
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_umap_gpu()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `"ibumap_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+#' MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The two-dimensional anchor UMAP embeddings.
+#'
+#' @export
+rs_anchor_umap_gpu <- function(embd, knn_data, min_dist, spread, k, umap_params, anchor_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_anchor_umap_gpu, embd, knn_data, min_dist, spread, k, umap_params, anchor_params, seed, backend, verbose)
+
+#' Anchor tSNE implementation
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for GPU-accelerated
+#' anchor tSNE: tSNE plus a term that keeps the order of large distances. GPU
+#' acceleration applies to the kNN search and, with the `_gpu` approximations,
+#' the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param knn_data `NearestNeighbours` class from R, or `NULL` to build the kNN
+#' graph.
+#' @param perplexity Numeric. The tSNE perplexity parameter.
+#' @param approx_type String. One of
+#' `c("fft_spline_gpu", "fft_3k_gpu", "fft_spline", "fft", "fft_3k")`. Which
+#' repulsive-force approximation to use.
+#' @param tsne_params Named list. List that contains all of the key parameters
+#' for the tSNE generation.
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_tsne_gpu()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+#' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The two-dimensional anchor tSNE embeddings.
+#'
+#' @export
+rs_anchor_tsne_gpu <- function(embd, knn_data, perplexity, approx_type, tsne_params, anchor_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_anchor_tsne_gpu, embd, knn_data, perplexity, approx_type, tsne_params, anchor_params, seed, backend, verbose)
+
 #' tSNE implementation
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
 #' Wraps the tSNE implementation in manifolds-rs. The kNN search runs on the
-#' GPU. `"fft_3k_gpu"` runs the optimiser on the GPU as well; `"bh"`,
-#' `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on the CPU.
+#' GPU. `"fft_3k_gpu"` and `"fft_spline_gpu"` run the optimiser on the GPU as
+#' well; the other approximations keep it on the CPU.
 #'
 #' @param embd Numerical matrix. The data to use to generate the embeddings.
 #' Should be of dimensions samples x features.
@@ -317,14 +441,14 @@ rs_umap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, uma
 #' others are not supported.
 #' @param perplexity Numeric. The tSNE perplexity parameter.
 #' @param approx_type String. One of
-#' `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`. Which repulsive-force
-#' approximation to use; `"bh_qd"` is the depth-capped quick-and-dirty
-#' Barnes-Hut.
+#' `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+#' "fft_spline")`. Which repulsive-force approximation to use; `"bh_qd"` is the
+#' depth-capped quick-and-dirty Barnes-Hut.
 #' @param tsne_params Named list. List that contains all of the key parameters
 #' for the tSNE generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the
 #' MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -338,9 +462,9 @@ rs_tsne_gpu <- function(embd, n_dim, perplexity, approx_type, tsne_params, seed,
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' Wraps the tSNE implementation in manifolds-rs. `"fft_3k_gpu"` runs the
-#' optimiser on the GPU; `"bh"`, `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on
-#' the CPU.
+#' Wraps the tSNE implementation in manifolds-rs. `"fft_3k_gpu"` and
+#' `"fft_spline_gpu"` run the optimiser on the GPU; the other approximations
+#' keep it on the CPU.
 #' This version takes a pre-computed kNN graph, please see
 #' [new_nearest_neighbour()].
 #'
@@ -351,14 +475,14 @@ rs_tsne_gpu <- function(embd, n_dim, perplexity, approx_type, tsne_params, seed,
 #' others are not supported.
 #' @param perplexity Numeric. The tSNE perplexity parameter.
 #' @param approx_type String. One of
-#' `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`. Which repulsive-force
-#' approximation to use; `"bh_qd"` is the depth-capped quick-and-dirty
-#' Barnes-Hut.
+#' `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+#' "fft_spline")`. Which repulsive-force approximation to use; `"bh_qd"` is the
+#' depth-capped quick-and-dirty Barnes-Hut.
 #' @param tsne_params Named list. List that contains all of the key parameters
 #' for the tSNE generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the
 #' MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -694,8 +818,8 @@ rs_nmf_k_sweep_sc_gpu <- function(f_path_gene, gene_indices, cell_indices, k_ran
 #' data is pre-filtered for the cells/genes you wish to include. Indices in the
 #' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors to return. At most 128, the GPU
 #' solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -722,8 +846,8 @@ rs_nmf_single_mc_gpu <- function(sparse_data, k, preprocessing, use_second_layer
 #' data is pre-filtered for the cells/genes you wish to include. Indices in the
 #' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors per run. At most 128, the GPU
 #' solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -752,8 +876,8 @@ rs_nmf_multi_mc_gpu <- function(sparse_data, k, preprocessing, use_second_layer,
 #' sparse data is pre-filtered for the cells/genes you wish to include. Indices
 #' in the sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors. Must be at least 2 and at most
 #' 128, the GPU solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -788,8 +912,8 @@ rs_nmf_consensus_mc_gpu <- function(sparse_data, k, preprocessing, use_second_la
 #' only, no factors. The matrix is uploaded once and serves every one of the
 #' `length(k_range) * n_runs` solves, which is where the GPU path pays off.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k_range Integer vector. Ranks to evaluate, every entry at least 2 and
 #' at most 128, the GPU solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -875,8 +999,8 @@ rs_scenic_grn_streaming_gpu <- function(f_path_genes, cell_indices, gene_indices
 #' pre-filtered for the genes / cells to include. Indices are 0-indexed.
 #' GBM is not supported on GPU; use the CPU version.
 #'
-#' @param sparse_data Named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol`, `format`.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param tf_indices Integer vector. 0-indexed positions of TF predictors.
 #' @param scenic_params Named list. See [bixverse::params_scenic()].
 #' @param wave_byte_budget Double. VRAM ceiling for per-wave histogram +
@@ -989,8 +1113,8 @@ rs_sc_bonsai_gpu <- function(f_path_gene, f_path_cell, cell_indices, gene_indice
 #' over the metacells' aggregated raw counts, the tree search and the layout
 #' on the CPU. Every metacell is a leaf.
 #'
-#' @param sparse_data List. The raw metacell counts, see
-#' `bixverse::mc_counts_to_list()` with `assay = "raw"`.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gene_indices Integer. The candidate genes. (0-indexed!)
 #' @param bonsai_params List. Parameter list, see
 #' `bixverse::params_sc_bonsai()`.

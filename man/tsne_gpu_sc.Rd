@@ -13,8 +13,9 @@ tsne_gpu_sc(
   modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   perplexity = 20,
-  approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  approx_type = c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+    "fft_spline"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   tsne_params = params_tsne_gpu(),
   seed = 42L,
@@ -23,7 +24,8 @@ tsne_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}) class.}
+\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}),
+\code{SingleCellsSubset} or \code{MetaCells} class.}
 
 \item{use_knn}{Boolean. Defaults to \code{FALSE}. Set to \code{TRUE} to reuse the
 cached kNN; only sensible when the stored \code{k} is at least
@@ -50,12 +52,13 @@ supported. Defaults to \code{2L}.}
 and 50. Defaults to \code{20.0}.}
 
 \item{approx_type}{String. Approximation method. One of \code{"fft_3k_gpu"}
-(three-kernel FFT on the GPU, the default), \code{"bh"} (Barnes-Hut), \code{"bh_qd"}
-(quick-and-dirty Barnes-Hut, depth-capped tree), \code{"fft"} or \code{"fft_3k"} (CPU
-FFT interpolation, four or three kernels). See \code{\link[=tsne_gpu]{tsne_gpu()}}.}
+(three-kernel FFT on the GPU, the default), \code{"fft_spline_gpu"} (spline FFT on
+the GPU), \code{"bh"} (Barnes-Hut), \code{"bh_qd"} (quick-and-dirty Barnes-Hut,
+depth-capped tree), \code{"fft"}, \code{"fft_3k"} or \code{"fft_spline"} (CPU FFT). See
+\code{\link[=tsne_gpu]{tsne_gpu()}}.}
 
 \item{knn_method}{String. GPU (approximate) nearest neighbour method. One
-of \code{c("ivf", "exhaustive", "nndescent")}. Default is \code{"ivf"} here, as it
+of \code{c("ivf", "exhaustive", "nndescent", "pipnn")}. Default is \code{"ivf"} here, as it
 deals usually better with the high k in tSNE.}
 
 \item{nn_params}{Named list. GPU kNN parameters, see \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}
@@ -66,7 +69,7 @@ deals usually better with the high k in tSNE.}
 \item{seed}{Integer. For reproducibility.}
 
 \item{backend}{String. One of \code{c("wgpu", "mlx")}. \code{"mlx"} moves the
-kNN search and the \code{"fft_3k_gpu"} optimiser to MLX, see \code{\link[=tsne_gpu]{tsne_gpu()}}.}
+kNN search and the \verb{_gpu} optimisers to MLX, see \code{\link[=tsne_gpu]{tsne_gpu()}}.}
 
 \item{.verbose}{Boolean or integer. Controls verbosity.}
 }
@@ -77,7 +80,7 @@ embedding is missing, errors.
 \description{
 GPU-accelerated counterpart to \code{\link[bixverse:tsne_sc]{bixverse::tsne_sc()}}. Runs \code{\link[=tsne_gpu]{tsne_gpu()}} on
 an embedding pulled from the object. The kNN runs on the GPU; with the
-default \code{"fft_3k_gpu"} the optimiser does too.
+default \code{"fft_3k_gpu"} and with \code{"fft_spline_gpu"} the optimiser does too.
 
 t-SNE derives the number of neighbours from \code{perplexity} on the Rust side
 (the usual \code{3 * perplexity} convention). To avoid a silent mismatch with

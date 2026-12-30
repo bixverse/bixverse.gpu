@@ -24,8 +24,8 @@ factors to use as predictors.}
 
 \item{scenic_params}{Named list. See \code{\link[bixverse:params_scenic]{bixverse::params_scenic()}}.}
 
-\item{wave_byte_budget}{Numeric. VRAM ceiling for per-wave histogram and
-cumulative tensors (bytes). Default 4 GiB. Shrink on tight VRAM budgets,
+\item{wave_byte_budget}{Numeric. VRAM ceiling for the per-wave tensors
+(bytes). Default 4 GiB. Shrink on tight VRAM budgets,
 raise on 16 GB+ adapters to let the scheduler pick a wider wave.}
 
 \item{genes_to_take}{Optional character vector. Target genes to include.

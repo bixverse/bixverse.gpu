@@ -25,8 +25,8 @@
 #' @param tf_ids Character vector. Gene identifiers of the transcription
 #' factors to use as predictors.
 #' @param scenic_params Named list. See [bixverse::params_scenic()].
-#' @param wave_byte_budget Numeric. VRAM ceiling for per-wave histogram and
-#' cumulative tensors (bytes). Default 4 GiB. Shrink on tight VRAM budgets,
+#' @param wave_byte_budget Numeric. VRAM ceiling for the per-wave tensors
+#' (bytes). Default 4 GiB. Shrink on tight VRAM budgets,
 #' raise on 16 GB+ adapters to let the scheduler pick a wider wave.
 #' @param genes_to_take Optional character vector. Target genes to include.
 #' If `NULL`, the CPU gene filter runs first.
@@ -326,8 +326,7 @@ S7::method(scenic_grn_sc_gpu, MetaCells) <- function(
   sparse_data <- mc_counts_to_list(
     object,
     cell_indices = cell_indices,
-    gene_indices = gene_idx,
-    assay = "raw"
+    gene_indices = gene_idx
   )
 
   # 0-indexed positions within the filtered matrix

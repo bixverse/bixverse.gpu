@@ -1,5 +1,6 @@
 # ------------------------------------------------------------------------------
-# GPU-accelerated single cell embeddings: UMAP, t-SNE and Bonsai trees.
+# GPU-accelerated single cell embeddings: UMAP, densMAP, t-SNE, their anchor
+# versions, PHATE and Bonsai trees.
 # ------------------------------------------------------------------------------
 
 # gpu umap ---------------------------------------------------------------------
@@ -16,7 +17,8 @@
 #' object is reused via [bixverse::sc_knn_to_nearest_neighbours()]. Otherwise
 #' a fresh GPU kNN is built from the chosen embedding.
 #'
-#' @param object `SingleCells` (or `SingleCellsMultiModal`) class.
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
 #' @param use_knn Boolean. Use the kNN graph found in the object. Defaults to
 #' `TRUE`. Only reused if the modality lines up; otherwise a fresh GPU kNN is
 #' generated.
@@ -37,15 +39,14 @@
 #' @param spread Numeric. Effective scale of embedded points. Defaults to
 #' `1.0`.
 #' @param knn_method String. GPU (approximate) nearest neighbour method. One
-#' of `c("nndescent", "exhaustive", "ivf")`.
+#' of `c("nndescent", "exhaustive", "ivf", "pipnn")`.
 #' @param nn_params Named list. GPU kNN parameters, see [params_nn_gpu()].
 #' @param umap_params Named list. UMAP (GPU) parameters, see
 #' [params_umap_gpu()].
 #' @param seed Integer. For reproducibility.
 #' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
-#' search and the `"adam_gpu"` optimiser on MLX, see [umap_gpu()].
-#' `"adam_v06_gpu"` stays on WGPU. The CPU optimisers (`"adam_parallel"`,
-#' `"adam_v06"`, `"sgd"`, `"sgd_parallel"`, `"adam"`) stay on the CPU.
+#' search and the `_gpu` optimisers on MLX, see [umap_gpu()]. The CPU
+#' optimisers stay on the CPU.
 #' @param .verbose Boolean or integer. Controls verbosity.
 #'
 #' @return The object with a `"umap"` embedding added. If the requested
@@ -70,7 +71,7 @@ umap_gpu_sc <- S7::new_generic(
     k = 15L,
     min_dist = 0.5,
     spread = 1.0,
-    knn_method = c("nndescent", "exhaustive", "ivf"),
+    knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
     nn_params = params_nn_gpu(),
     umap_params = params_umap_gpu(),
     seed = 42L,
@@ -83,12 +84,10 @@ umap_gpu_sc <- S7::new_generic(
   }
 )
 
-#' @method umap_gpu_sc SingleCells
-#'
-#' @export
+#' @method umap_gpu_sc ScOrMc
 #'
 #' @import bixverse
-S7::method(umap_gpu_sc, SingleCells) <- function(
+S7::method(umap_gpu_sc, bixverse:::ScOrMc) <- function(
   object,
   use_knn = TRUE,
   embd_to_use = "pca",
@@ -99,7 +98,7 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
   k = 15L,
   min_dist = 0.5,
   spread = 1.0,
-  knn_method = c("nndescent", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),
   seed = 42L,
@@ -110,7 +109,6 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
   knn_method <- match.arg(knn_method)
   backend <- match.arg(backend)
 
-  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(use_knn, "B1")
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(slot_name, "S1")
@@ -176,6 +174,184 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
   return(object)
 }
 
+# gpu densmap ------------------------------------------------------------------
+
+#' Run densMAP on a SingleCells object (GPU)
+#'
+#' @description
+#' GPU-accelerated counterpart to [bixverse::densmap_sc()]. Pulls an embedding
+#' (defaulting to PCA) off the object, runs [densmap_gpu()] on it (GPU kNN plus
+#' GPU Adam optimiser by default), and writes the resulting embedding back
+#' into `sc_cache$other_embeddings[[slot_name]]`.
+#'
+#' When `use_knn = TRUE` (the default), the kNN graph already stored on the
+#' object is reused via [bixverse::sc_knn_to_nearest_neighbours()]. Otherwise
+#' a fresh GPU kNN is built from the chosen embedding.
+#'
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
+#' @param use_knn Boolean. Use the kNN graph found in the object. Defaults to
+#' `TRUE`. Only reused if the modality lines up; otherwise a fresh GPU kNN is
+#' generated.
+#' @param embd_to_use String. The embedding to use for densMAP. Must be available
+#' in the object for the chosen modality.
+#' @param slot_name String. The name of this embedding within the object.
+#' Defaults to `"densmap"`.
+#' @param no_embd_to_use Optional integer. Number of embedding dimensions to
+#' use. If `NULL`, all will be used.
+#' @param modality String. On which modality to run densMAP. One of
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
+#' @param n_dim Integer. Number of densMAP dimensions. Defaults to `2L`.
+#' @param k Integer. Number of nearest neighbours. Defaults to `15L`.
+#' @param min_dist Numeric. Minimum distance between embedded points. Defaults
+#' to `0.5`.
+#' @param spread Numeric. Effective scale of embedded points. Defaults to
+#' `1.0`.
+#' @param knn_method String. GPU (approximate) nearest neighbour method. One
+#' of `c("nndescent", "exhaustive", "ivf", "pipnn")`.
+#' @param nn_params Named list. GPU kNN parameters, see [params_nn_gpu()].
+#' @param umap_params Named list. UMAP (GPU) parameters, see
+#' [params_umap_gpu()]. The `"adam_v06"` and `"ibumap"` optimisers are not
+#' available for densMAP.
+#' @param dens_params Named list. The density parameters, see
+#' [manifoldsR::params_densmap()].
+#' @param seed Integer. For reproducibility.
+#' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
+#' search and the `_gpu` optimisers on MLX, see [densmap_gpu()]. The CPU
+#' optimisers stay on the CPU.
+#' @param .verbose Boolean or integer. Controls verbosity.
+#'
+#' @return The object with a `"densmap"` embedding added. If the requested
+#' embedding is missing, errors.
+#'
+#' @seealso [densmap_gpu()], [bixverse::densmap_sc()], [umap_gpu_sc()]
+#'
+#' @export
+#'
+#' @import bixverse
+densmap_gpu_sc <- S7::new_generic(
+  name = "densmap_gpu_sc",
+  dispatch_args = "object",
+  fun = function(
+    object,
+    use_knn = TRUE,
+    embd_to_use = "pca",
+    slot_name = "densmap",
+    no_embd_to_use = NULL,
+    modality = c("rna", "adt", "atac", "wnn"),
+    n_dim = 2L,
+    k = 15L,
+    min_dist = 0.5,
+    spread = 1.0,
+    knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
+    nn_params = params_nn_gpu(),
+    umap_params = params_umap_gpu(),
+    dens_params = manifoldsR::params_densmap(),
+    seed = 42L,
+    backend = c("wgpu", "mlx"),
+    .verbose = TRUE
+  ) {
+    assert_backend(match.arg(backend))
+
+    S7::S7_dispatch()
+  }
+)
+
+#' @method densmap_gpu_sc ScOrMc
+#'
+#' @import bixverse
+S7::method(densmap_gpu_sc, bixverse:::ScOrMc) <- function(
+  object,
+  use_knn = TRUE,
+  embd_to_use = "pca",
+  slot_name = "densmap",
+  no_embd_to_use = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
+  n_dim = 2L,
+  k = 15L,
+  min_dist = 0.5,
+  spread = 1.0,
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
+  nn_params = params_nn_gpu(),
+  umap_params = params_umap_gpu(),
+  dens_params = manifoldsR::params_densmap(),
+  seed = 42L,
+  backend = c("wgpu", "mlx"),
+  .verbose = TRUE
+) {
+  modality <- match.arg(modality)
+  knn_method <- match.arg(knn_method)
+  backend <- match.arg(backend)
+
+  checkmate::qassert(use_knn, "B1")
+  checkmate::qassert(embd_to_use, "S1")
+  checkmate::qassert(slot_name, "S1")
+  checkmate::qassert(no_embd_to_use, c("I1", "0"))
+  checkmate::qassert(n_dim, "I1[1,)")
+  checkmate::qassert(k, "I1[2,)")
+  checkmate::qassert(min_dist, "N1[0,)")
+  checkmate::qassert(spread, "N1[0,)")
+  assertNnGpuParams(nn_params)
+  assertUmapGpuParams(umap_params)
+  checkmate::assertList(dens_params, names = "unique")
+  checkmate::qassert(seed, "I1")
+  checkmate::assertChoice(backend, c("wgpu", "mlx"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  inputs <- bixverse:::.manifold_inputs(
+    object = object,
+    use_knn = use_knn,
+    embd_to_use = embd_to_use,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality,
+    k = k
+  )
+  embd <- inputs$embd
+  knn <- inputs$knn
+  cache_modality <- inputs$cache_modality
+  k <- inputs$k
+
+  if (.verbose) {
+    message("Running GPU densMAP.")
+  }
+
+  densmap_embd <- densmap_gpu(
+    data = embd,
+    knn = knn,
+    n_dim = n_dim,
+    k = k,
+    min_dist = min_dist,
+    spread = spread,
+    knn_method = knn_method,
+    nn_params = nn_params,
+    umap_params = umap_params,
+    dens_params = dens_params,
+    seed = seed,
+    backend = backend,
+    .verbose = .verbose
+  )
+
+  rownames(densmap_embd) <- rownames(embd)
+  colnames(densmap_embd) <- sprintf("densmap_%s", seq_len(ncol(densmap_embd)))
+
+  object <- set_embedding(
+    x = object,
+    embd = densmap_embd,
+    name = slot_name,
+    modality = modality,
+    from = .manifold_from_gpu(
+      embd_to_use = embd_to_use,
+      cache_modality = cache_modality,
+      modality = modality,
+      has_knn = !is.null(knn)
+    )
+  )
+
+  return(object)
+}
+
 # gpu tsne ---------------------------------------------------------------------
 
 #' Run t-SNE on a SingleCells object (GPU)
@@ -183,7 +359,7 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
 #' @description
 #' GPU-accelerated counterpart to [bixverse::tsne_sc()]. Runs [tsne_gpu()] on
 #' an embedding pulled from the object. The kNN runs on the GPU; with the
-#' default `"fft_3k_gpu"` the optimiser does too.
+#' default `"fft_3k_gpu"` and with `"fft_spline_gpu"` the optimiser does too.
 #'
 #' t-SNE derives the number of neighbours from `perplexity` on the Rust side
 #' (the usual `3 * perplexity` convention). To avoid a silent mismatch with
@@ -191,7 +367,8 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
 #' fresh GPU kNN sized to the requested perplexity. Handy for sweeping
 #' perplexities since the kNN is cheap on GPU.
 #'
-#' @param object `SingleCells` (or `SingleCellsMultiModal`) class.
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
 #' @param use_knn Boolean. Defaults to `FALSE`. Set to `TRUE` to reuse the
 #' cached kNN; only sensible when the stored `k` is at least
 #' `3 * perplexity`.
@@ -210,18 +387,19 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
 #' @param perplexity Numeric. Perplexity parameter. Typical values between 5
 #' and 50. Defaults to `20.0`.
 #' @param approx_type String. Approximation method. One of `"fft_3k_gpu"`
-#' (three-kernel FFT on the GPU, the default), `"bh"` (Barnes-Hut), `"bh_qd"`
-#' (quick-and-dirty Barnes-Hut, depth-capped tree), `"fft"` or `"fft_3k"` (CPU
-#' FFT interpolation, four or three kernels). See [tsne_gpu()].
+#' (three-kernel FFT on the GPU, the default), `"fft_spline_gpu"` (spline FFT on
+#' the GPU), `"bh"` (Barnes-Hut), `"bh_qd"` (quick-and-dirty Barnes-Hut,
+#' depth-capped tree), `"fft"`, `"fft_3k"` or `"fft_spline"` (CPU FFT). See
+#' [tsne_gpu()].
 #' @param knn_method String. GPU (approximate) nearest neighbour method. One
-#' of `c("ivf", "exhaustive", "nndescent")`. Default is `"ivf"` here, as it
+#' of `c("ivf", "exhaustive", "nndescent", "pipnn")`. Default is `"ivf"` here, as it
 #' deals usually better with the high k in tSNE.
 #' @param nn_params Named list. GPU kNN parameters, see [params_nn_gpu()].
 #' @param tsne_params Named list. t-SNE (GPU) parameters, see
 #' [params_tsne_gpu()].
 #' @param seed Integer. For reproducibility.
 #' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` moves the
-#' kNN search and the `"fft_3k_gpu"` optimiser to MLX, see [tsne_gpu()].
+#' kNN search and the `_gpu` optimisers to MLX, see [tsne_gpu()].
 #' @param .verbose Boolean or integer. Controls verbosity.
 #'
 #' @return The object with a `"tsne"` embedding added. If the requested
@@ -244,8 +422,16 @@ tsne_gpu_sc <- S7::new_generic(
     modality = c("rna", "adt", "atac", "wnn"),
     n_dim = 2L,
     perplexity = 20.0,
-    approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
-    knn_method = c("ivf", "exhaustive", "nndescent"),
+    approx_type = c(
+      "fft_3k_gpu",
+      "fft_spline_gpu",
+      "bh",
+      "bh_qd",
+      "fft",
+      "fft_3k",
+      "fft_spline"
+    ),
+    knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
     nn_params = params_nn_gpu(),
     tsne_params = params_tsne_gpu(),
     seed = 42L,
@@ -258,12 +444,10 @@ tsne_gpu_sc <- S7::new_generic(
   }
 )
 
-#' @method tsne_gpu_sc SingleCells
-#'
-#' @export
+#' @method tsne_gpu_sc ScOrMc
 #'
 #' @import bixverse
-S7::method(tsne_gpu_sc, SingleCells) <- function(
+S7::method(tsne_gpu_sc, bixverse:::ScOrMc) <- function(
   object,
   use_knn = FALSE,
   embd_to_use = "pca",
@@ -272,8 +456,16 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
   modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   perplexity = 20.0,
-  approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  approx_type = c(
+    "fft_3k_gpu",
+    "fft_spline_gpu",
+    "bh",
+    "bh_qd",
+    "fft",
+    "fft_3k",
+    "fft_spline"
+  ),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   tsne_params = params_tsne_gpu(),
   seed = 42L,
@@ -285,7 +477,6 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
   knn_method <- match.arg(knn_method)
   backend <- match.arg(backend)
 
-  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(use_knn, "B1")
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(slot_name, "S1")
@@ -346,6 +537,370 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
   return(object)
 }
 
+# gpu anchor umap --------------------------------------------------------------
+
+#' Run anchor UMAP on a SingleCells object (GPU)
+#'
+#' @description
+#' Pulls an embedding (defaulting to PCA) off the object, runs
+#' [anchor_umap_gpu()] on it and writes the resulting embedding back into
+#' `sc_cache$other_embeddings[[slot_name]]`. The large distances are those of
+#' `embd_to_use`: pick a batch-corrected embedding if you have batches.
+#'
+#' When `use_knn = TRUE` (the default), the kNN graph already stored on the
+#' object is reused via [bixverse::sc_knn_to_nearest_neighbours()]. Otherwise
+#' a fresh GPU kNN is built from the chosen embedding.
+#'
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
+#' @param use_knn Boolean. Use the kNN graph found in the object. Defaults to
+#' `TRUE`. Only reused if the modality lines up; otherwise a fresh GPU kNN is
+#' generated.
+#' @param embd_to_use String. The embedding to use. Must be available
+#' in the object for the chosen modality.
+#' @param slot_name String. The name of this embedding within the object.
+#' Defaults to `"anchor_umap"`.
+#' @param no_embd_to_use Optional integer. Number of embedding dimensions to
+#' use. If `NULL`, all will be used.
+#' @param modality String. On which modality to run it. One of
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
+#' @param n_dim Integer. Number of dimensions. Only `2L` is supported. Defaults to
+#' `2L`.
+#' @param k Integer. Number of nearest neighbours. Defaults to `15L`.
+#' @param min_dist Numeric. Minimum distance between embedded points. Defaults
+#' to `0.5`.
+#' @param spread Numeric. Effective scale of embedded points. Defaults to
+#' `1.0`.
+#' @param knn_method String. GPU (approximate) nearest neighbour method. One
+#' of `c("nndescent", "exhaustive", "ivf", "pipnn")`.
+#' @param nn_params Named list. GPU kNN parameters, see [params_nn_gpu()].
+#' @param umap_params Named list. UMAP (GPU) parameters, see
+#' [params_umap_gpu()]. The optimiser has to be one of `"ibumap_gpu"` (the
+#' default here), `"ibumap"`, `"ibumap_moments"` or `"adam_parallel"`.
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_umap_gpu()].
+#' @param seed Integer. For reproducibility.
+#' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
+#' search and the `"ibumap_gpu"` optimiser on MLX, see [anchor_umap_gpu()].
+#' @param .verbose Boolean or integer. Controls verbosity.
+#'
+#' @return The object with an `"anchor_umap"` embedding added. If the requested
+#' embedding is missing, errors.
+#'
+#' @seealso [anchor_umap_gpu()], [umap_gpu_sc()], [anchor_tsne_gpu_sc()]
+#'
+#' @export
+#'
+#' @import bixverse
+anchor_umap_gpu_sc <- S7::new_generic(
+  name = "anchor_umap_gpu_sc",
+  dispatch_args = "object",
+  fun = function(
+    object,
+    use_knn = TRUE,
+    embd_to_use = "pca",
+    slot_name = "anchor_umap",
+    no_embd_to_use = NULL,
+    modality = c("rna", "adt", "atac", "wnn"),
+    n_dim = 2L,
+    k = 15L,
+    min_dist = 0.5,
+    spread = 1.0,
+    knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
+    nn_params = params_nn_gpu(),
+    umap_params = params_umap_gpu(optimiser = "ibumap_gpu"),
+    anchor_params = params_anchor_umap_gpu(),
+    seed = 42L,
+    backend = c("wgpu", "mlx"),
+    .verbose = TRUE
+  ) {
+    assert_backend(match.arg(backend))
+
+    S7::S7_dispatch()
+  }
+)
+
+#' @method anchor_umap_gpu_sc ScOrMc
+#'
+#' @import bixverse
+S7::method(anchor_umap_gpu_sc, bixverse:::ScOrMc) <- function(
+  object,
+  use_knn = TRUE,
+  embd_to_use = "pca",
+  slot_name = "anchor_umap",
+  no_embd_to_use = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
+  n_dim = 2L,
+  k = 15L,
+  min_dist = 0.5,
+  spread = 1.0,
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
+  nn_params = params_nn_gpu(),
+  umap_params = params_umap_gpu(optimiser = "ibumap_gpu"),
+  anchor_params = params_anchor_umap_gpu(),
+  seed = 42L,
+  backend = c("wgpu", "mlx"),
+  .verbose = TRUE
+) {
+  modality <- match.arg(modality)
+  knn_method <- match.arg(knn_method)
+  backend <- match.arg(backend)
+
+  checkmate::qassert(use_knn, "B1")
+  checkmate::qassert(embd_to_use, "S1")
+  checkmate::qassert(slot_name, "S1")
+  checkmate::qassert(no_embd_to_use, c("I1", "0"))
+  checkmate::qassert(n_dim, "I1[2,2]")
+  checkmate::qassert(k, "I1[2,)")
+  checkmate::qassert(min_dist, "N1[0,)")
+  checkmate::qassert(spread, "N1[0,)")
+  assertNnGpuParams(nn_params)
+  assertUmapGpuParams(umap_params)
+  assertAnchorUmapGpuParams(anchor_params)
+  checkmate::qassert(seed, "I1")
+  checkmate::assertChoice(backend, c("wgpu", "mlx"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  inputs <- bixverse:::.manifold_inputs(
+    object = object,
+    use_knn = use_knn,
+    embd_to_use = embd_to_use,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality,
+    k = k
+  )
+  embd <- inputs$embd
+  knn <- inputs$knn
+  cache_modality <- inputs$cache_modality
+  k <- inputs$k
+
+  if (.verbose) {
+    message("Running GPU anchor UMAP.")
+  }
+
+  umap_embd <- anchor_umap_gpu(
+    data = embd,
+    knn = knn,
+    n_dim = n_dim,
+    k = k,
+    min_dist = min_dist,
+    spread = spread,
+    knn_method = knn_method,
+    nn_params = nn_params,
+    umap_params = umap_params,
+    anchor_params = anchor_params,
+    seed = seed,
+    backend = backend,
+    .verbose = .verbose
+  )
+
+  rownames(umap_embd) <- rownames(embd)
+  colnames(umap_embd) <- sprintf("anchor_umap_%s", seq_len(ncol(umap_embd)))
+
+  object <- set_embedding(
+    x = object,
+    embd = umap_embd,
+    name = slot_name,
+    modality = modality,
+    from = .manifold_from_gpu(
+      embd_to_use = embd_to_use,
+      cache_modality = cache_modality,
+      modality = modality,
+      has_knn = !is.null(knn)
+    )
+  )
+
+  return(object)
+}
+
+# gpu anchor tsne --------------------------------------------------------------
+
+#' Run anchor t-SNE on a SingleCells object (GPU)
+#'
+#' @description
+#' Pulls an embedding (defaulting to PCA) off the object, runs
+#' [anchor_tsne_gpu()] on it and writes the resulting embedding back into
+#' `sc_cache$other_embeddings[[slot_name]]`. The large distances are those of
+#' `embd_to_use`: pick a batch-corrected embedding if you have batches.
+#'
+#' t-SNE derives the number of neighbours from `perplexity` on the Rust side
+#' (the usual `3 * perplexity` convention). To avoid a silent mismatch with
+#' the cached kNN, `use_knn` defaults to `FALSE`: every call generates a
+#' fresh GPU kNN sized to the requested perplexity. Handy for sweeping
+#' perplexities since the kNN is cheap on GPU.
+#'
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
+#' @param use_knn Boolean. Defaults to `FALSE`. Set to `TRUE` to reuse the
+#' cached kNN; only sensible when the stored `k` is at least
+#' `3 * perplexity`.
+#' @param embd_to_use String. The embedding to use. Must be
+#' available in the object for the chosen modality.
+#' @param slot_name String. The name of this embedding within the object.
+#' Defaults to `"anchor_tsne"`.
+#' @param no_embd_to_use Optional integer. Number of embedding dimensions to
+#' use. If `NULL`, all will be used.
+#' @param modality String. On which modality to run it. One of
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
+#' @param n_dim Integer. Number of dimensions. Only `2L` is supported. Defaults to
+#' `2L`.
+#' @param perplexity Numeric. Perplexity parameter. Typical values between 5
+#' and 50. Defaults to `20.0`.
+#' @param approx_type String. Approximation method. One of
+#' `"fft_spline_gpu"` (the default) or `"fft_3k_gpu"` on the GPU,
+#' `"fft_spline"`, `"fft"` or `"fft_3k"` on the CPU. See [tsne_gpu()].
+#' @param knn_method String. GPU (approximate) nearest neighbour method. One
+#' of `c("ivf", "exhaustive", "nndescent", "pipnn")`. Default is `"ivf"` here, as it
+#' deals usually better with the high k in tSNE.
+#' @param nn_params Named list. GPU kNN parameters, see [params_nn_gpu()].
+#' @param tsne_params Named list. t-SNE (GPU) parameters, see
+#' [params_tsne_gpu()].
+#' @param anchor_params Named list. The parameters of the distance term, see
+#' [params_anchor_tsne_gpu()].
+#' @param seed Integer. For reproducibility.
+#' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` moves the
+#' kNN search and the `_gpu` optimisers to MLX, see [anchor_tsne_gpu()].
+#' @param .verbose Boolean or integer. Controls verbosity.
+#'
+#' @return The object with an `"anchor_tsne"` embedding added. If the requested
+#' embedding is missing, errors.
+#'
+#' @seealso [anchor_tsne_gpu()], [tsne_gpu_sc()], [anchor_umap_gpu_sc()]
+#'
+#' @export
+#'
+#' @import bixverse
+anchor_tsne_gpu_sc <- S7::new_generic(
+  name = "anchor_tsne_gpu_sc",
+  dispatch_args = "object",
+  fun = function(
+    object,
+    use_knn = FALSE,
+    embd_to_use = "pca",
+    slot_name = "anchor_tsne",
+    no_embd_to_use = NULL,
+    modality = c("rna", "adt", "atac", "wnn"),
+    n_dim = 2L,
+    perplexity = 20.0,
+    approx_type = c(
+      "fft_spline_gpu",
+      "fft_3k_gpu",
+      "fft_spline",
+      "fft",
+      "fft_3k"
+    ),
+    knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
+    nn_params = params_nn_gpu(),
+    tsne_params = params_tsne_gpu(),
+    anchor_params = params_anchor_tsne_gpu(),
+    seed = 42L,
+    backend = c("wgpu", "mlx"),
+    .verbose = TRUE
+  ) {
+    assert_backend(match.arg(backend))
+
+    S7::S7_dispatch()
+  }
+)
+
+#' @method anchor_tsne_gpu_sc ScOrMc
+#'
+#' @import bixverse
+S7::method(anchor_tsne_gpu_sc, bixverse:::ScOrMc) <- function(
+  object,
+  use_knn = FALSE,
+  embd_to_use = "pca",
+  slot_name = "anchor_tsne",
+  no_embd_to_use = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
+  n_dim = 2L,
+  perplexity = 20.0,
+  approx_type = c(
+    "fft_spline_gpu",
+    "fft_3k_gpu",
+    "fft_spline",
+    "fft",
+    "fft_3k"
+  ),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
+  nn_params = params_nn_gpu(),
+  tsne_params = params_tsne_gpu(),
+  anchor_params = params_anchor_tsne_gpu(),
+  seed = 42L,
+  backend = c("wgpu", "mlx"),
+  .verbose = TRUE
+) {
+  modality <- match.arg(modality)
+  approx_type <- match.arg(approx_type)
+  knn_method <- match.arg(knn_method)
+  backend <- match.arg(backend)
+
+  checkmate::qassert(use_knn, "B1")
+  checkmate::qassert(embd_to_use, "S1")
+  checkmate::qassert(slot_name, "S1")
+  checkmate::qassert(no_embd_to_use, c("I1", "0"))
+  checkmate::qassert(n_dim, "I1[2,2]")
+  checkmate::qassert(perplexity, "N1[1,)")
+  assertNnGpuParams(nn_params)
+  assertTsneGpuParams(tsne_params)
+  assertAnchorTsneGpuParams(anchor_params)
+  checkmate::qassert(seed, "I1")
+  checkmate::assertChoice(backend, c("wgpu", "mlx"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  inputs <- bixverse:::.manifold_inputs(
+    object = object,
+    use_knn = use_knn,
+    embd_to_use = embd_to_use,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality
+  )
+  embd <- inputs$embd
+  knn <- inputs$knn
+  cache_modality <- inputs$cache_modality
+
+  if (.verbose) {
+    message("Running GPU anchor t-SNE.")
+  }
+
+  tsne_embd <- anchor_tsne_gpu(
+    data = embd,
+    knn = knn,
+    n_dim = n_dim,
+    perplexity = perplexity,
+    approx_type = approx_type,
+    knn_method = knn_method,
+    nn_params = nn_params,
+    tsne_params = tsne_params,
+    anchor_params = anchor_params,
+    seed = seed,
+    backend = backend,
+    .verbose = .verbose
+  )
+
+  rownames(tsne_embd) <- rownames(embd)
+  colnames(tsne_embd) <- sprintf("anchor_tsne_%s", seq_len(ncol(tsne_embd)))
+
+  object <- set_embedding(
+    x = object,
+    embd = tsne_embd,
+    name = slot_name,
+    modality = modality,
+    from = .manifold_from_gpu(
+      embd_to_use = embd_to_use,
+      cache_modality = cache_modality,
+      modality = modality,
+      has_knn = !is.null(knn)
+    )
+  )
+
+  return(object)
+}
+
 # gpu phate --------------------------------------------------------------------
 
 #' Run PHATE on a SingleCells object (GPU)
@@ -360,7 +915,8 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
 #' `use_knn` defaults to `FALSE` and every call builds a fresh GPU kNN of the
 #' right width. A cached graph that is too narrow gives a warning.
 #'
-#' @param object `SingleCells` (or `SingleCellsMultiModal`) class.
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
 #' @param use_knn Boolean. Defaults to `FALSE`. Set to `TRUE` to reuse the
 #' cached kNN; only sensible when the stored `k` is at least `6 * k + 5`.
 #' @param embd_to_use String. The embedding to use for PHATE. Must be
@@ -377,7 +933,7 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
 #' @param k Integer. Number of nearest neighbours that set the kernel
 #' bandwidth. Defaults to `5L`.
 #' @param knn_method String. GPU (approximate) nearest neighbour method. One
-#' of `c("ivf", "exhaustive", "nndescent")`. Defaults to `"ivf"`, as the
+#' of `c("ivf", "exhaustive", "nndescent", "pipnn")`. Defaults to `"ivf"`, as the
 #' `6 * k + 5` wide search is past the width where NN-descent keeps up.
 #' @param nn_params Named list. GPU kNN parameters, see [params_nn_gpu()].
 #' @param phate_params Named list. PHATE (GPU) parameters, see
@@ -407,7 +963,7 @@ phate_gpu_sc <- S7::new_generic(
     modality = c("rna", "adt", "atac", "wnn"),
     n_dim = 2L,
     k = 5L,
-    knn_method = c("ivf", "exhaustive", "nndescent"),
+    knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
     nn_params = params_nn_gpu(),
     phate_params = params_phate_gpu(),
     seed = 42L,
@@ -420,12 +976,10 @@ phate_gpu_sc <- S7::new_generic(
   }
 )
 
-#' @method phate_gpu_sc SingleCells
-#'
-#' @export
+#' @method phate_gpu_sc ScOrMc
 #'
 #' @import bixverse
-S7::method(phate_gpu_sc, SingleCells) <- function(
+S7::method(phate_gpu_sc, bixverse:::ScOrMc) <- function(
   object,
   use_knn = FALSE,
   embd_to_use = "pca",
@@ -434,7 +988,7 @@ S7::method(phate_gpu_sc, SingleCells) <- function(
   modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 5L,
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   phate_params = params_phate_gpu(),
   seed = 42L,
@@ -445,7 +999,6 @@ S7::method(phate_gpu_sc, SingleCells) <- function(
   knn_method <- match.arg(knn_method)
   backend <- match.arg(backend)
 
-  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(use_knn, "B1")
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(slot_name, "S1")

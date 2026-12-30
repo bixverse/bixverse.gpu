@@ -14,6 +14,7 @@ use cubecl::wgpu::WgpuDevice;
 use extendr_api::prelude::*;
 use faer::{Mat, MatRef};
 use manifolds_rs::parametric::model::TrainedUmapModel;
+use manifolds_rs::prelude::LmcParams;
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::OnceLock;
 
@@ -37,7 +38,8 @@ pub use single_cell::seacells_gpu;
 use crate::embeddings::parametric_umap::*;
 use crate::embeddings::phate_gpu::phate_manifold_gpu;
 use crate::embeddings::tsne_gpu::tsne_manifold_gpu;
-use crate::embeddings::umap_gpu::umap_manifold_gpu;
+use crate::embeddings::umap_gpu::{get_params_dens, umap_manifold_gpu, UmapVariant};
+use crate::embeddings::utils::get_params_lmc;
 use crate::ml::clustering::*;
 use crate::utils::{nearest_neighbours_to_rust, nn_list_to_knn_params_gpu};
 
@@ -80,6 +82,12 @@ extendr_module! {
     // umap gpu
     fn rs_umap_gpu;
     fn rs_umap_from_knn_gpu;
+    // densmap gpu
+    fn rs_densmap_gpu;
+    fn rs_densmap_from_knn_gpu;
+
+    fn rs_anchor_umap_gpu;
+    fn rs_anchor_tsne_gpu;
     // tsne gpu
     fn rs_tsne_gpu;
     fn rs_tsne_from_knn_gpu;
@@ -317,18 +325,19 @@ pub(crate) fn parse_backend(backend: &str) -> extendr_api::Result<Backend> {
 ///
 /// @description
 /// `r lifecycle::badge("experimental")`
-/// Builds a kNN graph from an embedding matrix on the GPU. Four searches are
+/// Builds a kNN graph from an embedding matrix on the GPU. Five searches are
 /// available: an exact brute-force scan, an IVF index that probes a subset of
-/// Voronoi cells, the NN-descent kNN graph itself (no index, no search), and a
-/// CAGRA graph pruned from the NN-descent build and beam searched. Rows the
-/// descent left short are topped up with an exact search of only those rows.
+/// Voronoi cells, the NN-descent kNN graph itself (no index, no search), a
+/// CAGRA graph pruned from the NN-descent build and beam searched, and a PiPNN
+/// graph built on the CPU and beam searched on the GPU. Rows the descent left
+/// short are topped up with an exact search of only those rows.
 ///
 /// Euclidean distances come back as true L2, not squared.
 ///
 /// @param embd Numeric matrix of embeddings, cells x features.
 /// @param k Integer. Number of neighbours to return, self excluded.
 /// @param knn_method String. One of
-/// `c("nndescent", "cagra", "exhaustive", "ivf")`.
+/// `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 /// @param nn_params A named list with the parameters, see
 /// [bixverse.gpu::params_nn_gpu()]
 /// @param seed Integer. Random seed for reproducibility.
@@ -620,7 +629,7 @@ fn rs_deserialise_parametric_umap(bytes: Vec<u8>) -> Result<Robj, extendr_api::E
 ///
 /// @returns A list with
 /// \itemize{
-///   \item centoids - The centroids matrix (centroids x features)
+///   \item centroids - The centroids matrix (centroids x features)
 ///   \item assignments - The cluster assignments of the data. (1-indexed.)
 /// }
 ///
@@ -864,7 +873,7 @@ fn rs_cov_gpu(
 /// for the UMAP generation.
 /// @param seed Integer. Seed for reproducibility.
 /// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-/// the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 /// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 /// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 /// for detailed verbosity.
@@ -896,6 +905,7 @@ fn rs_umap_gpu(
         min_dist,
         spread,
         umap_params,
+        UmapVariant::Plain,
         seed,
         backend,
         verbose,
@@ -924,7 +934,7 @@ fn rs_umap_gpu(
 /// for the UMAP generation.
 /// @param seed Integer. Seed for reproducibility.
 /// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-/// the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 /// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 /// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 /// for detailed verbosity.
@@ -958,6 +968,140 @@ fn rs_umap_from_knn_gpu(
         min_dist,
         spread,
         umap_params,
+        UmapVariant::Plain,
+        seed,
+        backend,
+        verbose,
+    )
+    .to_extendr()?;
+
+    Ok(faer_to_r_matrix(res.as_ref()))
+}
+
+/////////////
+// densMAP //
+/////////////
+
+/// densMAP implementation
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// This is the wrapper function into the Rust interface for GPU-accelerated
+/// densMAP: UMAP plus a density-preserving term over the last epochs. GPU
+/// acceleration applies to the kNN search and the optimisation.
+///
+/// @param embd Numerical matrix. The data to use to generate the embeddings.
+/// Should be of dimensions samples x features.
+/// @param n_dim Integer. Number of densMAP dimensions to return.
+/// @param min_dist Numeric. Minimum distance to use.
+/// @param spread Numeric. Spread parameter to use.
+/// @param k Integer. Number of nearest neighbours to consider
+/// @param densmap_params Named list. List that contains all of the key parameters
+/// for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+/// [manifoldsR::params_densmap()].
+/// @param seed Integer. Seed for reproducibility.
+/// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+/// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+/// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+/// for detailed verbosity.
+///
+/// @return The densMAP embeddings.
+///
+/// @export
+#[extendr]
+#[allow(clippy::too_many_arguments)]
+fn rs_densmap_gpu(
+    embd: RMatrix<f64>,
+    n_dim: usize,
+    min_dist: f64,
+    spread: f64,
+    k: usize,
+    densmap_params: List,
+    seed: usize,
+    #[extendr(default = "\"wgpu\"")] backend: &str,
+    verbose: usize,
+) -> extendr_api::Result<RMatrix<f64>> {
+    let backend = parse_backend(backend)?;
+    let embd = r_matrix_to_faer_fp32(&embd);
+
+    let dens_params = get_params_dens(densmap_params.clone());
+
+    let res = umap_manifold_gpu::<f32>(
+        embd.as_ref(),
+        None,
+        n_dim,
+        k,
+        min_dist,
+        spread,
+        densmap_params,
+        UmapVariant::Dens(dens_params),
+        seed,
+        backend,
+        verbose,
+    )
+    .to_extendr()?;
+
+    Ok(faer_to_r_matrix(res.as_ref()))
+}
+
+/// densMAP implementation from a pre-computed kNN graph
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// This is the wrapper function into the Rust interface for densMAP and takes a
+/// pre-computed kNN graph, skipping the graph build. GPU acceleration applies
+/// to the optimisation.
+///
+/// @param embd Numerical matrix. The data to use to generate the embeddings.
+/// Should be of dimensions samples x features.
+/// @param knn_data `NearestNeighbours` class from R.
+/// @param n_dim Integer. Number of densMAP dimensions to return.
+/// @param min_dist Numeric. Minimum distance to use.
+/// @param spread Numeric. Spread parameter to use.
+/// @param k Integer. Number of nearest neighbours to consider
+/// @param densmap_params Named list. List that contains all of the key parameters
+/// for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+/// [manifoldsR::params_densmap()].
+/// @param seed Integer. Seed for reproducibility.
+/// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+/// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+/// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+/// for detailed verbosity.
+///
+/// @return The densMAP embeddings.
+///
+/// @export
+#[extendr]
+#[allow(clippy::too_many_arguments)]
+fn rs_densmap_from_knn_gpu(
+    embd: RMatrix<f64>,
+    knn_data: List,
+    n_dim: usize,
+    min_dist: f64,
+    spread: f64,
+    k: usize,
+    densmap_params: List,
+    seed: usize,
+    #[extendr(default = "\"wgpu\"")] backend: &str,
+    verbose: usize,
+) -> extendr_api::Result<RMatrix<f64>> {
+    let backend = parse_backend(backend)?;
+    let embd = r_matrix_to_faer_fp32(&embd);
+    let knn = nearest_neighbours_to_rust(knn_data);
+
+    let dens_params = get_params_dens(densmap_params.clone());
+
+    let res = umap_manifold_gpu::<f32>(
+        embd.as_ref(),
+        knn,
+        n_dim,
+        k,
+        min_dist,
+        spread,
+        densmap_params,
+        UmapVariant::Dens(dens_params),
         seed,
         backend,
         verbose,
@@ -973,8 +1117,8 @@ fn rs_umap_from_knn_gpu(
 
 /// Swap the t-SNE optimiser string for the MLX one when asked.
 ///
-/// Only the three-kernel FFT optimiser has an MLX twin; the CPU optimisers stay
-/// on the CPU whatever the backend.
+/// Only the `_gpu` optimisers have an MLX twin; the CPU optimisers stay on the
+/// CPU whatever the backend.
 ///
 /// ### Params
 ///
@@ -987,6 +1131,7 @@ fn rs_umap_from_knn_gpu(
 fn tsne_approx_for_backend(approx_type: String, backend: Backend) -> String {
     match (backend, approx_type.as_str()) {
         (Backend::Mlx, "fft_3k_gpu") => "fft_3k_mlx".to_string(),
+        (Backend::Mlx, "fft_spline_gpu") => "fft_spline_mlx".to_string(),
         _ => approx_type,
     }
 }
@@ -996,8 +1141,8 @@ fn tsne_approx_for_backend(approx_type: String, backend: Backend) -> String {
 /// @description
 /// `r lifecycle::badge("experimental")`
 /// Wraps the tSNE implementation in manifolds-rs. The kNN search runs on the
-/// GPU. `"fft_3k_gpu"` runs the optimiser on the GPU as well; `"bh"`,
-/// `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on the CPU.
+/// GPU. `"fft_3k_gpu"` and `"fft_spline_gpu"` run the optimiser on the GPU as
+/// well; the other approximations keep it on the CPU.
 ///
 /// @param embd Numerical matrix. The data to use to generate the embeddings.
 /// Should be of dimensions samples x features.
@@ -1005,14 +1150,14 @@ fn tsne_approx_for_backend(approx_type: String, backend: Backend) -> String {
 /// others are not supported.
 /// @param perplexity Numeric. The tSNE perplexity parameter.
 /// @param approx_type String. One of
-/// `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`. Which repulsive-force
-/// approximation to use; `"bh_qd"` is the depth-capped quick-and-dirty
-/// Barnes-Hut.
+/// `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+/// "fft_spline")`. Which repulsive-force approximation to use; `"bh_qd"` is the
+/// depth-capped quick-and-dirty Barnes-Hut.
 /// @param tsne_params Named list. List that contains all of the key parameters
 /// for the tSNE generation.
 /// @param seed Integer. Seed for reproducibility.
 /// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-/// the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the
 /// MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 /// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 /// for detailed verbosity.
@@ -1043,6 +1188,7 @@ fn rs_tsne_gpu(
         &approx_type,
         perplexity as f32,
         tsne_params,
+        None,
         seed,
         backend,
         verbose,
@@ -1056,9 +1202,9 @@ fn rs_tsne_gpu(
 ///
 /// @description
 /// `r lifecycle::badge("experimental")`
-/// Wraps the tSNE implementation in manifolds-rs. `"fft_3k_gpu"` runs the
-/// optimiser on the GPU; `"bh"`, `"bh_qd"`, `"fft"` and `"fft_3k"` keep it on
-/// the CPU.
+/// Wraps the tSNE implementation in manifolds-rs. `"fft_3k_gpu"` and
+/// `"fft_spline_gpu"` run the optimiser on the GPU; the other approximations
+/// keep it on the CPU.
 /// This version takes a pre-computed kNN graph, please see
 /// [new_nearest_neighbour()].
 ///
@@ -1069,14 +1215,14 @@ fn rs_tsne_gpu(
 /// others are not supported.
 /// @param perplexity Numeric. The tSNE perplexity parameter.
 /// @param approx_type String. One of
-/// `c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k")`. Which repulsive-force
-/// approximation to use; `"bh_qd"` is the depth-capped quick-and-dirty
-/// Barnes-Hut.
+/// `c("fft_3k_gpu", "fft_spline_gpu", "bh", "bh_qd", "fft", "fft_3k",
+/// "fft_spline")`. Which repulsive-force approximation to use; `"bh_qd"` is the
+/// depth-capped quick-and-dirty Barnes-Hut.
 /// @param tsne_params Named list. List that contains all of the key parameters
 /// for the tSNE generation.
 /// @param seed Integer. Seed for reproducibility.
 /// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-/// the `"fft_3k_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the
 /// MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 /// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 /// for detailed verbosity.
@@ -1109,6 +1255,150 @@ fn rs_tsne_from_knn_gpu(
         &approx_type,
         perplexity as f32,
         tsne_params,
+        None,
+        seed,
+        backend,
+        verbose,
+    )
+    .to_extendr()?;
+
+    Ok(faer_to_r_matrix(res.as_ref()))
+}
+
+////////////
+// Anchor //
+////////////
+
+/// Anchor UMAP implementation
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// This is the wrapper function into the Rust interface for GPU-accelerated
+/// anchor UMAP: UMAP plus a term that keeps the order of large distances. GPU
+/// acceleration applies to the kNN search and the optimisation.
+///
+/// @param embd Numerical matrix. The data to use to generate the embeddings.
+/// Should be of dimensions samples x features.
+/// @param knn_data `NearestNeighbours` class from R, or `NULL` to build the kNN
+/// graph.
+/// @param min_dist Numeric. Minimum distance to use.
+/// @param spread Numeric. Spread parameter to use.
+/// @param k Integer. Number of nearest neighbours to consider
+/// @param umap_params Named list. List that contains all of the key parameters
+/// for the UMAP generation.
+/// @param anchor_params Named list. The parameters of the distance term, see
+/// [params_anchor_umap_gpu()].
+/// @param seed Integer. Seed for reproducibility.
+/// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+/// the `"ibumap_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
+/// MLX backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+/// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+/// for detailed verbosity.
+///
+/// @return The two-dimensional anchor UMAP embeddings.
+///
+/// @export
+#[extendr]
+#[allow(clippy::too_many_arguments)]
+fn rs_anchor_umap_gpu(
+    embd: RMatrix<f64>,
+    knn_data: Nullable<List>,
+    min_dist: f64,
+    spread: f64,
+    k: usize,
+    umap_params: List,
+    anchor_params: List,
+    seed: usize,
+    #[extendr(default = "\"wgpu\"")] backend: &str,
+    verbose: usize,
+) -> extendr_api::Result<RMatrix<f64>> {
+    let backend = parse_backend(backend)?;
+    let embd = r_matrix_to_faer_fp32(&embd);
+    let knn = match knn_data {
+        Nullable::NotNull(knn) => nearest_neighbours_to_rust(knn),
+        Nullable::Null => None,
+    };
+    let lmc_params = get_params_lmc(anchor_params, LmcParams::anchor_umap_default());
+
+    let res = umap_manifold_gpu::<f32>(
+        embd.as_ref(),
+        knn,
+        2,
+        k,
+        min_dist,
+        spread,
+        umap_params,
+        UmapVariant::Anchor(lmc_params),
+        seed,
+        backend,
+        verbose,
+    )
+    .to_extendr()?;
+
+    Ok(faer_to_r_matrix(res.as_ref()))
+}
+
+/// Anchor tSNE implementation
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// This is the wrapper function into the Rust interface for GPU-accelerated
+/// anchor tSNE: tSNE plus a term that keeps the order of large distances. GPU
+/// acceleration applies to the kNN search and, with the `_gpu` approximations,
+/// the optimisation.
+///
+/// @param embd Numerical matrix. The data to use to generate the embeddings.
+/// Should be of dimensions samples x features.
+/// @param knn_data `NearestNeighbours` class from R, or `NULL` to build the kNN
+/// graph.
+/// @param perplexity Numeric. The tSNE perplexity parameter.
+/// @param approx_type String. One of
+/// `c("fft_spline_gpu", "fft_3k_gpu", "fft_spline", "fft", "fft_3k")`. Which
+/// repulsive-force approximation to use.
+/// @param tsne_params Named list. List that contains all of the key parameters
+/// for the tSNE generation.
+/// @param anchor_params Named list. The parameters of the distance term, see
+/// [params_anchor_tsne_gpu()].
+/// @param seed Integer. Seed for reproducibility.
+/// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+/// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+/// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+/// for detailed verbosity.
+///
+/// @return The two-dimensional anchor tSNE embeddings.
+///
+/// @export
+#[extendr]
+#[allow(clippy::too_many_arguments)]
+fn rs_anchor_tsne_gpu(
+    embd: RMatrix<f64>,
+    knn_data: Nullable<List>,
+    perplexity: f64,
+    approx_type: String,
+    tsne_params: List,
+    anchor_params: List,
+    seed: usize,
+    #[extendr(default = "\"wgpu\"")] backend: &str,
+    verbose: usize,
+) -> extendr_api::Result<RMatrix<f64>> {
+    let backend = parse_backend(backend)?;
+    let approx_type = tsne_approx_for_backend(approx_type, backend);
+    let embd = r_matrix_to_faer_fp32(&embd);
+    let knn = match knn_data {
+        Nullable::NotNull(knn) => nearest_neighbours_to_rust(knn),
+        Nullable::Null => None,
+    };
+    let lmc_params = get_params_lmc(anchor_params, LmcParams::anchor_tsne_default());
+
+    let res = tsne_manifold_gpu(
+        embd.as_ref(),
+        knn,
+        2,
+        &approx_type,
+        perplexity as f32,
+        tsne_params,
+        Some(lmc_params),
         seed,
         backend,
         verbose,

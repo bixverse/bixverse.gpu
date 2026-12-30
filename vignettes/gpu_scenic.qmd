@@ -17,7 +17,7 @@ author: "Gregor Lueg"
 
 This vignette walks through the GPU-accelerated version of the SCENIC gene
 regulatory network inference in `bixverse`. If you have not read the
-[CPU SCENIC vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html)
+[CPU SCENIC vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html)
 first, do so. That vignette explains the biology and the CPU code path. This one 
 focuses on what the GPU version buys you and how the API differs.
 
@@ -33,7 +33,7 @@ The `bixverse.gpu` package provides:
   and non-streaming drivers on the `SingleCells` path; a single
   in-memory driver on the `MetaCells` path.
 - A single GPU-specific knob, `wave_byte_budget`, that caps VRAM use of the 
-  per-wave histogram tensors. Default is 4 GiB. Shrink on 8 GB adapters shared 
+  per-wave tensors. Default is 4 GiB. Shrink on 8 GB adapters shared 
   with other workloads; raise on 16 GB+ adapters to let the scheduler pick a 
   wider wave.
 
@@ -45,6 +45,7 @@ result class, so downstream code (`identify_tf_to_genes`,
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(data.table)
@@ -76,7 +77,6 @@ mtx_io_params <- get_cell_ranger_params(pbmc3k_path)
 sc_object <- load_mtx(
   object = sc_object,
   sc_mtx_io_param = mtx_io_params,
-  mtx_streaming = FALSE,
   .verbose = FALSE
 )
 
@@ -231,8 +231,8 @@ full sparse target column vector into host RAM up front and dispatches wave by
 wave. Streaming reads targets in I/O chunks and dispatches per chunk, capping 
 peak host memory at roughly one chunk of sparse columns.
 
-Set `streaming = FALSE` to force the non-streaming path when host RAM isn't the 
-limiting factor:
+`streaming = TRUE` forces the streaming driver, `streaming = FALSE` the
+non-streaming one (when host RAM isn't the limiting factor):
 
 ```{r}
 #| label: gpu-scenic-streaming
@@ -269,7 +269,6 @@ scenic_res_et <- identify_tf_to_genes(
 scenic_res_et <- tf_to_genes_correlations(
   x = scenic_res_et,
   object = sc_object,
-  cor_filter = 0.01,
   .verbose = TRUE
 )
 
@@ -344,26 +343,22 @@ head(cistarget_dt[order(-nes)])
 
 ## Choosing between CPU and GPU
 
-Numbers first. M1 Max (8P+2E cores, 32 GPU cores, unified memory), 10k
-cells, 1000 TFs, 4000 target genes in roughly 63 batches, 250 trees,
-`max_depth = 10`, `min_samples_leaf = 50`:
+Numbers first. M1 Max (8P+2E cores, 32 GPU cores, unified memory), synthetic data
+with 10k cells, 1000 TFs, 4000 target genes in roughly 63 batches, 250 trees,
+`max_depth = 8`, `min_samples_leaf = 50`. One run each, tree fitting only:
 
-| Learner      | CPU     | GPU    | Speed-up |
-| ------------ | ------- | ------ | -------- |
-| ExtraTrees   | 113.09s | 56.66s | 2.00x    |
-| RandomForest | 87.02s  | 48.10s | 1.81x    |
+| Learner      | CPU    | GPU    | Speed-up |
+| ------------ | ------ | ------ | -------- |
+| ExtraTrees   | 12.23s | 3.07s  | 3.98x    |
+| RandomForest | 15.08s | 10.61s | 1.42x    |
 
-That is end to end, gene filtering and batching included. Look at a
-single 64-target batch against one CPU core and the GPU side is 21.3x
-(ExtraTrees) and 23.6x (RandomForest). The end-to-end number is lower
-because the CPU version parallelises across all cores, so you're really
-comparing 32 GPU cores against 10 CPU cores. RandomForest ends up the
-fastest absolute option here: `subsample_rate = 0.632` means each tree
-only sees 63% of the cells.
+ExtraTrees is the one to run on the GPU. RandomForest gains far less.
 
-Fidelity against the CPU implementation is per-target Pearson 0.987 for
-RandomForest and 0.975 with bootstrapping on. Same trees, different
-scheduling, so the importances agree to within sampling noise.
+Do the importances agree? On 640 target genes of the PBMC3k object above, the
+median per-target Pearson between CPU and GPU at the same seed is 0.991 for
+ExtraTrees and 0.987 for RandomForest. Two CPU runs with different seeds only
+reach 0.834 and 0.869, so changing the seed moves the result more than changing
+the device.
 
 Where the GPU still loses:
 
@@ -374,20 +369,13 @@ Where the GPU still loses:
   `scenic_grn_sc_gpu()` rejects it outright. Use
   `bixverse::scenic_grn_sc()`.
 
-RandomForest used to belong on that list. Its per-wave tensors needed
-roughly 8.4 GB at a million cells even at wave size 1, and the driver
-refused rather than thrashing. The fused-kernel rewrite moved the
-histogram into threadgroup memory and collapsed that to about 10 MB, so RF
-now scales like ExtraTrees and runs at cell counts where it previously
-would not start.
-
 What breaks first at very large cell counts is the packed feature tensor,
 one byte per (cell, TF) at four bins per `u32` word, so 1 GB at 1000 TFs
 and a million cells. The driver checks that against the adapter's
-per-binding limit up front. If you hit it, subsample cells via
-`n_subsample` or trim the TF list.
+per-binding limit up front. If you hit it, hand in fewer cells via
+`cells_to_take` or trim the TF list.
 
 `wave_byte_budget` is the knob for the middle ground. It caps VRAM for
-the per-wave histogram and cumulative tensors. Shrink it on an 8 GB
+the per-wave tensors. Shrink it on an 8 GB
 adapter you're sharing with a display; raise it on 16 GB+ to let the
 scheduler pick a wider wave.

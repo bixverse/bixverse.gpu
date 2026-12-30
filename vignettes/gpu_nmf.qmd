@@ -33,11 +33,11 @@ with `bixverse`. That is deliberate. Those operate on a `(k * n_runs) x dim`
 matrix with `k * n_runs` in the hundreds, so they are nowhere near the solve in
 cost and porting them would buy nothing.
 
-So where does the GPU actually help? Not too much in a single fit. It helps when 
-the same matrix serves many solves, because `V` uploads once and every restart 
-and every rank reuses it. On the CPU each of those solves pays full memory 
-traffic over `V` again. The k sweep is `length(k_range) * n_runs` solves over 
-one matrix, which is exactly that shape. 
+So where does the GPU actually help? Not on a data set this small. The CPU solver
+shares its passes over the sparse matrix between random restarts, and on the 7k
+cells below it beats the GPU, k sweep included. The GPU uploads `V` once and every
+restart and every rank reuses it, but the solves still run one after the other.
+Time both on your own data before you commit to one.
 
 One limit to know up front: the kernels tier their workgroup width by rank and
 stop at 128. Ask for more and you get an error pointing you at the CPU version,
@@ -45,11 +45,12 @@ not a silent fallback.
 
 The params, the result classes and everything downstream are identical to the
 CPU versions. If you have not seen those, read the
-[bixverse bag-of-genes vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html)
+[bixverse bag-of-genes vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html)
 first.
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(data.table)
@@ -250,11 +251,10 @@ data.table(
 )
 ```
 
-One thing to keep in mind about the restarts: on the CPU they run across cores,
-on the GPU they run one after the other on a single device. So the GPU is giving
-up the easiest parallelism there is and still has to win on the solve itself.
-That is also why the k sweep flatters it more than a single consensus fit does:
-more solves over the same resident matrix, and no extra upload for any of them.
+The CPU wins here, and clearly. Its restarts run across cores and share their
+passes over the counts; on the GPU they run one after the other on a single
+device. The k sweep doesn't rescue it either: on these cells the CPU is faster
+there as well. We haven't measured where, or if, larger data flips this.
 
 ## Meta cells
 
@@ -281,8 +281,8 @@ mc_nmf <- consensus_nmf_gpu_sc(
 
 ## What is next
 
-The consensus step is now the floor on how fast this can get. Once the solves
-move to the device, the pooling and the k-means start showing up in the profile
+Sharing passes between restarts on the device, as the CPU solver does, is the
+obvious gap. After that comes the consensus step: the pooling and the k-means start showing up in the profile
 at large `n_runs`, and clustering in cell space (`consensus_target = "w"`) is
 the pathological case: it pools a dense `(k * n_runs) x n_cells` matrix and runs
 an exhaustive cosine search over it. That one is worth porting.

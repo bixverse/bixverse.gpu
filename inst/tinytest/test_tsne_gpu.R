@@ -150,7 +150,7 @@ expect_equal(
 ### cpu fft variants -----------------------------------------------------------
 
 if (.Platform$OS.type == "unix") {
-  for (approx in c("fft", "fft_3k")) {
+  for (approx in c("fft", "fft_3k", "fft_spline")) {
     tsne_gpu_fft <- tsne_gpu(
       data = cluster_data,
       perplexity = 15,
@@ -344,4 +344,114 @@ expect_null(
 expect_null(
   current = prep_defaults$late_exag_factor,
   info = "default late_exag_factor is NULL"
+)
+
+## spline fft on the gpu -------------------------------------------------------
+
+tsne_knn <- generate_knn_graph_gpu(
+  cluster_data,
+  k = 45L,
+  knn_method = "exhaustive",
+  .verbose = FALSE
+)
+
+tsne_gpu_spline <- tsne_gpu(
+  data = cluster_data,
+  knn = tsne_knn,
+  perplexity = 15,
+  approx_type = "fft_spline_gpu",
+  .verbose = FALSE
+)
+tsne_gpu_spline_tests <- check_cluster_separation(
+  tsne_gpu_spline,
+  cluster_membership
+)
+
+expect_true(
+  current = identical(dim(tsne_gpu_spline), c(n_samples, 2L)) &&
+    all(is.finite(tsne_gpu_spline)),
+  info = "tsne gpu (fft_spline_gpu) correctly returned"
+)
+
+expect_true(
+  current = mean(tsne_gpu_spline_tests$within_dists) <
+    mean(tsne_gpu_spline_tests$between_dists),
+  info = "tsne gpu (fft_spline_gpu) correctly separates clusters"
+)
+
+## anchor tsne gpu -------------------------------------------------------------
+
+for (approx in c("fft_spline_gpu", "fft_3k_gpu", "fft_spline")) {
+  embd <- anchor_tsne_gpu(
+    data = cluster_data,
+    knn = tsne_knn,
+    perplexity = 15,
+    approx_type = approx,
+    .verbose = FALSE
+  )
+  sep <- check_cluster_separation(embd, cluster_membership)
+
+  expect_true(
+    current = identical(dim(embd), c(n_samples, 2L)) && all(is.finite(embd)),
+    info = sprintf("anchor tsne gpu (%s) - correctly returned", approx)
+  )
+  expect_true(
+    current = mean(sep$within_dists) < mean(sep$between_dists),
+    info = sprintf("anchor tsne gpu (%s) - separates clusters", approx)
+  )
+}
+
+expect_error(
+  current = anchor_tsne_gpu(cluster_data, n_dim = 3L, .verbose = FALSE),
+  pattern = "n_dim",
+  info = "anchor tsne gpu - 2D only"
+)
+
+expect_error(
+  current = anchor_tsne_gpu(cluster_data, approx_type = "bh"),
+  info = "anchor tsne gpu - rejects Barnes-Hut"
+)
+
+if (mlx_available()) {
+  embd <- anchor_tsne_gpu(
+    data = cluster_data,
+    perplexity = 15,
+    backend = "mlx",
+    .verbose = FALSE
+  )
+  sep <- check_cluster_separation(embd, cluster_membership)
+
+  expect_true(
+    current = all(is.finite(embd)) &&
+      mean(sep$within_dists) < mean(sep$between_dists),
+    info = "anchor tsne mlx - separates clusters"
+  )
+}
+
+## whole numbers in the params -------------------------------------------------
+
+# an integer must reach Rust, not fall back to the default
+tsne_late_exag <- function(...) {
+  tsne_gpu(
+    data = cluster_data,
+    knn = tsne_knn,
+    perplexity = 15,
+    approx_type = "bh",
+    tsne_params = params_tsne_gpu(...),
+    .verbose = FALSE
+  )
+}
+
+expect_equal(
+  current = tsne_late_exag(late_exag_factor = 4L),
+  target = tsne_late_exag(late_exag_factor = 4),
+  info = "tsne gpu - integer and double params agree"
+)
+
+expect_false(
+  current = isTRUE(all.equal(
+    tsne_late_exag(late_exag_factor = 4L),
+    tsne_late_exag()
+  )),
+  info = "tsne gpu - integer params are not ignored"
 )

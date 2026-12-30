@@ -17,7 +17,7 @@ author: "Gregor Lueg"
 
 NEBULA fits a negative binomial gamma mixed model per gene, with the donor as
 a random effect. Why you'd want that over a Wilcoxon test is covered in the
-[differential expression vignette](https://gregorlueg.github.io/bixverse/articles/differential_expression.html)
+[differential expression vignette](https://bixverse.github.io/bixverse/articles/differential_expression.html)
 in `bixverse`. Read that first. This one only asks two questions: does the GPU
 version give you the same answer, and is it faster?
 
@@ -207,20 +207,8 @@ head(
 ```
 
 The interferon response, ISG15, APOBEC3A and CXCL10, identical to the printed
-precision. The one place the two disagree is the convergence code, on a handful
-of genes:
-
-```{r}
-#| label: real-convergence
-res_both[
-  convergence_cpu != convergence_gpu,
-  .(gene_id, convergence_cpu, convergence_gpu, z_cpu, z_gpu, fdr_cpu, fdr_gpu)
-]
-```
-
-The codes swap between `1` and `-10` in both directions. Both sit above the
-`-20` line that marks a likely failure, and `z` and the FDR on these genes
-still agree to five or six significant digits. Nothing here changes a call.
+precision. The convergence codes match on every gene too: `convergence_agree`
+above equals `genes`.
 
 ### Selecting cells without a subset
 
@@ -326,4 +314,4 @@ Benchmark on your own data before committing to the GPU path.
 ## Where next
 
 REML on the device isn't there yet; use the CPU path if you need it. NEBULA on
-`MetaCells` stays CPU-only for now too.
+`MetaCells` is CPU-only too, see `bixverse::nebula_mc()`.

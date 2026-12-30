@@ -10,6 +10,24 @@ use rustc_hash::FxHashMap;
 // Helpers //
 /////////////
 
+/// Read a single number, integer or double
+///
+/// `Robj::as_real()` is `None` for an R integer, so `lr = 1L` would silently
+/// fall back to the default.
+///
+/// ### Params
+///
+/// * `value` - The R object
+///
+/// ### Returns
+///
+/// The number, or `None` if it is not a single one.
+pub fn robj_to_f64(value: &Robj) -> Option<f64> {
+    value
+        .as_real()
+        .or_else(|| value.as_integer().map(f64::from))
+}
+
 /// Helper function to generate the UMAP NN parameters
 ///
 /// Ported over from `manifoldsR`.
@@ -63,13 +81,13 @@ pub fn get_params_nn(r_list: List) -> Result<NearestNeighbourParams<f32>> {
 
     let delta = nn_params
         .get("delta")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .unwrap_or(0.001) as f32;
 
     // balltree
     let bt_budget = nn_params
         .get("bt_budget")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .unwrap_or(0.1) as f32;
 
     // ivf
@@ -142,13 +160,24 @@ where
         .map(|v| v as usize);
     let delta = nn_params
         .get("delta")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from(v).unwrap())
         .unwrap_or(T::from(0.001).unwrap());
     let rho = nn_params
         .get("rho")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .map(|v| T::from(v).unwrap());
+    let pipnn = nn_params
+        .get("pipnn_r")
+        .and_then(|v| v.as_integer())
+        .map(|r| PipnnParams {
+            r: r as usize,
+            ..PipnnParams::default()
+        });
+    let beam_width = nn_params
+        .get("beam_width")
+        .and_then(|v| v.as_integer())
+        .map(|v| v as usize);
     Ok(NearestNeighbourParamsGpu {
         dist_metric,
         n_list,
@@ -157,19 +186,21 @@ where
         n_tree,
         delta,
         rho,
+        pipnn,
+        beam_width,
         ..Default::default()
     })
 }
 
 /// Rewrite a kNN method string for the chosen backend.
 ///
-/// The MLX searches in manifolds-rs are the same three methods with an
+/// The MLX searches in manifolds-rs are the same four methods with an
 /// `_mlx` suffix and read the same GPU parameters.
 ///
 /// ### Params
 ///
-/// * `method` - `"exhaustive"`, `"ivf"` or `"nndescent"`, optionally with a
-///   `_gpu` suffix
+/// * `method` - `"exhaustive"`, `"ivf"`, `"nndescent"` or `"pipnn"`,
+///   optionally with a `_gpu` suffix
 /// * `backend` - Device backend
 ///
 /// ### Returns
@@ -179,6 +210,45 @@ pub fn knn_method_for_backend(method: &str, backend: Backend) -> String {
     match backend {
         Backend::Wgpu => method.to_string(),
         Backend::Mlx => format!("{}_mlx", method.trim_end_matches("_gpu")),
+    }
+}
+
+/// Helper function to generate the distance-correlation parameters of anchor
+/// UMAP and anchor t-SNE
+///
+/// ### Params
+///
+/// * `r_list` - The list that has `weight`, `end`, `fade`, `n_landmarks` and
+///   `refresh`.
+/// * `defaults` - Values for missing keys. The two methods have different ones.
+///
+/// ### Returns
+///
+/// The `LmcParams`.
+pub fn get_params_lmc<T>(r_list: List, defaults: LmcParams<T>) -> LmcParams<T>
+where
+    T: ManifoldsFloat,
+{
+    let params: FxHashMap<&str, Robj> = r_list.iter().collect();
+    let real = |key: &str, default: T| {
+        params
+            .get(key)
+            .and_then(robj_to_f64)
+            .map_or(default, |v| T::from_f64(v).unwrap())
+    };
+    let count = |key: &str, default: usize| {
+        params
+            .get(key)
+            .and_then(|v| v.as_integer())
+            .map_or(default, |v| v as usize)
+    };
+
+    LmcParams {
+        weight: real("weight", defaults.weight),
+        end: real("end", defaults.end),
+        fade: real("fade", defaults.fade),
+        n_landmarks: count("n_landmarks", defaults.n_landmarks),
+        refresh: count("refresh", defaults.refresh),
     }
 }
 
@@ -204,10 +274,10 @@ pub fn get_params_parametric_train(
 
     let corr_weight = params
         .get("corr_weight")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .unwrap_or(0.0) as f32;
 
-    let lr = params.get("lr").and_then(|v| v.as_real()).map(|v| v as f32);
+    let lr = params.get("lr").and_then(robj_to_f64).map(|v| v as f32);
 
     let n_epochs = params
         .get("n_epochs")
@@ -251,17 +321,17 @@ pub fn get_params_umap_graph(r_list: List) -> Result<UmapGraphParams<f32>> {
 
     let mix_weight = graph_params
         .get("mix_weight")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .unwrap_or(1.0) as f32;
 
     let local_connectivity = graph_params
         .get("local_connectivity")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .unwrap_or(1.0) as f32;
 
     let bandwidth = graph_params
         .get("bandwidth")
-        .and_then(|v| v.as_real())
+        .and_then(robj_to_f64)
         .unwrap_or(1e-5) as f32;
 
     Ok(UmapGraphParams {
